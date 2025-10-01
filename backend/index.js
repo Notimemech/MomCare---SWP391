@@ -2,6 +2,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const sql = require("mssql");
 const path = require("path");
+const cors = require("cors");
 
 const app = express();
 
