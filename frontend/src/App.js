@@ -1,28 +1,29 @@
-import { useEffect, useState } from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { LayoutDefault } from './layouts/LayoutDefault';
+import { HomePage } from './pages/Home/Home';
+import { LoginPage } from './pages/Auth/Login';
+import { RegisterPage } from './pages/Auth/Register';
+import { Error404Page } from './pages/Error/Error404';
+import { CategoryPage } from "./pages/Category/Category";
+import { UserPage } from "./pages/User/User";
 
 function App() {
-  const [users, setUsers] = useState([]);
-
-  useEffect(() => {
-    fetch("http://localhost:5000/user")
-      .then(res => res.json())
-      .then(data => {
-        setUsers(data.recordset);
-      })
-  }, []);
-
   return (
-    <div>
-      <h1>Danh sách Users</h1>
-      <ul>
-        {users.map(user => (
-          <li key={user.UserID}>
-            <b>{user.Username}</b> - {user.Email} - {user.Phone}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+    <>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<LayoutDefault />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="category" element={<CategoryPage />} />
+            <Route path="users" element={<UserPage />} />
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+            <Route path="*" element={<Error404Page />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </>
+  )
 }
 
 export default App;
