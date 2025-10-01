@@ -1,0 +1,26 @@
+const express = require("express");
+const dotenv = require("dotenv");
+const path = require("path");
+const cors = require("cors");
+
+const routesApi = require("./api/routes/index.route");
+
+dotenv.config();
+
+const app = express();
+
+app.use(cors());
+
+const port = process.env.PORT || 5000;
+
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'pug');
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+// API Routes
+routesApi(app);
+
+app.listen(port, () => {
+  console.log(`Website đang chạy trên cổng ${port}`);
+});
