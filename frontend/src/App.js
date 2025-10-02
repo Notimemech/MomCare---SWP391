@@ -12,14 +12,14 @@ function App() {
     <>
       <BrowserRouter>
         <Routes>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
           <Route element={<LayoutDefault />}>
             <Route path="/" element={<HomePage />} />
             <Route path="category" element={<CategoryPage />} />
             <Route path="users" element={<UserPage />} />
-            <Route path="login" element={<LoginPage />} />
-            <Route path="register" element={<RegisterPage />} />
-            <Route path="*" element={<Error404Page />} />
           </Route>
+          <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>
     </>

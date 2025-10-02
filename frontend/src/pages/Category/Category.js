@@ -6,8 +6,8 @@ export const CategoryPage = () => {
   useEffect(() => {
     fetch(`${process.env.REACT_APP_API_URL}/category`)
       .then(res => res.json())
-      .then(data => {
-        setCategory(data.category.recordset);
+      .then(result => {
+        setCategory(result.data);
       })
   }, []);
 
