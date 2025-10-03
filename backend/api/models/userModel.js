@@ -1,0 +1,73 @@
+const sql = require("mssql");
+const database = require("../config/database");
+
+// Lấy tất cả User
+module.exports.getAllUsers = async () => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .query("SELECT * FROM [User] WHERE IsActive = 1 AND IsDelete = 0");
+  return result.recordset;
+};
+
+// Lấy chi tiết User theo ID
+module.exports.getUserById = async (UserID) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("UserID", sql.Int, UserID)
+    .query("SELECT * FROM [User] WHERE UserID = @UserID AND IsDelete = 0");
+  return result.recordset[0];
+};
+
+// Tạo mới User
+module.exports.createUser = async (data) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("RoleID", sql.Int, data.RoleID) // NOT NULL
+    .input("Username", sql.NVarChar(255), data.Username) // NOT NULL
+    .input("Password", sql.NVarChar(255), data.Password) // NOT NULL
+    .input("Email", sql.NVarChar(255), data.Email || null)
+    .input("Phone", sql.NVarChar(20), data.Phone || null)
+    .input("DateOfBirth", sql.Date, data.DateOfBirth || null)
+    .input("Address", sql.NVarChar(500), data.Address || null)
+    .input("Avatar", sql.NVarChar(500), data.Avatar || null)
+    .input("IsActive", sql.Bit, data.IsActive ?? 1) // default 1
+    .input("IsDelete", sql.Bit, 0) // default 0
+    .query(`INSERT INTO [User] 
+      (RoleID, Username, Password, Email, Phone, DateOfBirth, Address, Avatar, IsActive, IsDelete) 
+      VALUES (@RoleID, @Username, @Password, @Email, @Phone, @DateOfBirth, @Address, @Avatar, @IsActive, @IsDelete)`);
+  return result.rowsAffected;
+};
+
+// Cập nhật User
+module.exports.updateUser = async (UserID, data) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("UserID", sql.Int, UserID)
+    .input("RoleID", sql.Int, data.RoleID)
+    .input("Username", sql.NVarChar(255), data.Username)
+    .input("Password", sql.NVarChar(255), data.Password)
+    .input("Email", sql.NVarChar(255), data.Email || null)
+    .input("Phone", sql.NVarChar(20), data.Phone || null)
+    .input("DateOfBirth", sql.Date, data.DateOfBirth || null)
+    .input("Address", sql.NVarChar(500), data.Address || null)
+    .input("Avatar", sql.NVarChar(500), data.Avatar || null)
+    .input("IsActive", sql.Bit, data.IsActive ?? 1).query(`UPDATE [User] 
+      SET RoleID=@RoleID, Username=@Username, Password=@Password, Email=@Email, Phone=@Phone, 
+          DateOfBirth=@DateOfBirth, Address=@Address, Avatar=@Avatar, IsActive=@IsActive
+      WHERE UserID=@UserID AND IsDelete=0`);
+  return result.rowsAffected;
+};
+
+// Xóa User (chuyển IsDelete = 1)
+module.exports.deleteUser = async (UserID) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("UserID", sql.Int, UserID)
+    .query("UPDATE [User] SET IsDelete = 1 WHERE UserID=@UserID");
+  return result.rowsAffected;
+};
