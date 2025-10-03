@@ -11,7 +11,7 @@ module.exports.index = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    return res.json({ code: 400, message: "Thất bại!" });
+    return res.json({ code: 404, message: "Thất bại!" });
   }
 };
 
@@ -25,37 +25,64 @@ module.exports.detail = async (req, res) => {
     return res.json({ code: 200, message: "Thành công!", data: user });
   } catch (error) {
     console.error(error);
-    return res.json({ code: 400, message: "Thất bại!" });
+    return res.json({ code: 404, message: "Thất bại!" });
   }
 };
 
 // [POST] /api/user/create
 module.exports.create = async (req, res) => {
   try {
-    if (!req.body.RoleID || !req.body.Username || !req.body.Password) {
+    if (
+      !req.body.Username ||
+      !req.body.Password ||
+      !req.body.Email ||
+      !req.body.Phone
+    ) {
       return res.json({
         code: 400,
-        message: "RoleID, Username, Password là bắt buộc!",
+        message: "Username, Password, Email, Phone là bắt buộc!",
       });
     }
     await UserModel.createUser(req.body);
     return res.json({ code: 200, message: "Thêm thành công!" });
   } catch (error) {
     console.error(error);
-    return res.json({ code: 400, message: "Thêm thất bại!" });
+    return res.json({ code: 404, message: "Thêm thất bại!" });
   }
 };
 
-// [PUT] /api/user/update/:UserID
+// [PUT] /api/user/updateinfor/:UserID
 module.exports.update = async (req, res) => {
   try {
     await UserModel.updateUser(req.params.UserID, req.body);
     return res.json({ code: 200, message: "Cập nhật thành công!" });
   } catch (error) {
     console.error(error);
-    return res.json({ code: 400, message: "Cập nhật thất bại!" });
+    return res.json({ code: 404, message: "Cập nhật thất bại!" });
   }
 };
+
+// [PUT] /api/user/updateinfor/:UserID
+module.exports.updateinfor = async (req, res) => {
+  try {
+    await UserModel.updateUserInfor(req.params.UserID, req.body);
+    return res.json({ code: 200, message: "Cập nhật thành công!" });
+  } catch (error) {
+    console.error(error);
+    return res.json({ code: 404, message: "Cập nhật thất bại!" });
+  }
+};
+
+// [PUT] /api/user/updaterole/:UserID
+// module.exports.updaterole = async (req, res) => {
+//   try {
+//     await UserModel.updateUserRole(req.params.UserID, req.body);
+//     return res.json({ code: 200, message: "Cập nhật thành công!" });
+//   } catch (error) {
+//     console.error(error);
+//     return res.json({ code: 404, message: "Cập nhật thất bại!" });
+//   }
+// };
 
 // [DELETE] /api/user/delete/:UserID
 module.exports.delete = async (req, res) => {
@@ -64,6 +91,6 @@ module.exports.delete = async (req, res) => {
     return res.json({ code: 200, message: "Xóa thành công!" });
   } catch (error) {
     console.error(error);
-    return res.json({ code: 400, message: "Xóa thất bại!" });
+    return res.json({ code: 404, message: "Xóa thất bại!" });
   }
 };
