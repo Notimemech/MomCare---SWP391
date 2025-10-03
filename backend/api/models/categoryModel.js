@@ -3,7 +3,7 @@ const database = require("../config/database");
 
 module.exports.getAllCategories = async () => {
   const pool = await database.connect();
-  const result = await pool.request().query("SELECT * FROM Category WHERE IsActive = 1 AND IsDelete = 1");
+  const result = await pool.request().query("SELECT * FROM Category WHERE IsActive = 1 AND IsDelete = 0");
   return result.recordset;
 }
 
@@ -11,7 +11,7 @@ module.exports.getCategoryById = async (id) => {
   const pool = await database.connect();
   const result = await pool.request()
     .input("CategoryID", sql.Int, id)
-    .query("SELECT * FROM Category WHERE CategoryID = @CategoryID AND IsActive = 1 AND IsDelete = 1");
+    .query("SELECT * FROM Category WHERE CategoryID = @CategoryID AND IsActive = 1 AND IsDelete = 0");
   return result.recordset;
 }
 
