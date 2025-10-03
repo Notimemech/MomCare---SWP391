@@ -19,24 +19,33 @@ export const Header = () => {
               </button>
               <div className="secondary-menu">
                 <ul>
-                  <li className="search-btn"><button id="quikSearchBtn" type="button" className="btn-link"><i
-                    className="las la-search"></i></button></li>
-                  <li className="num-bx"><a href="tel:(+01)999888777"><i className="fas fa-phone-alt"></i> (+01) 999 888 777</a>
+                  <li class="num-bx"><a href="tel:(+01)999888777"><i class="fas fa-phone-alt"></i> (+01) 999 888 777</a></li>
+                  <li className="search-btn" >
+                    <form action="#" style={{ display: "flex", gap: "10px", alignItems: "center", position: "relative" }}>
+                      <input name="search" defaultValue="" type="text" className="form-control" placeholder="Type to search" style={{ paddingLeft: "40px" }} />
+                      <i className="ti-search" style={{ position: "absolute", top: "35%", left: "15px" }}></i>
+                    </form>
                   </li>
-                  <li className="btn-area"><a href="contact-us.html" className="btn btn-primary shadow">CONTACT US <i
-                    className="btn-icon-bx fas fa-chevron-right"></i></a></li>
+
+                  <li className="btn-area" style={{ position: "relative" }}>
+                    <div class="menu-links navbar-collapse collapse" id="menuDropdown">
+                      <ul class="nav navbar-nav">
+                        <li>
+                          <i class="fas fa-user" style={{fontSize: "20px"}}></i>
+                          <ul class="sub-menu left" style={{ position: "absolute", top: "35px", left: "-88px", width: "auto" }}>
+                            <li><a href="/login"><span>Login</span></a></li>
+                            <li><a href="/register"><span>Register</span></a></li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </div>
+                  </li>
+
                 </ul>
               </div>
-              <div className="nav-search-bar">
-                <form action="#">
-                  <input name="search" defaultValue="" type="text" className="form-control" placeholder="Type to search" />
-                  <span><i className="ti-search"></i></span>
-                </form>
-                <span id="searchRemove"><i className="ti-close"></i></span>
-              </div>
-              <div className="menu-links navbar-collapse collapse justify-content-end" id="menuDropdown">
+              <div className="menu-links navbar-collapse collapse justify-content-center" id="menuDropdown">
                 <div className="menu-logo">
-                  <a href="index.html"><img src="images/logo-white.png" alt="" /></a>
+                  <a href="/"><img src="images/logo-white.png" alt="" /></a>
                 </div>
                 <ul className="nav navbar-nav">
                   <li>
@@ -73,25 +82,20 @@ export const Header = () => {
 
                   <li>
                     <NavLink
+                      to="/about"
+                    >
+                      About Us
+                    </NavLink>
+                  </li>
+
+                  <li>
+                    <NavLink
                       to="/chat"
                     >
-                      Contact Us
+                      Contact
                     </NavLink>
                   </li>
                 </ul>
-                <ul className="social-media">
-                  <li><a target="_blank" href="https://www.facebook.com/" className="btn btn-primary"><i
-                    className="fab fa-facebook-f"></i></a></li>
-                  <li><a target="_blank" href="https://www.google.com/" className="btn btn-primary"><i
-                    className="fab fa-google"></i></a></li>
-                  <li><a target="_blank" href="https://www.linkedin.com/" className="btn btn-primary"><i
-                    className="fab fa-linkedin-in"></i></a></li>
-                  <li><a target="_blank" href="https://twitter.com/" className="btn btn-primary"><i
-                    className="fab fa-twitter"></i></a></li>
-                </ul>
-                <div className="menu-close">
-                  <i className="ti-close"></i>
-                </div>
               </div>
             </div>
           </div>
