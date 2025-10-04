@@ -85,8 +85,33 @@ export const RegisterPage = () => {
         },
       ])
       .onSuccess((event) => {
-        alert("Đăng ký thành công");
-        navigate("/");
+        event.preventDefault();
+
+        const dataFinal = {
+          Email: event.target.Email.value,
+          Username: event.target.Username.value,
+          Password: event.target.Password.value
+        };
+
+        fetch(`${process.env.REACT_APP_API_URL}/users/register`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(dataFinal)
+        })
+          .then(res => res.json())
+          .then((data) => {
+            console.log(data.code);
+            
+            if (data.code === "error") {
+              alert(data.message);
+            }
+
+            if (data.code === "success") {
+              navigate("/login");
+            }
+          })
       });
 
   }, []);
@@ -104,25 +129,25 @@ export const RegisterPage = () => {
                 <div className="tab-content" id="myTabContent">
 
                   <div className="tab-pane fade show active" id="formLogin" role="tabpanel" aria-labelledby="formLogin">
-                    <form id="registerForm" action="">
+                    <form id="registerForm">
                       <div className="form-group">
-                        <input type="text" className="form-control" placeholder="Email" name="email" id="email" />
-                      </div>
-                      <div className="form-group">
-                        <input type="text" className="form-control" placeholder="Username" name="username" id="username" />
+                        <input type="text" className="form-control" placeholder="Email" name="Email" id="email" />
                       </div>
                       <div className="form-group">
-                        <input type="password" className="form-control" placeholder="Password" name="password" id="password" />
+                        <input type="text" className="form-control" placeholder="Username" name="Username" id="username" />
                       </div>
                       <div className="form-group">
-                        <input type="password" className="form-control" placeholder="Confirm Password" name="password" id="confirm-password" />
+                        <input type="password" className="form-control" placeholder="Password" name="Password" id="password" />
                       </div>
-                      <div class="form-group">
-                        <button type="submit" class="btn btn-lg btn-primary w-100 radius-xl">Register Now</button>
+                      <div className="form-group">
+                        <input type="password" className="form-control" placeholder="Confirm Password" name="Confirm-password" id="confirm-password" />
                       </div>
-                      <div class="text-center mt-30">
-                        <p class="mt-0">Already have an account?</p>
-                        <a class="btn btn-lg btn-secondary w-100" data-toggle="tab" href="/login">Login</a>
+                      <div className="form-group">
+                        <button type="submit" className="btn btn-lg btn-primary w-100 radius-xl">Register Now</button>
+                      </div>
+                      <div className="text-center mt-30">
+                        <p className="mt-0">Already have an account?</p>
+                        <a className="btn btn-lg btn-secondary w-100" data-toggle="tab" href="/login">Login</a>
                       </div>
                     </form>
                   </div>

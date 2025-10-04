@@ -1,6 +1,6 @@
 const UserModel = require("../models/userModel");
 
-// [GET] /api/user/
+// [GET] /api/users/
 module.exports.index = async (req, res) => {
   try {
     const users = await UserModel.getAllUsers();
@@ -15,7 +15,7 @@ module.exports.index = async (req, res) => {
   }
 };
 
-// [GET] /api/user/detail/:UserID
+// [GET] /api/users/detail/:UserID
 module.exports.detail = async (req, res) => {
   try {
     const user = await UserModel.getUserById(req.params.UserID);
@@ -29,29 +29,41 @@ module.exports.detail = async (req, res) => {
   }
 };
 
-// [POST] /api/user/create
-module.exports.create = async (req, res) => {
+// [POST] /api/users/register
+module.exports.register = async (req, res) => {
   try {
-    if (
-      !req.body.Username ||
-      !req.body.Password ||
-      !req.body.Email ||
-      !req.body.Phone
-    ) {
+    const existEmail = await UserModel.getUserByEmail(req.body.Email);
+    const existUsername = await UserModel.getUserByUsername(req.body.Username);
+
+    if (existEmail) {
       return res.json({
-        code: 400,
-        message: "Username, Password, Email, Phone là bắt buộc!",
+        code: "error",
+        message: "Email đã tồn tại trong hệ thống!"
       });
     }
+
+    if (existUsername) {
+      return res.json({
+        code: "error",
+        message: "Username đã tồn tại trong hệ thống!"
+      });
+    }
+
     await UserModel.createUser(req.body);
-    return res.json({ code: 200, message: "Thêm thành công!" });
+
+    return res.json({
+      code: "success",
+      message: "Đăng ký thành công!"
+    });
   } catch (error) {
-    console.error(error);
-    return res.json({ code: 404, message: "Thêm thất bại!" });
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi đăng ký!"
+    });
   }
 };
 
-// [PUT] /api/user/updateinfor/:UserID
+// [PUT] /api/users/updateinfor/:UserID
 module.exports.update = async (req, res) => {
   try {
     await UserModel.updateUser(req.params.UserID, req.body);
@@ -62,7 +74,7 @@ module.exports.update = async (req, res) => {
   }
 };
 
-// [PUT] /api/user/updateinfor/:UserID
+// [PUT] /api/users/updateinfor/:UserID
 module.exports.updateinfor = async (req, res) => {
   try {
     await UserModel.updateUserInfor(req.params.UserID, req.body);
@@ -73,7 +85,7 @@ module.exports.updateinfor = async (req, res) => {
   }
 };
 
-// [PUT] /api/user/updaterole/:UserID
+// [PUT] /api/users/updaterole/:UserID
 module.exports.updaterole = async (req, res) => {
   try {
     if (!req.body.RoleID) {
@@ -102,7 +114,7 @@ module.exports.updaterole = async (req, res) => {
   }
 };
 
-// [DELETE] /api/user/delete/:UserID
+// [DELETE] /api/users/delete/:UserID
 module.exports.delete = async (req, res) => {
   try {
     await UserModel.deleteUser(req.params.UserID);

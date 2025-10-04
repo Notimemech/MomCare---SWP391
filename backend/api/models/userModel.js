@@ -20,24 +20,45 @@ module.exports.getUserById = async (UserID) => {
   return result.recordset[0];
 };
 
+// Lấy chi tiết User theo Email
+module.exports.getUserByEmail = async (Email) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("Email", sql.NVarChar(255), Email)
+    .query("SELECT * FROM [User] WHERE Email = @Email AND IsDelete = 0");
+  return result.recordset[0] || null;
+};
+
+// Lấy chi tiết User theo Username
+module.exports.getUserByUsername = async (Username) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("Username", sql.NVarChar(255), Username)
+    .query("SELECT * FROM [User] WHERE Username = @Username AND IsDelete = 0");
+  return result.recordset[0] || null;
+};
+
 // Tạo mới User
 module.exports.createUser = async (data) => {
   const pool = await database.connect();
   const result = await pool
     .request()
-    .input("RoleID", sql.Int, data.RoleID)
+    .input("RoleID", sql.Int, data.RoleID || 1)
     .input("Username", sql.NVarChar(255), data.Username)
     .input("Password", sql.NVarChar(255), data.Password)
     .input("Email", sql.NVarChar(255), data.Email)
-    .input("Phone", sql.NVarChar(20), data.Phone)
+    .input("FullName", sql.NVarChar(255), data.FullName || null)
+    .input("Phone", sql.NVarChar(20), data.Phone || null)
     .input("DateOfBirth", sql.Date, data.DateOfBirth || null)
     .input("Address", sql.NVarChar(500), data.Address || null)
     .input("Avatar", sql.NVarChar(500), data.Avatar || null)
-    .input("IsActive", sql.Bit, data.IsActive ?? 1) // default 1
+    .input("IsActive", sql.Bit, 1) // default 1
     .input("IsDelete", sql.Bit, 0) // default 0
     .query(`INSERT INTO [User] 
-      (RoleID, Username, Password, Email, Phone, DateOfBirth, Address, Avatar, IsActive, IsDelete) 
-      VALUES (1,@Username, @Password, @Email, @Phone, @DateOfBirth, @Address, @Avatar, @IsActive, @IsDelete)`);
+      (RoleID, Username, Password, Email, FullName, Phone, DateOfBirth, Address, Avatar, IsActive, IsDelete) 
+      VALUES (@RoleID, @Username, @Password, @Email, @FullName, @Phone, @DateOfBirth, @Address, @Avatar, @IsActive, @IsDelete)`);
   return result.rowsAffected;
 };
 
@@ -50,12 +71,13 @@ module.exports.updateUserInfor = async (UserID, data) => {
     .input("Username", sql.NVarChar(255), data.Username)
     .input("Password", sql.NVarChar(255), data.Password)
     .input("Email", sql.NVarChar(255), data.Email)
+    .input("FullName", sql.NVarChar(255), data.FullName)
     .input("Phone", sql.NVarChar(20), data.Phone)
     .input("DateOfBirth", sql.Date, data.DateOfBirth || null)
     .input("Address", sql.NVarChar(500), data.Address || null)
     .input("Avatar", sql.NVarChar(500), data.Avatar || null)
     .input("IsActive", sql.Bit, data.IsActive ?? 1).query(`UPDATE [User] 
-      SET Username=@Username, Password=@Password, Email=@Email, Phone=@Phone, 
+      SET Username=@Username, Password=@Password, Email=@Email, FullName=@FullName, Phone=@Phone, 
           DateOfBirth=@DateOfBirth, Address=@Address, Avatar=@Avatar, IsActive=@IsActive
       WHERE UserID=@UserID AND IsDelete=0`);
   return result.rowsAffected;
