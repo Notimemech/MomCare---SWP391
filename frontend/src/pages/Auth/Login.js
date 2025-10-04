@@ -65,7 +65,8 @@ export const LoginPage = () => {
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify(dataFinal)
+          body: JSON.stringify(dataFinal),
+          credentials: "include" // Giữ cookie
         })
           .then(res => res.json())
           .then((data) => {

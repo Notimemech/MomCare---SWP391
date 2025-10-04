@@ -1,4 +1,5 @@
 const UserModel = require("../models/userModel");
+const jwt = require("jsonwebtoken");
 
 // [GET] /api/users/
 module.exports.index = async (req, res) => {
@@ -68,23 +69,39 @@ module.exports.login = async (req, res) => {
   try {
     const { Username, Password } = req.body;
 
-    const existUsername = await UserModel.getUserByUsername(Username);
-    console.log(existUsername);
-    
+    const existAccount = await UserModel.getUserByUsername(Username);
 
-    if (!existUsername) {
+    if (!existAccount) {
       return res.json({
         code: "error",
         message: "Username không tồn tại trong hệ thống!"
       });
     }
 
-    if (existUsername.Password != Password) {
+    if (existAccount.Password != Password) {
       return res.json({
         code: "error",
         message: "Mật khẩu không đúng!"
       });
     }
+
+    // Tạo JWT
+    const token = jwt.sign(
+      {
+        id: existAccount.id,
+        email: existAccount.email,
+      },
+      `${process.env.JWT_SECRET}`,
+      { expiresIn: '1d' } // Token có thời hạn 1 ngày
+    );
+
+    // Lưu token vào cookie
+    res.cookie("token", token, {
+      maxAge: 24 * 60 * 60 * 1000, // Token có hiệu lực trong 1 ngày
+      httpOnly: true, // Chỉ cho phép cookie được truy cập bởi server, không thể bị truy cập hoặc thay đổi thông qua JavaScript phía client
+      sameSite: "lax", // Cho phép gửi cookie giữa các tên miền
+      secure: process.env.NODE_ENV === "production" // true: web có https, false: web không có https -> true thì cookie sẽ chỉ được gửi qua HTTPS (bảo mật hơn)
+    });
 
     return res.json({
       code: "success",
