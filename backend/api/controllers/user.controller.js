@@ -1,5 +1,6 @@
 const UserModel = require("../models/userModel");
 const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
 
 // [GET] /api/users/
 module.exports.index = async (req, res) => {
@@ -33,8 +34,10 @@ module.exports.detail = async (req, res) => {
 // [POST] /api/users/register
 module.exports.register = async (req, res) => {
   try {
-    const existEmail = await UserModel.getUserByEmail(req.body.Email);
-    const existUsername = await UserModel.getUserByUsername(req.body.Username);
+    const { Email, Username, Password } = req.body;
+
+    const existEmail = await UserModel.getUserByEmail(Email);
+    const existUsername = await UserModel.getUserByUsername(Username);
 
     if (existEmail) {
       return res.json({
@@ -50,7 +53,16 @@ module.exports.register = async (req, res) => {
       });
     }
 
-    await UserModel.createUser(req.body);
+    // Mã hóa mật khẩu với bcrypt
+    const salt = await bcrypt.genSalt(10); // Tạo salt - Chuỗi ngẫu nhiên có 10 ký tự
+    const hashedPassword = await bcrypt.hash(Password, salt); // Mã hóa mật khẩu
+
+    const dataFinal = {
+      ...req.body,
+      Password: hashedPassword
+    };
+
+    await UserModel.createUser(dataFinal);
 
     return res.json({
       code: "success",
@@ -78,18 +90,21 @@ module.exports.login = async (req, res) => {
       });
     }
 
-    if (existAccount.Password != Password) {
-      return res.json({
+    // Kiểm tra mật khẩu
+    const isPasswordValid = await bcrypt.compare(Password, `${existAccount.Password}`);
+    if (!isPasswordValid) {
+      res.json({
         code: "error",
         message: "Mật khẩu không đúng!"
       });
+      return;
     }
 
     // Tạo JWT
     const token = jwt.sign(
       {
-        id: existAccount.id,
-        email: existAccount.email,
+        id: existAccount.UserID,
+        email: existAccount.Email,
       },
       `${process.env.JWT_SECRET}`,
       { expiresIn: '1d' } // Token có thời hạn 1 ngày
