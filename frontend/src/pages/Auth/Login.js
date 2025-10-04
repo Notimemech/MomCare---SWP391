@@ -5,7 +5,7 @@ export const LoginPage = () => {
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-xl-5 col-lg-6 col-md-8">
-              <div className="appointment-form form-wraper">
+              <div className="appointment-form form-wraper" style={{overflow: "hidden"}}>
                 <div className="logo">
                   <a href="/"><img src="images/logo.png" alt="" /></a>
                 </div>
@@ -23,7 +23,7 @@ export const LoginPage = () => {
                         <button type="button" className="btn mb-30 btn-lg btn-primary w-100">login</button>
                         <a href="/forgot-password" data-toggle="tab">Forgot Password</a>
                       </div>
-                      <div className="text-center mt-40">
+                      <div className="text-center mt-30">
                         <p className="mt-0">Dont have any account?</p>
                         <a className="btn btn-lg btn-secondary w-100" data-toggle="tab" href="/register">Register</a>
                       </div>
