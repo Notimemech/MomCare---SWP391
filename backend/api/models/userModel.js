@@ -61,18 +61,28 @@ module.exports.updateUserInfor = async (UserID, data) => {
   return result.rowsAffected;
 };
 
-// // Cập nhật Role của User
-// module.exports.updateUserRole = async (UserID, data) => {
-//   const pool = await database.connect();
-//   const result = await pool
-//     .request()
-//     .input("UserID", sql.Int, UserID)
-//     .input("RoleID", sql.Int, data.RoleID)
-//     .query(
-//       "UPDATE [User] SET RoleID=@RoleID WHERE UserID=@UserID and IsDelete=0"
-//     );
-//   return result.rowsAffected;
-// };
+// Cập nhật Role của User
+module.exports.updateUserRole = async (UserID, RoleID) => {
+  const pool = await database.connect();
+
+  const roleCheck = await pool
+    .request()
+    .input("RoleID", sql.Int, RoleID)
+    .query("SELECT RoleID FROM [Role] WHERE RoleID=@RoleID AND IsDelete=0");
+
+  if (!roleCheck.recordset || roleCheck.recordset.length === 0) {
+    return { success: false, message: "RoleID không tồn tại" };
+  }
+
+  const result = await pool
+    .request()
+    .input("UserID", sql.Int, UserID)
+    .input("RoleID", sql.Int, RoleID)
+    .query(
+      "UPDATE [User] SET RoleID=@RoleID WHERE UserID=@UserID and IsDelete=0"
+    );
+  return result.rowsAffected[0] > 0;
+};
 
 // Xóa User (chuyển IsDelete = 1)
 module.exports.deleteUser = async (UserID) => {
