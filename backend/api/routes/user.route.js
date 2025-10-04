@@ -7,6 +7,8 @@ router.get("/", controller.index);
 
 router.get("/detail/:UserID", controller.detail);
 
+router.post("/login", controller.login);
+
 router.post("/register", controller.register);
 
 router.put("/updateinfor/:UserID", controller.updateinfor);

@@ -63,6 +63,42 @@ module.exports.register = async (req, res) => {
   }
 };
 
+// [POST] /api/users/login
+module.exports.login = async (req, res) => {
+  try {
+    const { Username, Password } = req.body;
+
+    const existUsername = await UserModel.getUserByUsername(Username);
+    console.log(existUsername);
+    
+
+    if (!existUsername) {
+      return res.json({
+        code: "error",
+        message: "Username không tồn tại trong hệ thống!"
+      });
+    }
+
+    if (existUsername.Password != Password) {
+      return res.json({
+        code: "error",
+        message: "Mật khẩu không đúng!"
+      });
+    }
+
+    return res.json({
+      code: "success",
+      message: "Đăng nhập thành công!"
+    });
+
+  } catch (error) {
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi đăng nhập!"
+    });
+  }
+};
+
 // [PUT] /api/users/updateinfor/:UserID
 module.exports.update = async (req, res) => {
   try {

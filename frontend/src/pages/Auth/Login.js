@@ -53,8 +53,32 @@ export const LoginPage = () => {
         // },
       ])
       .onSuccess((event) => {
-        alert("Đăng nhập thành công");
-        navigate("/");
+        event.preventDefault();
+
+        const dataFinal = {
+          Username: event.target.Username.value,
+          Password: event.target.Password.value
+        };
+
+        fetch(`${process.env.REACT_APP_API_URL}/users/login`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(dataFinal)
+        })
+          .then(res => res.json())
+          .then((data) => {
+            console.log(data.code);
+            
+            if (data.code === "error") {
+              alert(data.message);
+            }
+
+            if (data.code === "success") {
+              navigate("/");
+            }
+          })
       });
 
   }, []);
@@ -73,10 +97,10 @@ export const LoginPage = () => {
                   <div className="tab-pane fade show active" id="formLogin" role="tabpanel" aria-labelledby="formLogin">
                     <form id="loginForm" action="">
                       <div className="form-group">
-                        <input type="text" className="form-control" placeholder="Username" name="username" id="username" />
+                        <input type="text" className="form-control" placeholder="Username" name="Username" id="username" />
                       </div>
                       <div className="form-group">
-                        <input type="password" className="form-control" placeholder="Password" name="password" id="password" />
+                        <input type="password" className="form-control" placeholder="Password" name="Password" id="password" />
                       </div>
                       <div className="form-group">
                         <button type="submit" className="btn mb-30 btn-lg btn-primary w-100">login</button>
