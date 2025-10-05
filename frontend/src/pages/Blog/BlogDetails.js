@@ -12,13 +12,19 @@ export const BlogDetails = () => {
     // Lấy chi tiết bài viết
     fetch(`http://localhost:5000/api/blog/${id}`)
       .then((res) => res.json())
-      .then(setBlog)
+      .then((result) => {
+        console.log("Blog API:", result);
+        setBlog(result.data || null); // lấy đúng data
+      })
       .catch((err) => console.error("Lỗi load blog:", err));
 
     // Lấy comment
     fetch(`http://localhost:5000/api/blog/${id}/comments`)
       .then((res) => res.json())
-      .then(setComments)
+      .then((result) => {
+        console.log("Comments API:", result);
+        setComments(result.data || []); // đảm bảo là array
+      })
       .catch((err) => console.error("Lỗi load comments:", err));
   }, [id]);
 
@@ -147,6 +153,27 @@ export const BlogDetails = () => {
                 </div>
               </div>
             </div>
+            {Array.isArray(comments) && comments.length > 0 ? (
+              comments.map((c) => (
+                <li key={c.CommentID} className="comment">
+                  <div className="comment-body">
+                    <div className="comment-author vcard">
+                      <img
+                        className="avatar photo"
+                        src={
+                          c.Avatar || "/assets/images/testimonials/default.jpg"
+                        }
+                        alt=""
+                      />
+                      <cite className="fn">{c.Username}</cite>
+                    </div>
+                    <p>{c.Content}</p>
+                  </div>
+                </li>
+              ))
+            ) : (
+              <p>Chưa có bình luận nào</p>
+            )}
 
             {/* Sidebar */}
             <div className="col-lg-4 col-md-5 sticky-top">
