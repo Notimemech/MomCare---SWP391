@@ -70,7 +70,6 @@ export const LoginPage = () => {
         })
           .then(res => res.json())
           .then((data) => {
-            console.log(data.code);
             
             if (data.code === "error") {
               alert(data.message);
