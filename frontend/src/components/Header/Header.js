@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 import { NavLink } from "react-router-dom";
+=======
+import { NavLink } from "react-router-dom"
+import { HeaderAccount } from "./HeaderAccount"
+>>>>>>> a40f98a39525ce0f82b52e014d4612c164b645d1
 
 export const Header = () => {
   return (
@@ -27,6 +32,7 @@ export const Header = () => {
               </button>
               <div className="secondary-menu">
                 <ul>
+<<<<<<< HEAD
                   <li class="num-bx">
                     <a href="tel:(+01)999888777">
                       <i class="fas fa-phone-alt"></i> (+01) 999 888 777
@@ -96,6 +102,18 @@ export const Header = () => {
                       </ul>
                     </div>
                   </li>
+=======
+                  <li className="num-bx"><a href="tel:(+01)999888777"><i className="fas fa-phone-alt"></i> (+01) 999 888 777</a></li>
+                  <li className="search-btn" >
+                    <form action="#" style={{ display: "flex", gap: "10px", alignItems: "center", position: "relative" }}>
+                      <input name="search" defaultValue="" type="text" className="form-control" placeholder="Type to search" style={{ paddingLeft: "40px" }} />
+                      <i className="ti-search" style={{ position: "absolute", top: "35%", left: "15px" }}></i>
+                    </form>
+                  </li>
+
+                  <HeaderAccount />
+
+>>>>>>> a40f98a39525ce0f82b52e014d4612c164b645d1
                 </ul>
               </div>
               <div

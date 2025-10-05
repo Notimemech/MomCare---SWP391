@@ -1,6 +1,11 @@
 const UserModel = require("../models/userModel");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
 
-// [GET] /api/user/
+const generateHelper = require("../helpers/generate.helper");
+const sendMailHelper = require("../helpers/send-mail.helper");
+
+// [GET] /api/users/
 module.exports.index = async (req, res) => {
   try {
     const users = await UserModel.getAllUsers();
@@ -15,7 +20,7 @@ module.exports.index = async (req, res) => {
   }
 };
 
-// [GET] /api/user/detail/:UserID
+// [GET] /api/users/detail/:UserID
 module.exports.detail = async (req, res) => {
   try {
     const user = await UserModel.getUserById(req.params.UserID);
@@ -29,29 +34,196 @@ module.exports.detail = async (req, res) => {
   }
 };
 
-// [POST] /api/user/create
-module.exports.create = async (req, res) => {
+// [POST] /api/users/register
+module.exports.register = async (req, res) => {
   try {
-    if (
-      !req.body.Username ||
-      !req.body.Password ||
-      !req.body.Email ||
-      !req.body.Phone
-    ) {
+    const { Email, Username, Password } = req.body;
+
+    const existEmail = await UserModel.getUserByEmail(Email);
+    const existUsername = await UserModel.getUserByUsername(Username);
+
+    if (existEmail) {
       return res.json({
-        code: 400,
-        message: "Username, Password, Email, Phone là bắt buộc!",
+        code: "error",
+        message: "Email đã tồn tại trong hệ thống!"
       });
     }
-    await UserModel.createUser(req.body);
-    return res.json({ code: 200, message: "Thêm thành công!" });
+
+    if (existUsername) {
+      return res.json({
+        code: "error",
+        message: "Username đã tồn tại trong hệ thống!"
+      });
+    }
+
+    // Mã hóa mật khẩu với bcrypt
+    const salt = await bcrypt.genSalt(10); // Tạo salt - Chuỗi ngẫu nhiên có 10 ký tự
+    const hashedPassword = await bcrypt.hash(Password, salt); // Mã hóa mật khẩu
+
+    const dataFinal = {
+      ...req.body,
+      Password: hashedPassword
+    };
+
+    await UserModel.createUser(dataFinal);
+
+    return res.json({
+      code: "success",
+      message: "Đăng ký thành công!"
+    });
   } catch (error) {
-    console.error(error);
-    return res.json({ code: 404, message: "Thêm thất bại!" });
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi đăng ký!"
+    });
   }
 };
 
-// [PUT] /api/user/updateinfor/:UserID
+// [POST] /api/users/login
+module.exports.login = async (req, res) => {
+  try {
+    const { Email, Password } = req.body;
+
+    const existAccount = await UserModel.getUserByEmail(Email);
+
+    if (!existAccount) {
+      return res.json({
+        code: "error",
+        message: "Email không tồn tại trong hệ thống!"
+      });
+    }
+
+    // Kiểm tra mật khẩu
+    const isPasswordValid = await bcrypt.compare(Password, `${existAccount.Password}`);
+    if (!isPasswordValid) {
+      res.json({
+        code: "error",
+        message: "Mật khẩu không đúng!"
+      });
+      return;
+    }
+
+    // Tạo JWT
+    const token = jwt.sign(
+      {
+        id: existAccount.UserID,
+        username: existAccount.Username,
+      },
+      `${process.env.JWT_SECRET}`,
+      { expiresIn: '1d' } // Token có thời hạn 1 ngày
+    );
+
+    // Lưu token vào cookie
+    res.cookie("token", token, {
+      maxAge: 24 * 60 * 60 * 1000, // Token có hiệu lực trong 1 ngày
+      httpOnly: true, // Chỉ cho phép cookie được truy cập bởi server, không thể bị truy cập hoặc thay đổi thông qua JavaScript phía client
+      sameSite: "lax", // Cho phép gửi cookie giữa các tên miền
+      secure: process.env.NODE_ENV === "production" // true: web có https, false: web không có https -> true thì cookie sẽ chỉ được gửi qua HTTPS (bảo mật hơn)
+    });
+
+    return res.json({
+      code: "success",
+      message: "Đăng nhập thành công!"
+    });
+
+  } catch (error) {
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi đăng nhập!"
+    });
+  }
+};
+
+// [POST] /api/users/password/forgot
+module.exports.forgotPassword = async (req, res) => {
+  try {
+    const { Email } = req.body;
+
+    const existAccount = await UserModel.getUserByEmail(Email);
+
+    if (!existAccount) {
+      return res.json({
+        code: "error",
+        message: "Email không tồn tại trong hệ thống!"
+      });
+    }
+
+    const otp = generateHelper.generateRandomNumber(5);
+
+    // Lưu thông tin vào database
+    const dataFinal = {
+      UserID: existAccount.UserID,
+      Code: otp
+    }
+    await UserModel.saveOTP(dataFinal);
+
+    // Gửi mã OTP qua email
+    const subject = `Mã OTP lấy lại lại mật khẩu`;
+    const content = `Mã OTP của bạn là: <br> <h1><b>${otp}</b></h1> Tuyệt đối không chia sẻ OTP này cho bất kỳ ai với bất kỳ hình thức nào (có hiệu lực 5 phút).`;
+
+    sendMailHelper.sendMail(Email, subject, content);
+
+    return res.json({
+      code: "success",
+      message: "Gửi OTP thành công!"
+    });
+
+  } catch (error) {
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi gửi OTP!"
+    });
+  }
+};
+
+// [POST] /api/users/password/otp
+module.exports.otpPassword = async (req, res) => {
+  try {
+    const { Email, OTP } = req.body;
+
+    const result = await UserModel.checkOTP(Email, OTP);
+
+    if (!result) {
+      return res.json({
+        code: "error",
+        message: "OTP không hợp lệ!"
+      });
+    }
+
+    return res.json({
+      code: "success",
+      message: "Kiểm tra OTP thành công!"
+    });
+
+  } catch (error) {
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi kiểm OTP!"
+    });
+  }
+};
+
+// [POST] /api/users/password/reset
+module.exports.resetPassword = async (req, res) => {
+  try {
+    const { Email, Password } = req.body;
+
+    await UserModel.resetPassword(Email, Password);
+
+    return res.json({
+      code: "success",
+      message: "Thay đổi mật khẩu thành công!"
+    });
+
+  } catch (error) {
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi Thay đổi mật khẩu!"
+    });
+  }
+};
+
+// [PUT] /api/users/updateinfor/:UserID
 module.exports.update = async (req, res) => {
   try {
     await UserModel.updateUser(req.params.UserID, req.body);
@@ -62,7 +234,7 @@ module.exports.update = async (req, res) => {
   }
 };
 
-// [PUT] /api/user/updateinfor/:UserID
+// [PUT] /api/users/updateinfor/:UserID
 module.exports.updateinfor = async (req, res) => {
   try {
     await UserModel.updateUserInfor(req.params.UserID, req.body);
@@ -73,7 +245,7 @@ module.exports.updateinfor = async (req, res) => {
   }
 };
 
-// [PUT] /api/user/updaterole/:UserID
+// [PUT] /api/users/updaterole/:UserID
 module.exports.updaterole = async (req, res) => {
   try {
     if (!req.body.RoleID) {
@@ -102,7 +274,7 @@ module.exports.updaterole = async (req, res) => {
   }
 };
 
-// [DELETE] /api/user/delete/:UserID
+// [DELETE] /api/users/delete/:UserID
 module.exports.delete = async (req, res) => {
   try {
     await UserModel.deleteUser(req.params.UserID);
