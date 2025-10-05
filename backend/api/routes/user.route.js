@@ -11,6 +11,12 @@ router.post("/login", controller.login);
 
 router.post("/register", controller.register);
 
+router.post("/password/forgot", controller.forgotPassword);
+
+router.post("/password/otp", controller.otpPassword);
+
+router.post("/password/reset", controller.resetPassword);
+
 router.put("/updateinfor/:UserID", controller.updateinfor);
 
 router.put("/updaterole/:UserID", controller.updaterole);

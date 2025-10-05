@@ -2,6 +2,9 @@ const UserModel = require("../models/userModel");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 
+const generateHelper = require("../helpers/generate.helper");
+const sendMailHelper = require("../helpers/send-mail.helper");
+
 // [GET] /api/users/
 module.exports.index = async (req, res) => {
   try {
@@ -127,6 +130,95 @@ module.exports.login = async (req, res) => {
     return res.json({
       code: "error",
       message: "Có lỗi xảy ra khi đăng nhập!"
+    });
+  }
+};
+
+// [POST] /api/users/password/forgot
+module.exports.forgotPassword = async (req, res) => {
+  try {
+    const { Email } = req.body;
+
+    const existAccount = await UserModel.getUserByEmail(Email);
+
+    if (!existAccount) {
+      return res.json({
+        code: "error",
+        message: "Email không tồn tại trong hệ thống!"
+      });
+    }
+
+    const otp = generateHelper.generateRandomNumber(5);
+
+    // Lưu thông tin vào database
+    const dataFinal = {
+      UserID: existAccount.UserID,
+      Code: otp
+    }
+    await UserModel.saveOTP(dataFinal);
+
+    // Gửi mã OTP qua email
+    const subject = `Mã OTP lấy lại lại mật khẩu`;
+    const content = `Mã OTP của bạn là: <br> <h1><b>${otp}</b></h1> Tuyệt đối không chia sẻ OTP này cho bất kỳ ai với bất kỳ hình thức nào (có hiệu lực 5 phút).`;
+
+    // sendMailHelper.sendMail(Email, subject, content);
+
+    return res.json({
+      code: "success",
+      message: "Gửi OTP thành công!"
+    });
+
+  } catch (error) {
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi gửi OTP!"
+    });
+  }
+};
+
+// [POST] /api/users/password/otp
+module.exports.otpPassword = async (req, res) => {
+  try {
+    const { Email, OTP } = req.body;
+
+    const result = await UserModel.checkOTP(Email, OTP);
+
+    if (!result) {
+    return res.json({
+      code: "error",
+      message: "OTP không hợp lệ!"
+    });
+    }
+
+    return res.json({
+      code: "success",
+      message: "Kiểm tra OTP thành công!"
+    });
+
+  } catch (error) {
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi kiểm OTP!"
+    });
+  }
+};
+
+// [POST] /api/users/password/reset
+module.exports.resetPassword = async (req, res) => {
+  try {
+    const { Email, Password } = req.body;
+
+    await UserModel.resetPassword(Email, Password);
+
+    return res.json({
+      code: "success",
+      message: "Thay đổi mật khẩu thành công!"
+    });
+
+  } catch (error) {
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi Thay đổi mật khẩu!"
     });
   }
 };

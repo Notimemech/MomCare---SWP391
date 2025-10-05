@@ -1,4 +1,5 @@
 const sql = require("mssql");
+const bcrypt = require("bcryptjs");
 const database = require("../config/database");
 
 // Lấy tất cả User
@@ -114,4 +115,54 @@ module.exports.deleteUser = async (UserID) => {
     .input("UserID", sql.Int, UserID)
     .query("UPDATE [User] SET IsDelete = 1 WHERE UserID=@UserID");
   return result.rowsAffected;
+};
+
+// Lưu OTP và DB
+module.exports.saveOTP = async (data) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("UserID", sql.Int, data.UserID)
+    .input("Code", sql.NVarChar(10), data.Code)
+    .query(`
+      INSERT INTO OTP (UserID, Code) VALUES (@UserID, @Code)
+    `);
+  return result.rowsAffected;
+};
+
+// Check OTP
+module.exports.checkOTP = async (email, otpCode) => {
+  const pool = await database.connect();
+
+  const result = await pool
+    .request()
+    .input("Email", sql.NVarChar(255), email)
+    .input("OTPCode", sql.NVarChar(10), otpCode)
+    .query(`
+      SELECT * FROM OTP WHERE UserID = (SELECT UserID FROM [User] WHERE Email = @Email) AND Code = @OTPCode AND IsUsed = 0 AND ExpiredAt > GETDATE()
+    `);
+
+  // Nếu có ít nhất 1 bản ghi => OTP hợp lệ
+  return result.recordset.length > 0;
+};
+
+// Reset Password sau khi nhập đúng OTP
+module.exports.resetPassword = async (Email, Password) => {
+  const pool = await database.connect();
+
+  const salt = await bcrypt.genSalt(10); // Tạo salt - Chuỗi ngẫu nhiên có 10 ký tự
+  const hashedPassword = await bcrypt.hash(Password, salt); // Mã hóa mật khẩu
+
+  const result = await pool
+    .request()
+    .input("Email", sql.NVarChar(255), Email)
+    .input("Password", sql.NVarChar(255), hashedPassword)
+    .query(`
+        UPDATE [User]
+        SET Password = @Password
+        WHERE Email = @Email
+      `);
+
+  // Nếu có ít nhất 1 bản ghi => OTP hợp lệ
+  return result.recordset;
 };
