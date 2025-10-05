@@ -82,14 +82,14 @@ module.exports.register = async (req, res) => {
 // [POST] /api/users/login
 module.exports.login = async (req, res) => {
   try {
-    const { Username, Password } = req.body;
+    const { Email, Password } = req.body;
 
-    const existAccount = await UserModel.getUserByUsername(Username);
+    const existAccount = await UserModel.getUserByEmail(Email);
 
     if (!existAccount) {
       return res.json({
         code: "error",
-        message: "Username không tồn tại trong hệ thống!"
+        message: "Email không tồn tại trong hệ thống!"
       });
     }
 
@@ -161,7 +161,7 @@ module.exports.forgotPassword = async (req, res) => {
     const subject = `Mã OTP lấy lại lại mật khẩu`;
     const content = `Mã OTP của bạn là: <br> <h1><b>${otp}</b></h1> Tuyệt đối không chia sẻ OTP này cho bất kỳ ai với bất kỳ hình thức nào (có hiệu lực 5 phút).`;
 
-    // sendMailHelper.sendMail(Email, subject, content);
+    sendMailHelper.sendMail(Email, subject, content);
 
     return res.json({
       code: "success",
@@ -184,10 +184,10 @@ module.exports.otpPassword = async (req, res) => {
     const result = await UserModel.checkOTP(Email, OTP);
 
     if (!result) {
-    return res.json({
-      code: "error",
-      message: "OTP không hợp lệ!"
-    });
+      return res.json({
+        code: "error",
+        message: "OTP không hợp lệ!"
+      });
     }
 
     return res.json({

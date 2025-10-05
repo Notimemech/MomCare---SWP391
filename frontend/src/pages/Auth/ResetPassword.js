@@ -85,6 +85,9 @@ export const ResetPasswordPage = () => {
             }
 
             if (data.code === "success") {
+              localStorage.removeItem("hasRequestedOTP");
+              localStorage.removeItem("canResetPassword");
+
               navigate("/login");
             }
           })
@@ -107,7 +110,7 @@ export const ResetPasswordPage = () => {
                   <div className="tab-pane fade show active" id="formLogin" role="tabpanel" aria-labelledby="formLogin">
                     <form id="resetPasswordForm">
                       <div className="form-group">
-                        <input type="text" className="form-control" placeholder="Email" name="Email" id="email" defaultValue={email} disabled/>
+                        <input type="text" className="form-control" placeholder="Email" name="Email" id="email" defaultValue={email} disabled />
                       </div>
                       <div className="form-group">
                         <input type="password" className="form-control" placeholder="New Password" name="Password" id="password" />

@@ -40,6 +40,7 @@ export const ForgotPasswordPage = () => {
             }
 
             if (data.code === "success") {
+              localStorage.setItem("hasRequestedOTP", true);
               navigate("/enter-otp", { state: { email: Email } });
             }
           })

@@ -6,24 +6,18 @@ export const LoginPage = () => {
 
   const navigate = useNavigate();
 
-    useEffect(() => {
+  useEffect(() => {
     const validator = new JustValidate("#loginForm");
 
     validator
-      .addField('#username', [
+      .addField('#email', [
         {
           rule: 'required',
-          errorMessage: 'Vui lòng nhập Username của bạn!',
+          errorMessage: 'Vui lòng nhập email của bạn!',
         },
         {
-          rule: 'minLength',
-          value: 3,
-          errorMessage: 'Username phải chứa ít nhất 3 ký tự!',
-        },
-        {
-          rule: 'maxLength',
-          value: 15,
-          errorMessage: 'Username không vượt quá 15 ký tự!',
+          rule: 'email',
+          errorMessage: 'Email không đúng định dạng!',
         },
       ])
       .addField('#password', [
@@ -56,7 +50,7 @@ export const LoginPage = () => {
         event.preventDefault();
 
         const dataFinal = {
-          Username: event.target.Username.value,
+          Email: event.target.Email.value,
           Password: event.target.Password.value
         };
 
@@ -70,7 +64,7 @@ export const LoginPage = () => {
         })
           .then(res => res.json())
           .then((data) => {
-            
+
             if (data.code === "error") {
               alert(data.message);
             }
@@ -88,7 +82,7 @@ export const LoginPage = () => {
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-xl-5 col-lg-6 col-md-8">
-              <div className="appointment-form form-wraper" style={{overflow: "hidden"}}>
+              <div className="appointment-form form-wraper" style={{ overflow: "hidden" }}>
                 <div className="logo">
                   <a href="/"><img src="images/logo.png" alt="" /></a>
                 </div>
@@ -97,7 +91,7 @@ export const LoginPage = () => {
                   <div className="tab-pane fade show active" id="formLogin" role="tabpanel" aria-labelledby="formLogin">
                     <form id="loginForm" action="">
                       <div className="form-group">
-                        <input type="text" className="form-control" placeholder="Username" name="Username" id="username" />
+                        <input type="text" className="form-control" placeholder="Email" name="Email" id="email" />
                       </div>
                       <div className="form-group">
                         <input type="password" className="form-control" placeholder="Password" name="Password" id="password" />

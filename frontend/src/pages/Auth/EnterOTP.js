@@ -45,6 +45,7 @@ export const EnterOTPPage = () => {
             }
 
             if (data.code === "success") {
+              localStorage.setItem("canResetPassword", true);
               navigate("/reset-password", { state: { email: Email } });
             }
           })
@@ -73,7 +74,7 @@ export const EnterOTPPage = () => {
                         <input type="text" className="form-control" placeholder="OTP" name="OTP" id="otp" />
                       </div>
                       <div className="form-group">
-                        <button type="submit" className="btn btn-lg btn-secondary w-100 radius-xl">Send OTP</button>
+                        <button type="submit" className="btn btn-lg btn-secondary w-100 radius-xl">Submit</button>
                       </div>
                     </form>
                   </div>
