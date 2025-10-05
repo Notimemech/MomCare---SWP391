@@ -191,7 +191,7 @@ export const ProfilePage = () => {
                 <button className="btn btn-edit" onClick={() => setEditing(true)}>
                   Chỉnh sửa
                 </button>
-                {/* 👇 Nút đổi mật khẩu thêm vào đây */}
+                {/*   đổi mật khẩu  */}
                 <button className="btn btn-password">
                   Đổi mật khẩu
                 </button>
