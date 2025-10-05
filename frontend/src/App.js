@@ -6,6 +6,8 @@ import { RegisterPage } from './pages/Auth/Register';
 import { Error404Page } from './pages/Error/Error404';
 import { CategoryPage } from "./pages/Category/Category";
 import { UserPage } from "./pages/User/User";
+import { ProfilePage } from "./pages/User/Profile";
+
 
 function App() {
   return (
@@ -20,7 +22,9 @@ function App() {
             <Route path="users" element={<UserPage />} />
           </Route>
           <Route path="*" element={<Error404Page />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Routes>
+        
       </BrowserRouter>
     </>
   )
