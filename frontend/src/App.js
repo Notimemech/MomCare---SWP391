@@ -1,11 +1,13 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { LayoutDefault } from './layouts/LayoutDefault';
-import { HomePage } from './pages/Home/Home';
-import { LoginPage } from './pages/Auth/Login';
-import { RegisterPage } from './pages/Auth/Register';
-import { Error404Page } from './pages/Error/Error404';
+import { LayoutDefault } from "./layouts/LayoutDefault";
+import { HomePage } from "./pages/Home/Home";
+import { LoginPage } from "./pages/Auth/Login";
+import { RegisterPage } from "./pages/Auth/Register";
+import { Error404Page } from "./pages/Error/Error404";
 import { CategoryPage } from "./pages/Category/Category";
 import { UserPage } from "./pages/User/User";
+import { BlogGrid } from "./pages/Blog/BlogGrid";
+import { BlogDetails } from "./pages/Blog/BlogDetails";
 import { ProtectedRoute } from "./components/Route/ProtectedRoute";
 import { ProfilePage } from "./pages/Profile/Profile";
 import { ForgotPasswordPage } from "./pages/Auth/ForgotPassword";
@@ -38,6 +40,8 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="category" element={<CategoryPage />} />
             <Route path="users" element={<UserPage />} />
+            <Route path="blog" element={<BlogGrid />} />
+            <Route path="blog/:id" element={<BlogDetails />} />
             <Route path="profile" element={
               <ProtectedRoute>
                 <ProfilePage />
@@ -48,7 +52,7 @@ function App() {
         </Routes>
       </BrowserRouter>
     </>
-  )
+  );
 }
 
 export default App;
