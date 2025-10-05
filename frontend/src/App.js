@@ -12,7 +12,7 @@ import { ForgotPasswordPage } from "./pages/Auth/ForgotPassword";
 import { EnterOTPPage } from "./pages/Auth/EnterOTP";
 import { ResetPasswordPage } from "./pages/Auth/ResetPassword";
 import { ProtectedEnterOTPRoute } from "./components/Route/ProtectedEnterOTPRoute";
-import { ProtectedResetRoute } from "./components/Route/ProtectedResrtRoute";
+import { ProtectedResetRoute } from "./components/Route/ProtectedResetRoute";
 
 function App() {
   return (
