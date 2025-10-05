@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom"
+import { HeaderAccount } from "./HeaderAccount"
 
 export const Header = () => {
   return (
@@ -27,19 +28,7 @@ export const Header = () => {
                     </form>
                   </li>
 
-                  <li className="btn-area" style={{ position: "relative" }}>
-                    <div class="menu-links navbar-collapse collapse" id="menuDropdown">
-                      <ul class="nav navbar-nav">
-                        <li>
-                          <i class="fas fa-user" style={{fontSize: "20px"}}></i>
-                          <ul class="sub-menu left" style={{ position: "absolute", top: "35px", left: "-88px", width: "auto" }}>
-                            <li><a href="/login"><span>Login</span></a></li>
-                            <li><a href="/register"><span>Register</span></a></li>
-                          </ul>
-                        </li>
-                      </ul>
-                    </div>
-                  </li>
+                  <HeaderAccount />
 
                 </ul>
               </div>

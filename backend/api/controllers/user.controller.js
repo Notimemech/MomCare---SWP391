@@ -104,7 +104,7 @@ module.exports.login = async (req, res) => {
     const token = jwt.sign(
       {
         id: existAccount.UserID,
-        email: existAccount.Email,
+        username: existAccount.Username,
       },
       `${process.env.JWT_SECRET}`,
       { expiresIn: '1d' } // Token có thời hạn 1 ngày
