@@ -22,7 +22,10 @@ function App() {
             <Route path="users" element={<UserPage />} />
           </Route>
           <Route path="*" element={<Error404Page />} />
-          <Route path="profile" element={<ProfilePage />} />
+          <Route path="profile" element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>} />
         </Routes>
         
       </BrowserRouter>

@@ -15,7 +15,7 @@ export const ProfilePage = () => {
     Avatar: "",
   });
 
-  // 🧠 Lấy thông tin user khi vào trang
+  //  Lấy thông tin user khi vào trang
   useEffect(() => {
     axios
       .get(`http://localhost:5000/api/users/detail/${userID}`)
