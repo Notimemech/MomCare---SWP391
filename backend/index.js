@@ -2,6 +2,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const path = require("path");
 const cors = require("cors");
+const cookieParser  = require("cookie-parser");
 
 const routesApi = require("./api/routes/index.route");
 
@@ -9,10 +10,19 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
+app.use(cors({
+  origin: "http://localhost:3000", // Chỉ định 1 tên miền cụ thể,
+  credentials: true, // Cho phép gửi cookie
+  methods: ["GET", "POST", "PATCH", "DELETE"], // Các phương thức được phép
+  allowedHeaders: ["Content-Type", "Authorization"]
+
+}));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Cấu hình lấy được cookie
+app.use(cookieParser());
 
 const port = process.env.PORT || 5000;
 
