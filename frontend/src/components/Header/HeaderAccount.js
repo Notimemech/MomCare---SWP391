@@ -1,7 +1,22 @@
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
 export const HeaderAccount = () => {
   const { isLogin, infoUser } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    fetch(`${process.env.REACT_APP_API_URL}/auth/logout`, {
+      credentials: "include" // Gửi kèm token
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.code === "success") {
+          navigate("/login");
+        }
+      })
+  }
+
 
   return (
     <>
@@ -14,7 +29,7 @@ export const HeaderAccount = () => {
                 <>
                   <ul class="sub-menu left" style={{ position: "absolute", top: "35px", left: "-88px", width: "auto" }}>
                     <li><a href="/profile"><span>Profile</span></a></li>
-                    <li><a href="/logout"><span>Logout</span></a></li>
+                    <li onClick={handleLogout}><a href="#"><span>Logout</span></a></li>
                   </ul>
                 </>
               ) : (

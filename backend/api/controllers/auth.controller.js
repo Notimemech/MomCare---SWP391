@@ -48,3 +48,11 @@ module.exports.check = async (req, res) => {
   }
 
 };
+
+module.exports.logout = async (req, res) => {
+  res.clearCookie("token");
+  res.json({
+    code: "success",
+    message: "Đã đăng xuất!"
+  })
+};

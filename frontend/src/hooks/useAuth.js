@@ -12,11 +12,11 @@ export const useAuth = () => {
     })
       .then(res => res.json())
       .then(data => {
-        if(data.code == "error") {
+        if(data.code === "error") {
           setIsLogin(false);
         }
 
-        if(data.code == "success") {
+        if(data.code === "success") {
           setIsLogin(true);
           setInfoUser(data.infoUser);
         }
