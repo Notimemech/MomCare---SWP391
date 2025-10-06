@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom"
+import { HeaderAccount } from "./HeaderAccount"
 
 export const Header = () => {
   return (
@@ -19,7 +20,7 @@ export const Header = () => {
               </button>
               <div className="secondary-menu">
                 <ul>
-                  <li class="num-bx"><a href="tel:(+01)999888777"><i class="fas fa-phone-alt"></i> (+01) 999 888 777</a></li>
+                  <li className="num-bx"><a href="tel:(+01)999888777"><i className="fas fa-phone-alt"></i> (+01) 999 888 777</a></li>
                   <li className="search-btn" >
                     <form action="#" style={{ display: "flex", gap: "10px", alignItems: "center", position: "relative" }}>
                       <input name="search" defaultValue="" type="text" className="form-control" placeholder="Type to search" style={{ paddingLeft: "40px" }} />
@@ -27,19 +28,7 @@ export const Header = () => {
                     </form>
                   </li>
 
-                  <li className="btn-area" style={{ position: "relative" }}>
-                    <div class="menu-links navbar-collapse collapse" id="menuDropdown">
-                      <ul class="nav navbar-nav">
-                        <li>
-                          <i class="fas fa-user" style={{fontSize: "20px"}}></i>
-                          <ul class="sub-menu left" style={{ position: "absolute", top: "35px", left: "-88px", width: "auto" }}>
-                            <li><a href="/login"><span>Login</span></a></li>
-                            <li><a href="/register"><span>Register</span></a></li>
-                          </ul>
-                        </li>
-                      </ul>
-                    </div>
-                  </li>
+                  <HeaderAccount />
 
                 </ul>
               </div>
