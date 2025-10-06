@@ -223,16 +223,38 @@ module.exports.resetPassword = async (req, res) => {
   }
 };
 
-// [PUT] /api/users/updateinfor/:UserID
-module.exports.update = async (req, res) => {
+// [POST] /api/users/password/change
+module.exports.changePassword = async (req, res) => {
   try {
-    await UserModel.updateUser(req.params.UserID, req.body);
-    return res.json({ code: 200, message: "Cập nhật thành công!" });
+    const { Email, OldPassword, NewPassword } = req.body;
+
+    const existAccount = await UserModel.getUserByEmail(Email);
+
+    // Kiểm tra mật khẩu
+    const isPasswordValid = await bcrypt.compare(OldPassword, `${existAccount.Password}`);
+    if (!isPasswordValid) {
+      res.json({
+        code: "error",
+        message: "Mật khẩu cũ không đúng!"
+      });
+      return;
+    }
+
+    await UserModel.resetPassword(Email, NewPassword);
+
+    return res.json({
+      code: "success",
+      message: "Thay đổi mật khẩu thành công!"
+    });
+
   } catch (error) {
-    console.error(error);
-    return res.json({ code: 404, message: "Cập nhật thất bại!" });
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra khi Thay đổi mật khẩu!"
+    });
   }
 };
+
 
 // [PUT] /api/users/updateinfor/:UserID
 module.exports.updateinfor = async (req, res) => {

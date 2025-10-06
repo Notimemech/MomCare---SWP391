@@ -12,10 +12,6 @@ import { BlogGrid } from "./pages/Blog/BlogGrid";
 import { BlogDetails } from "./pages/Blog/BlogDetails";
 import { ProtectedRoute } from "./components/Route/ProtectedRoute";
 import { ForgotPasswordPage } from "./pages/Auth/ForgotPassword";
-import { EnterOTPPage } from "./pages/Auth/EnterOTP";
-import { ResetPasswordPage } from "./pages/Auth/ResetPassword";
-import { ProtectedEnterOTPRoute } from "./components/Route/ProtectedEnterOTPRoute";
-import { ProtectedResetRoute } from "./components/Route/ProtectedResetRoute";
 
 function App() {
   return (
@@ -25,17 +21,6 @@ function App() {
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="enter-otp" element={
-            <ProtectedEnterOTPRoute>
-              <EnterOTPPage />
-            </ProtectedEnterOTPRoute>
-          } />
-
-          <Route path="reset-password" element={
-            <ProtectedResetRoute>
-              <ResetPasswordPage />
-            </ProtectedResetRoute>
-          } />
 
           <Route element={<LayoutDefault />}>
             <Route path="/" element={<HomePage />} />
