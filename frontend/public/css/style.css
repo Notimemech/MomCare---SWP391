@@ -72,7 +72,7 @@
 		10.2 Blog Details
 		10.3 Service
 		10.4 Error 404
-	
+    10.5 Profile
 	==========
 	* End *
 	==========	
@@ -19882,6 +19882,138 @@ button.back-to-top {
   .error-404 .error-title span {
     width: 100px;
     height: 100px;
+  }
+}
+
+
+/* ==================
+	10.5 Profile
+=================== */
+/*--------------------------------------------------------------
+10.5 Profile Page
+--------------------------------------------------------------*/
+.profile-page {
+  text-align: center;
+  padding: 100px 0;
+  background-color: #f9faff;
+}
+
+.profile-page .inner-content {
+  max-width: 700px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(31, 43, 108, 0.1);
+  padding: 50px 60px;
+  text-align: left;
+}
+
+.profile-page .profile-title {
+  font-size: 42px;
+  font-weight: 700;
+  color: #1f2b6c;
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.profile-page .profile-field {
+  margin-bottom: 25px;
+}
+
+.profile-page .profile-field label {
+  display: block;
+  font-weight: 600;
+  color: #1f2b6c;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.profile-page .profile-field p {
+  font-size: 15px;
+  color: #333;
+  margin: 0;
+}
+
+.profile-page .profile-input {
+  width: 100%;
+  border: 1px solid #d9e1f2;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 15px;
+  color: #1f2b6c;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.profile-page .profile-input:focus {
+  border-color: #1f2b6c;
+  box-shadow: 0 0 0 2px rgba(31, 43, 108, 0.15);
+}
+
+.profile-page .profile-actions {
+  text-align: right;
+  margin-top: 40px;
+}
+
+.profile-page .btn {
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.profile-page .btn-edit {
+  background-color: #1f2b6c;
+  color: #fff;
+}
+
+.profile-page .btn-save {
+  background-color: #159eec;
+  color: #fff;
+  margin-right: 10px;
+}
+
+.profile-page .btn-cancel {
+  background-color: #6c757d;
+  color: #fff;
+}
+
+.profile-page .btn:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+/* Loading text */
+.profile-page .loading {
+  text-align: center;
+  padding: 120px 0;
+  font-size: 18px;
+  color: #1f2b6c;
+}
+
+/*-----------------------------------
+Responsive Design
+-----------------------------------*/
+@media only screen and (max-width: 767px) {
+  .profile-page .inner-content {
+    padding: 30px 25px;
+  }
+
+  .profile-page .profile-title {
+    font-size: 28px;
+    margin-bottom: 30px;
+  }
+
+  .profile-page .btn {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .profile-page .profile-actions {
+    text-align: center;
   }
 }
 
