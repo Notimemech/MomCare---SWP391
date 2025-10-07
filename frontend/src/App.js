@@ -12,6 +12,8 @@ import { BlogGrid } from "./pages/Blog/BlogGrid";
 import { BlogDetails } from "./pages/Blog/BlogDetails";
 import { ProtectedRoute } from "./components/Route/ProtectedRoute";
 import { ForgotPasswordPage } from "./pages/Auth/ForgotPassword";
+import { DashboardPage } from "./pages/Dashboard/DashboardPage";
+import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 
 function App() {
   return (
@@ -33,12 +35,15 @@ function App() {
                 <ProfilePage />
               </ProtectedRoute>
             } />
+            <Route path="dashboard" element={
+              <ProtectedRoute>
+                <ProtectedAdminRoute>
+                  <DashboardPage />
+                </ProtectedAdminRoute>
+              </ProtectedRoute>
+            } />
           </Route>
           <Route path="*" element={<Error404Page />} />
-          <Route path="profile" element={
-            <ProtectedRoute>
-              <ProfilePage />
-            </ProtectedRoute>} />
         </Routes>
         
       </BrowserRouter>

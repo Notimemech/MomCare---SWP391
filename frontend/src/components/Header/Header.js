@@ -1,7 +1,11 @@
 import { NavLink } from "react-router-dom"
 import { HeaderAccount } from "./HeaderAccount"
+import { useAuth } from "../../hooks/useAuth";
 
 export const Header = () => {
+  const { infoUser } = useAuth();
+  const isAdmin = ("Admin" === infoUser?.RoleName);
+
   return (
     <>
       <header className="header header-transparent rs-nav">
@@ -37,14 +41,6 @@ export const Header = () => {
                   <a href="/"><img src="images/logo-white.png" alt="" /></a>
                 </div>
                 <ul className="nav navbar-nav">
-                  <li>
-                    <NavLink
-                      to="/"
-                    >
-                      Home
-                    </NavLink>
-                  </li>
-
                   <li>
                     <NavLink
                       to="/services"
@@ -84,6 +80,16 @@ export const Header = () => {
                       Contact
                     </NavLink>
                   </li>
+                  {isAdmin ? (<>
+                    <li>
+                      <NavLink
+                        to="/dashboard"
+                      >
+                        Dashboard
+                      </NavLink>
+                    </li>
+                  </>) : (<></>)}
+
                 </ul>
               </div>
             </div>
