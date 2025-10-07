@@ -7,7 +7,9 @@ export const LayoutDefault = () => {
     <>
       <Header />
 
-      <Outlet />
+      <main style={{ paddingTop: "100px", paddingBottom: "100px", maxWidth: "1200px", margin: "0 auto" }}>
+        <Outlet />
+      </main>
 
       <Footer />
     </>
