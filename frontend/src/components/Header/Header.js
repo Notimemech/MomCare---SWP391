@@ -11,7 +11,7 @@ export const Header = () => {
       <header className="header header-transparent rs-nav">
         <div className="sticky-header navbar-expand-lg">
           <div className="menu-bar clearfix">
-            <div className="container-fluid clearfix">
+            <div className="container-fluid clearfix bg-white">
               <div className="menu-logo logo-dark">
                 <a href="/"><img src="images/logo.png" alt="" /></a>
               </div>
