@@ -6,19 +6,19 @@ export const BlogDetails = () => {
   const { id } = useParams();
   const [blog, setBlog] = useState(null);
   const [comments, setComments] = useState([]);
-  const [form, setForm] = useState({ userId: 1, content: "" });
+  const [form, setForm] = useState({ userId: 1, content: "" }); // giả định userId=1
 
   useEffect(() => {
     // Lấy chi tiết bài viết
     fetch(`http://localhost:5000/api/blog/${id}`)
       .then((res) => res.json())
-      .then((result) => setBlog(result.data || null))
+      .then(setBlog)
       .catch((err) => console.error("Lỗi load blog:", err));
 
     // Lấy comment
     fetch(`http://localhost:5000/api/blog/${id}/comments`)
       .then((res) => res.json())
-      .then((result) => setComments(result.data || []))
+      .then(setComments)
       .catch((err) => console.error("Lỗi load comments:", err));
   }, [id]);
 
@@ -37,7 +37,7 @@ export const BlogDetails = () => {
     // Reload comments
     fetch(`http://localhost:5000/api/blog/${id}/comments`)
       .then((res) => res.json())
-      .then((result) => setComments(result.data || []));
+      .then(setComments);
   };
 
   if (!blog) return <p className="text-center py-5">⏳ Đang tải...</p>;
@@ -75,16 +75,14 @@ export const BlogDetails = () => {
           <div className="row">
             {/* Main content */}
             <div className="col-lg-8 col-md-7">
-              <article className="blog-single">
-                <div className="ttr-post-media">
+              <div className="blog-card blog-single">
+                <div className="post-media">
                   <img
                     src={blog.Image || "/assets/images/blog/default/pic1.jpg"}
                     alt={blog.Title}
-                    className="w-100"
                   />
                 </div>
-
-                <div className="ttr-post-info">
+                <div className="info-bx">
                   <ul className="media-post">
                     <li>
                       <i className="fa fa-calendar"></i>{" "}
@@ -94,49 +92,38 @@ export const BlogDetails = () => {
                       <i className="fa fa-user"></i> {blog.Author || "Admin"}
                     </li>
                   </ul>
-
-                  <div className="ttr-post-title">
-                    <h2 className="post-title">{blog.Title}</h2>
-                  </div>
-
-                  <div className="ttr-post-text text">
-                    <p>{blog.Description}</p>
-                  </div>
+                  <h2 className="post-title">{blog.Title}</h2>
+                  <p>{blog.Description}</p>
                 </div>
-              </article>
+              </div>
 
-              {/* Khu vực bình luận */}
+              {/* Comments */}
               <div className="comments-area" id="comments">
                 <h4 className="comments-title">
                   Bình luận ({comments.length})
                 </h4>
-
                 <ol className="comment-list">
-                  {comments.length > 0 ? (
-                    comments.map((c) => (
-                      <li key={c.CommentID} className="comment">
-                        <div className="comment-body">
-                          <div className="comment-author vcard">
-                            <img
-                              className="avatar photo"
-                              src={
-                                c.Avatar ||
-                                "/assets/images/testimonials/default.jpg"
-                              }
-                              alt={c.Username}
-                            />
-                            <cite className="fn">{c.Username}</cite>
-                          </div>
-                          <p>{c.Content}</p>
+                  {comments.map((c) => (
+                    <li key={c.CommentID} className="comment">
+                      <div className="comment-body">
+                        <div className="comment-author vcard">
+                          <img
+                            className="avatar photo"
+                            src={
+                              c.Avatar ||
+                              "/assets/images/testimonials/default.jpg"
+                            }
+                            alt=""
+                          />
+                          <cite className="fn">{c.Username}</cite>
                         </div>
-                      </li>
-                    ))
-                  ) : (
-                    <p>Chưa có bình luận nào</p>
-                  )}
+                        <p>{c.Content}</p>
+                      </div>
+                    </li>
+                  ))}
                 </ol>
 
-                {/* Form bình luận */}
+                {/* Comment Form */}
                 <div className="comment-respond">
                   <h4 className="comment-reply-title">Để lại bình luận</h4>
                   <form className="comment-form" onSubmit={handleSubmit}>
@@ -152,11 +139,9 @@ export const BlogDetails = () => {
                       />
                     </p>
                     <p className="form-submit">
-                      <input
-                        type="submit"
-                        className="submit"
-                        value="Gửi bình luận"
-                      />
+                      <button type="submit" className="btn btn-primary">
+                        Gửi bình luận
+                      </button>
                     </p>
                   </form>
                 </div>

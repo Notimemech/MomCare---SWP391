@@ -4,30 +4,13 @@ import { Link } from "react-router-dom";
 
 export const BlogGrid = () => {
   const [blogs, setBlogs] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const postsPerPage = 6;
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/blog")
+    fetch("http://localhost:5000/api/blog") // API trả về danh sách Content
       .then((res) => res.json())
-      .then((data) => {
-        setBlogs(data.data || []);
-      })
-      .catch((err) => console.error("Fetch error:", err));
+      .then(setBlogs)
+      .catch((err) => console.error("Lỗi load blog:", err));
   }, []);
-
-  // Pagination
-  const totalPages = Math.ceil(blogs.length / postsPerPage);
-  const indexOfLastPost = currentPage * postsPerPage;
-  const indexOfFirstPost = indexOfLastPost - postsPerPage;
-  const currentPosts = blogs.slice(indexOfFirstPost, indexOfLastPost);
-
-  const handlePageChange = (page) => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
 
   return (
     <div className="page-content bg-white">
@@ -54,29 +37,27 @@ export const BlogGrid = () => {
       </div>
 
       {/* Blog list */}
-      <section className="section-area section-sp1 blog-area position-relative">
+      <section className="section-area section-sp1">
         <div className="container">
           <div className="row">
-            {currentPosts.map((blog) => (
+            {blogs.map((blog) => (
               <div key={blog.ContentID} className="col-lg-4 col-md-6 mb-4">
-                <div className="blog-card">
-                  <div className="post-media">
-                    <Link to={`/blog/${blog.ContentID}`}>
-                      <img
-                        src={
-                          blog.Image || "/assets/images/blog/blog-grid/pic1.jpg"
-                        }
-                        alt={blog.Title}
-                      />
-                    </Link>
+                <div className="recent-news">
+                  <div className="action-box">
+                    <img
+                      src={
+                        blog.Image || "/assets/images/blog/blog-grid/pic1.jpg"
+                      }
+                      alt={blog.Title}
+                    />
                   </div>
-                  <div className="post-info">
-                    <ul className="post-meta">
+                  <div className="info-bx">
+                    <ul className="media-post">
                       <li>
                         <i className="fa fa-calendar"></i>{" "}
                         {new Date(blog.CreatedAt).toLocaleDateString("vi-VN")}
                       </li>
-                      <li className="author">
+                      <li>
                         <i className="fa fa-user"></i> {blog.Author || "Admin"}
                       </li>
                     </ul>
@@ -84,51 +65,19 @@ export const BlogGrid = () => {
                       <Link to={`/blog/${blog.ContentID}`}>{blog.Title}</Link>
                     </h5>
                     <p>{blog.Description?.slice(0, 100)}...</p>
-                    <Link to={`/blog/${blog.ContentID}`} className="btn-link">
-                      Đọc thêm
-                    </Link>
+                    <div className="post-extra">
+                      <Link to={`/blog/${blog.ContentID}`} className="btn-link">
+                        Đọc thêm
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
             ))}
-
             {blogs.length === 0 && (
               <p className="text-center">⏳ Đang tải bài viết...</p>
             )}
           </div>
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="pagination-bx text-center mt-4">
-              <ul className="pagination justify-content-center">
-                <li
-                  className={`page-item ${currentPage === 1 ? "disabled" : ""}`}
-                  onClick={() => handlePageChange(currentPage - 1)}
-                >
-                  <span className="page-link">«</span>
-                </li>
-                {Array.from({ length: totalPages }, (_, index) => (
-                  <li
-                    key={index}
-                    className={`page-item ${
-                      currentPage === index + 1 ? "active" : ""
-                    }`}
-                    onClick={() => handlePageChange(index + 1)}
-                  >
-                    <span className="page-link">{index + 1}</span>
-                  </li>
-                ))}
-                <li
-                  className={`page-item ${
-                    currentPage === totalPages ? "disabled" : ""
-                  }`}
-                  onClick={() => handlePageChange(currentPage + 1)}
-                >
-                  <span className="page-link">»</span>
-                </li>
-              </ul>
-            </div>
-          )}
         </div>
       </section>
     </div>

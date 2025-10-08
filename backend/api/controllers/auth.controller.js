@@ -1,6 +1,5 @@
 const jwt = require("jsonwebtoken");
 const UserModel = require("../models/userModel");
-const RoleModel = require("../models/roleModel");
 
 module.exports.check = async (req, res) => {
   try {
@@ -28,13 +27,10 @@ module.exports.check = async (req, res) => {
       return;
     }
 
-    const roleDetail = await RoleModel.getRoleById(existAccount.RoleID);
-    
     const infoUser = {
       UserID: existAccount.UserID,
       Username: existAccount.Username,
-      Email: existAccount.Email,
-      RoleName: roleDetail.RoleName
+      Email: existAccount.Email
     };
 
     res.json({
