@@ -103,7 +103,7 @@ export const RegisterPage = () => {
           .then(res => res.json())
           .then((data) => {
             console.log(data.code);
-            
+
             if (data.code === "error") {
               alert(data.message);
             }
@@ -113,6 +113,10 @@ export const RegisterPage = () => {
             }
           })
       });
+
+    return () => {
+      validator.destroy();
+    };
 
   }, []);
 
@@ -143,11 +147,10 @@ export const RegisterPage = () => {
                         <input type="password" className="form-control" placeholder="Confirm Password" name="Confirm-password" id="confirm-password" />
                       </div>
                       <div className="form-group">
-                        <button type="submit" className="btn btn-lg btn-primary w-100 radius-xl">Register Now</button>
+                        <button type="submit" className="btn btn-lg btn-primary w-100 radius-xl">Submit</button>
                       </div>
                       <div className="text-center mt-30">
-                        <p className="mt-0">Already have an account?</p>
-                        <a className="btn btn-lg btn-secondary w-100" data-toggle="tab" href="/login">Login</a>
+                        <p className="mt-0">Already have an account?<a href="/login" data-toggle="tab" style={{ marginLeft: "10px" }}>Sign in</a></p>
                       </div>
                     </form>
                   </div>

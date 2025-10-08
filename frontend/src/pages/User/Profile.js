@@ -61,11 +61,11 @@ export const ProfilePage = () => {
       .put(`${process.env.REACT_APP_API_URL}/users/updateinfor/${userID}`, dataFinal)
       .then((res) => {
         if (res.data.code === 200) {
-          alert("Cập nhật thành công!");
+          alert(res.data.message);
           setEditing(false);
           setUser({ ...user, ...formData });
         } else {
-          alert("Cập nhật thất bại!");
+          alert(res.data.message);
         }
       })
       .catch((err) => console.error("Lỗi khi cập nhật:", err));

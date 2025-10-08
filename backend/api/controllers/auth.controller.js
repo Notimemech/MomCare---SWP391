@@ -15,10 +15,11 @@ module.exports.check = async (req, res) => {
     }
 
     const decoded = jwt.verify(token, `${process.env.JWT_SECRET}`);
-    const { id, username } = decoded;
+    
+    const { id, email } = decoded;
 
-    const existAccount = await UserModel.getUserByUsername(username);
-
+    const existAccount = await UserModel.getUserByEmail(email);
+    
     if (!existAccount) {
       res.clearCookie("token");
       res.json({
