@@ -30,22 +30,27 @@ function App() {
             <Route path="users" element={<UserPage />} />
             <Route path="blog" element={<BlogGrid />} />
             <Route path="blog/:id" element={<BlogDetails />} />
-            <Route path="profile" element={
-              <ProtectedRoute>
-                <ProfilePage />
-              </ProtectedRoute>
-            } />
-            <Route path="dashboard" element={
-              <ProtectedRoute>
-                <ProtectedAdminRoute>
-                  <DashboardPage />
-                </ProtectedAdminRoute>
-              </ProtectedRoute>
-            } />
+            <Route
+              path="profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="dashboard"
+              element={
+                <ProtectedRoute>
+                  <ProtectedAdminRoute>
+                    <DashboardPage />
+                  </ProtectedAdminRoute>
+                </ProtectedRoute>
+              }
+            />
           </Route>
           <Route path="*" element={<Error404Page />} />
         </Routes>
-        
       </BrowserRouter>
     </>
   );
