@@ -1,9 +1,13 @@
 const UserModel = require("../models/userModel");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
+const { OAuth2Client } = require('google-auth-library');
 
 const generateHelper = require("../helpers/generate.helper");
 const sendMailHelper = require("../helpers/send-mail.helper");
+
+const client_id = process.env.GG_CLIENT_ID;
+const client = new OAuth2Client(client_id);
 
 // [GET] /api/users/
 module.exports.index = async (req, res) => {
@@ -134,6 +138,98 @@ module.exports.login = async (req, res) => {
   }
 };
 
+// [POST] /api/users/google-login 
+module.exports.googleLogin = async (req, res) => {
+  try {
+    const { token } = req.body;
+
+    if (!token) {
+      return res.json({
+        code: "error",
+        message: "Thiếu token Google!"
+      });
+    }
+
+    const ticket = await client.verifyIdToken({
+      idToken: token,
+      audience: client_id,
+    });
+
+    const payload = ticket.getPayload();
+
+    const { email, name, picture } = payload;
+    const username = email.slice(0, email.indexOf("@")) + "_" + payload.sub.slice(-5);
+
+    const dataFinal = {
+      Email: email,
+      Username: username,
+      Password: "",
+      FullName: name,
+      Avatar: picture
+    }
+
+    const existAccount = await UserModel.getUserByEmail(email);
+
+    if (!existAccount) {
+      await UserModel.createUser(dataFinal);
+
+      const newAccount = await UserModel.getUserByEmail(dataFinal.Email);
+
+      // Tạo JWT
+      const token = jwt.sign(
+        {
+          id: newAccount.UserID,
+          email: newAccount.Email,
+        },
+        `${process.env.JWT_SECRET}`,
+        { expiresIn: '1d' } // Token có thời hạn 1 ngày
+      );
+
+      // Lưu token vào cookie
+      res.cookie("token", token, {
+        maxAge: 24 * 60 * 60 * 1000, // Token có hiệu lực trong 1 ngày
+        httpOnly: true, // Chỉ cho phép cookie được truy cập bởi server, không thể bị truy cập hoặc thay đổi thông qua JavaScript phía client
+        sameSite: "lax", // Cho phép gửi cookie giữa các tên miền
+        secure: process.env.NODE_ENV === "production" // true: web có https, false: web không có https -> true thì cookie sẽ chỉ được gửi qua HTTPS (bảo mật hơn)
+      });
+
+      return res.json({
+        code: "success",
+        message: "Đăng ký thành công!"
+      });
+    } else {
+      // Tạo JWT
+      const token = jwt.sign(
+        {
+          id: existAccount.UserID,
+          email: existAccount.Email,
+        },
+        `${process.env.JWT_SECRET}`,
+        { expiresIn: '1d' } // Token có thời hạn 1 ngày
+      );
+
+      // Lưu token vào cookie
+      res.cookie("token", token, {
+        maxAge: 24 * 60 * 60 * 1000, // Token có hiệu lực trong 1 ngày
+        httpOnly: true, // Chỉ cho phép cookie được truy cập bởi server, không thể bị truy cập hoặc thay đổi thông qua JavaScript phía client
+        sameSite: "lax", // Cho phép gửi cookie giữa các tên miền
+        secure: process.env.NODE_ENV === "production" // true: web có https, false: web không có https -> true thì cookie sẽ chỉ được gửi qua HTTPS (bảo mật hơn)
+      });
+
+      return res.json({
+        code: "success",
+        message: "Đăng nhập thành công!"
+      });
+    }
+
+  } catch (error) {
+    return res.json({
+      code: "error",
+      message: "Có lỗi xảy ra với Google!"
+    });
+  }
+};
+
 // [POST] /api/users/password/forgot
 module.exports.forgotPassword = async (req, res) => {
   try {
@@ -254,7 +350,6 @@ module.exports.changePassword = async (req, res) => {
     });
   }
 };
-
 
 // [PUT] /api/users/updateinfor/:UserID
 module.exports.updateinfor = async (req, res) => {

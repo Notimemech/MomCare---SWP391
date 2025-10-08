@@ -315,6 +315,9 @@ export const ProfilePage = () => {
                       <button type="submit" className="btn btn-save">Đổi mật khẩu</button>
                       <button className="btn btn-cancel" onClick={() => setChangePassword(false)} > Hủy </button>
                     </div>
+                      <div className="text-center mt-30">
+                        <p className="mt-0">Don't remember password?<a href="/forgot-password" data-toggle="tab" style={{ marginLeft: "10px" }}>Reset password</a></p>
+                      </div>
                   </form>
                 </div>
               </div>
