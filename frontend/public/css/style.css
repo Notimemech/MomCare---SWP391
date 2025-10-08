@@ -23043,9 +23043,10 @@ footer .subscribe-form .form-control {
 @media only screen and (max-width: 991px) {
   .footer .pt-img4 {
     bottom: 40px;
-    sright: 0px;
+    right: 0px;
   }
 }
+
 
 /* From Uiverse.io by Yaya12085 */
 button.button-logingg {
@@ -23068,9 +23069,23 @@ button.button-logingg {
   transition: all 0.6s ease;
 }
 
-.button-logingg svg {
-  height: 24px;
+/* === FIX BLOG GRID CARD HEIGHT === */
+.blog-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease-in-out;
+
 }
+
+.blog-card:hover {
+  transform: translateY(-5px);
+}
+
 
 .button-logingg:hover {
   transform: scale(1.02);
@@ -23123,3 +23138,40 @@ button.button-logingg {
   color: black;
   width: 100%;
 }
+
+/* Giữ cho hình ảnh cùng tỷ lệ */
+.blog-card .post-media img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+/* Căn đều phần nội dung */
+.blog-card .post-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Giới hạn chiều cao mô tả */
+.blog-card .post-info p {
+  min-height: 60px;
+  max-height: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3; /* số dòng hiển thị */
+  -webkit-box-orient: vertical;
+}
+
+/* Căn lại tiêu đề và link đọc thêm */
+.blog-card .post-title {
+  min-height: 60px;
+}
+
+.blog-card .btn-link {
+  margin-top: auto;
+  font-weight: 600;
+}
+

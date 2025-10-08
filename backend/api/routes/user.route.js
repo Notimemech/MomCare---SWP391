@@ -9,6 +9,8 @@ router.get("/detail/:UserID", controller.detail);
 
 router.post("/login", controller.login);
 
+router.post("/google-login", controller.googleLogin );
+
 router.post("/register", controller.register);
 
 router.post("/password/forgot", controller.forgotPassword);

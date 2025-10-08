@@ -2,9 +2,11 @@ const categoryRoutes = require("./category.route");
 const userRoutes = require("./user.route");
 const roleRoutes = require("./role.route");
 const authRoutes = require("./auth.route");
+const blogRoutes = require("./blog.route");
 
 module.exports = (app) => {
   const version = "/api";
+  app.use(version + "/blog", blogRoutes);
 
   app.use(version + "/users", userRoutes);
 
