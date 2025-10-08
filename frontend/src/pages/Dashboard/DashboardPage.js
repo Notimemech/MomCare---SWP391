@@ -1,7 +1,14 @@
+import DashboardCard from "./DashboardCard";
+import SideBar from "./SideBar";
+
 export const DashboardPage = () => {
   return (
     <>
-      <h1>Trang Dashboard</h1>
+      <h1 >Trang Dashboard</h1>
+      <div className="d-flex">
+        <SideBar/>
+        <DashboardCard />
+      </div>
     </>
-  )
-}
+  );
+};
