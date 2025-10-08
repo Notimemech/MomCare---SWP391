@@ -6,15 +6,14 @@ import { RegisterPage } from "./pages/Auth/Register";
 import { Error404Page } from "./pages/Error/Error404";
 import { CategoryPage } from "./pages/Category/Category";
 import { UserPage } from "./pages/User/User";
+import { ProfilePage } from "./pages/User/Profile";
+
 import { BlogGrid } from "./pages/Blog/BlogGrid";
 import { BlogDetails } from "./pages/Blog/BlogDetails";
 import { ProtectedRoute } from "./components/Route/ProtectedRoute";
-import { ProfilePage } from "./pages/Profile/Profile";
 import { ForgotPasswordPage } from "./pages/Auth/ForgotPassword";
-import { EnterOTPPage } from "./pages/Auth/EnterOTP";
-import { ResetPasswordPage } from "./pages/Auth/ResetPassword";
-import { ProtectedEnterOTPRoute } from "./components/Route/ProtectedEnterOTPRoute";
-import { ProtectedResetRoute } from "./components/Route/ProtectedResrtRoute";
+import { DashboardPage } from "./pages/Dashboard/DashboardPage";
+import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 
 function App() {
   return (
@@ -24,37 +23,28 @@ function App() {
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
-          <Route
-            path="enter-otp"
-            element={
-              <ProtectedEnterOTPRoute>
-                <EnterOTPPage />
-              </ProtectedEnterOTPRoute>
-            }
-          />
-
-          <Route
-            path="reset-password"
-            element={
-              <ProtectedResetRoute>
-                <ResetPasswordPage />
-              </ProtectedResetRoute>
-            }
-          />
 
           <Route element={<LayoutDefault />}>
             <Route path="/" element={<HomePage />} />
             <Route path="category" element={<CategoryPage />} />
             <Route path="users" element={<UserPage />} />
-
             <Route path="blog" element={<BlogGrid />} />
             <Route path="blog/:id" element={<BlogDetails />} />
-
             <Route
               path="profile"
               element={
                 <ProtectedRoute>
                   <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="dashboard"
+              element={
+                <ProtectedRoute>
+                  <ProtectedAdminRoute>
+                    <DashboardPage />
+                  </ProtectedAdminRoute>
                 </ProtectedRoute>
               }
             />

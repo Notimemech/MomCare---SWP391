@@ -16,7 +16,7 @@ module.exports.getUserById = async (UserID) => {
   const pool = await database.connect();
   const result = await pool
     .request()
-    .input("UserID", sql.Int, UserID)
+    .input("UserID", sql.Int, parseInt(UserID))
     .query("SELECT * FROM [User] WHERE UserID = @UserID AND IsDelete = 0");
   return result.recordset[0];
 };
@@ -68,7 +68,7 @@ module.exports.updateUserInfor = async (UserID, data) => {
   const pool = await database.connect();
   const result = await pool
     .request()
-    .input("UserID", sql.Int, UserID)
+    .input("UserID", sql.Int, parseInt(UserID))
     .input("Username", sql.NVarChar(255), data.Username)
     .input("Password", sql.NVarChar(255), data.Password)
     .input("Email", sql.NVarChar(255), data.Email)

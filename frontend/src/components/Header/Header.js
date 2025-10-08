@@ -1,7 +1,11 @@
 import { NavLink } from "react-router-dom";
 import { HeaderAccount } from "./HeaderAccount";
+import { useAuth } from "../../hooks/useAuth";
 
 export const Header = () => {
+  const { infoUser } = useAuth();
+  const isAdmin = "Admin" === infoUser?.RoleName;
+
   return (
     <>
       <header className="header header-transparent rs-nav">
@@ -28,75 +32,6 @@ export const Header = () => {
               </button>
               <div className="secondary-menu">
                 <ul>
-                  <li class="num-bx">
-                    <a href="tel:(+01)999888777">
-                      <i class="fas fa-phone-alt"></i> (+01) 999 888 777
-                    </a>
-                  </li>
-                  <li className="search-btn">
-                    <form
-                      action="#"
-                      style={{
-                        display: "flex",
-                        gap: "10px",
-                        alignItems: "center",
-                        position: "relative",
-                      }}
-                    >
-                      <input
-                        name="search"
-                        defaultValue=""
-                        type="text"
-                        className="form-control"
-                        placeholder="Type to search"
-                        style={{ paddingLeft: "40px" }}
-                      />
-                      <i
-                        className="ti-search"
-                        style={{
-                          position: "absolute",
-                          top: "35%",
-                          left: "15px",
-                        }}
-                      ></i>
-                    </form>
-                  </li>
-                  <li className="btn-area" style={{ position: "relative" }}>
-                    <div
-                      class="menu-links navbar-collapse collapse"
-                      id="menuDropdown"
-                    >
-                      <ul class="nav navbar-nav">
-                        <li>
-                          <i
-                            class="fas fa-user"
-                            style={{ fontSize: "20px" }}
-                          ></i>
-                          <ul
-                            class="sub-menu left"
-                            style={{
-                              position: "absolute",
-                              top: "35px",
-                              left: "-88px",
-                              width: "auto",
-                            }}
-                          >
-                            <li>
-                              <a href="/login">
-                                <span>Login</span>
-                              </a>
-                            </li>
-                            <li>
-                              <a href="/register">
-                                <span>Register</span>
-                              </a>
-                            </li>
-                          </ul>
-                        </li>
-                      </ul>
-                    </div>
-                  </li>
-                  =======
                   <li className="num-bx">
                     <a href="tel:(+01)999888777">
                       <i className="fas fa-phone-alt"></i> (+01) 999 888 777
@@ -144,10 +79,6 @@ export const Header = () => {
                 </div>
                 <ul className="nav navbar-nav">
                   <li>
-                    <NavLink to="/">Home</NavLink>
-                  </li>
-
-                  <li>
                     <NavLink to="/services">Services</NavLink>
                   </li>
 
@@ -166,6 +97,15 @@ export const Header = () => {
                   <li>
                     <NavLink to="/chat">Contact</NavLink>
                   </li>
+                  {isAdmin ? (
+                    <>
+                      <li>
+                        <NavLink to="/dashboard">Dashboard</NavLink>
+                      </li>
+                    </>
+                  ) : (
+                    <></>
+                  )}
                 </ul>
               </div>
             </div>

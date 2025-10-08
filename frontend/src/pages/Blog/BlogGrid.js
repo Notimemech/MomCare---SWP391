@@ -11,12 +11,12 @@ export const BlogGrid = () => {
     fetch("http://localhost:5000/api/blog")
       .then((res) => res.json())
       .then((data) => {
-        setBlogs(data.data || []); // đảm bảo blogs luôn là mảng
+        setBlogs(data.data || []);
       })
       .catch((err) => console.error("Fetch error:", err));
   }, []);
 
-  // Tính toán phân trang
+  // Pagination
   const totalPages = Math.ceil(blogs.length / postsPerPage);
   const indexOfLastPost = currentPage * postsPerPage;
   const indexOfFirstPost = indexOfLastPost - postsPerPage;
@@ -54,12 +54,12 @@ export const BlogGrid = () => {
       </div>
 
       {/* Blog list */}
-      <section className="section-area section-sp1">
+      <section className="section-area section-sp1 blog-area position-relative">
         <div className="container">
           <div className="row">
             {currentPosts.map((blog) => (
               <div key={blog.ContentID} className="col-lg-4 col-md-6 mb-4">
-                <div className="blog-card style-1">
+                <div className="blog-card">
                   <div className="post-media">
                     <Link to={`/blog/${blog.ContentID}`}>
                       <img
@@ -69,19 +69,14 @@ export const BlogGrid = () => {
                         alt={blog.Title}
                       />
                     </Link>
-                    <div className="overlay-icon">
-                      <Link to={`/blog/${blog.ContentID}`}>
-                        <i className="la la-plus"></i>
-                      </Link>
-                    </div>
                   </div>
                   <div className="post-info">
-                    <ul className="media-post">
+                    <ul className="post-meta">
                       <li>
                         <i className="fa fa-calendar"></i>{" "}
                         {new Date(blog.CreatedAt).toLocaleDateString("vi-VN")}
                       </li>
-                      <li>
+                      <li className="author">
                         <i className="fa fa-user"></i> {blog.Author || "Admin"}
                       </li>
                     </ul>
@@ -104,8 +99,8 @@ export const BlogGrid = () => {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="pagination-bx text-center">
-              <ul className="pagination">
+            <div className="pagination-bx text-center mt-4">
+              <ul className="pagination justify-content-center">
                 <li
                   className={`page-item ${currentPage === 1 ? "disabled" : ""}`}
                   onClick={() => handlePageChange(currentPage - 1)}
