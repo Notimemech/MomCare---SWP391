@@ -2091,7 +2091,7 @@ progress {
   --bs-table-active-color: #444;
   --bs-table-active-bg: rgba(0, 0, 0, 0.1);
   --bs-table-hover-color: #444;
-  --bs-table-hover-bg: rgba(0, 0, 0, 0.075);
+  --bs-table-hover-bg: rgba(0, 0, 0, 0.021);
   width: 100%;
   margin-bottom: 1rem;
   color: #444;
@@ -5126,6 +5126,7 @@ fieldset:disabled .btn {
   background-clip: border-box;
   border: 1px solid rgba(0, 0, 0, 0.125);
   border-radius: 0.25rem;
+  box-shadow: 10px 10px #000;
 }
 
 .card > hr {
@@ -8482,6 +8483,9 @@ fieldset:disabled .btn {
 .fw-lighter {
   font-weight: lighter !important;
 }
+.fw-medium {
+  font-weight: 500 !important;
+}
 
 .fw-normal {
   font-weight: 400 !important;
@@ -8661,6 +8665,22 @@ fieldset:disabled .btn {
   ) !important;
 }
 
+.bg-primary-50 {
+  --bs-bg-opacity: 0.5;
+  background-color: rgba(
+    var(--bs-primary-rgb),
+    var(--bs-bg-opacity)
+  ) !important;
+}
+
+.bg-primary-25 {
+  --bs-bg-opacity: 0.25;
+  background-color: rgba(
+    var(--bs-primary-rgb),
+    var(--bs-bg-opacity)
+  ) !important;
+}
+
 .bg-secondary {
   --bs-bg-opacity: 1;
   background-color: rgba(
@@ -8671,6 +8691,14 @@ fieldset:disabled .btn {
 
 .bg-success {
   --bs-bg-opacity: 1;
+  background-color: rgba(
+    var(--bs-success-rgb),
+    var(--bs-bg-opacity)
+  ) !important;
+}
+
+.bg-success-25 {
+  --bs-bg-opacity: 0.25;
   background-color: rgba(
     var(--bs-success-rgb),
     var(--bs-bg-opacity)
@@ -8692,6 +8720,11 @@ fieldset:disabled .btn {
 
 .bg-danger {
   --bs-bg-opacity: 1;
+  background-color: rgba(var(--bs-danger-rgb), var(--bs-bg-opacity)) !important;
+}
+
+.bg-danger-25{
+  --bs-bg-opacity: 0.25;
   background-color: rgba(var(--bs-danger-rgb), var(--bs-bg-opacity)) !important;
 }
 
@@ -23047,7 +23080,6 @@ footer .subscribe-form .form-control {
   }
 }
 
-
 /* From Uiverse.io by Yaya12085 */
 button.button-logingg {
   max-width: 320px;
@@ -23079,64 +23111,14 @@ button.button-logingg {
   background: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: transform 0.2s ease-in-out;
-
 }
 
 .blog-card:hover {
   transform: translateY(-5px);
 }
 
-
 .button-logingg:hover {
   transform: scale(1.02);
-}
-
-.side-wrapper {
-  margin-top: 30px;
-  flex: 0 0 25%;
-  transition: all 0.3s ease-in-out;
-}
-
-.side-wrapper .side-bar {
-  line-height: 4rem;
-  width: 15%;
-  height: 50vh;
-  position: fixed;
-  background-color: #fff;
-  font-size: 1.5rem;
-  font-weight: 700;
-  border-right: solid 1px rgb(var(--bs-primary-rgb), 20%);
-}
-
-.side-bar a {
-  display: flex;
-  height: 45px;
-  position: relative;
-  text-decoration: none;
-}
-
-.side-bar-button {
-  width: max-content;
-  height: max-content;
-  padding: 0px 3px;
-  border-bottom: none;
-}
-
-.side-bar a::after {
-  content: "";
-  color: #11a435;
-  position: absolute;
-  width: 0;
-  height: 1px;
-  bottom: -2px;
-  left: 0;
-  background-color: #000; /* Màu của underline */
-  transition: width 0.3s ease-in-out;
-}
-
-.side-bar a:hover::after {
-  color: black;
-  width: 100%;
 }
 
 /* Giữ cho hình ảnh cùng tỷ lệ */
@@ -23175,3 +23157,57 @@ button.button-logingg {
   font-weight: 600;
 }
 
+.dashboard-container {
+  position: relative;
+  width: 100%;
+ height: calc(100% - 60px);
+}
+
+/* Bọc thẻ sidebar */
+.side-wrapper {
+  position: relative;
+  margin-top: 15px;
+  height: calc(100vh - 60px);
+  flex: 0 0 25%;
+  transition: all 0.3s ease-in-out;
+}
+
+.sidebar {
+  width: 250px;
+  position: sticky;
+  overflow-y: auto;
+  top: 120px;
+}
+
+.sidebar-item {
+  width: 100%;
+  background-color: inherit;
+  font-weight: bold;
+  color: black;
+  font-size: 1.2rem;
+  border-radius: 0px;
+  border: none;
+}
+/* 
+.sidebar-item::after{
+  content: "";
+  background-color: #000;
+} */
+
+.sidebar-item:hover {
+  background-color: rgba(var(--bs-primary-rgb), 20%);
+  transition: 0.3s ease-in-out;
+}
+
+.card-wrapper{
+  flex: 1;
+  min-height: 0;
+}
+
+.avatar-dashboard{
+  height: 40px;
+}
+
+.role{
+  width: max-content;
+}
