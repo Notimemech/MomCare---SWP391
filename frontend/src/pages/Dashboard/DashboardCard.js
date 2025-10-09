@@ -1,5 +1,6 @@
 import React from "react";
 import UserManagement from "./components/UserManagement";
+import { LuDot } from "react-icons/lu";
 
 const DashboardCard = ({ type }) => {
   const user = [
@@ -34,13 +35,11 @@ const DashboardCard = ({ type }) => {
 
   const renderCard = () => {
     switch (type) {
-      case "dashboard":
-        return (
-          <UserManagement userList={user}/>
-        );
-      case "setting":
+      case "Dashboard":
+        return <UserManagement userList={user} />;
+      case "Setting":
         return <h1>Waiting...</h1>;
-      case "logout":
+      case "Logout":
         return <h1>Waiting...</h1>;
       default:
         return (
@@ -55,8 +54,18 @@ const DashboardCard = ({ type }) => {
   };
 
   return (
-    <div className="card shadow-lg" style={{ width: "100rem", height: "100rem" }}>
-      <div className="card-body">{renderCard()}</div>
+    <div>
+      <div className="mb-5">
+        <h3>{type}</h3>
+        <p className="mouse-pointer">
+          <a href="/">Home</a>
+          <LuDot />
+          {type}
+        </p>
+      </div>
+      <div className="card shadow-lg" style={{ height: "100rem" }}>
+        <div className="card-body">{renderCard()}</div>
+      </div>
     </div>
   );
 };

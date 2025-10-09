@@ -17,10 +17,10 @@ const SideBar = ({ onSelectedType, selectedType }) => {
       <div className="bg-white p-4 rounded shadow sidebar">
         <button
           onClick={() => {
-            handleClick("dashboard");
+            handleClick("Dashboard");
           }}
           className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg ${
-            selectedType === "dashboard" ? "active bg-primary-50" : ""
+            selectedType === "Dashboard" ? "active bg-primary-50" : ""
           }`}
         >
           <LuTable2 className="me-2" />
@@ -28,10 +28,10 @@ const SideBar = ({ onSelectedType, selectedType }) => {
         </button>
         <button
           onClick={() => {
-            handleClick("setting");
+            handleClick("Setting");
           }}
           className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
-            selectedType === "setting" ? "active bg-primary-50" : ""
+            selectedType === "Setting" ? "active bg-primary-50" : ""
           }`}
         >
           <LuSettings className="me-2" />
@@ -39,10 +39,10 @@ const SideBar = ({ onSelectedType, selectedType }) => {
         </button>
         <button
           onClick={() => {
-            handleClick("logout");
+            handleClick("Logout");
           }}
           className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
-            selectedType === "logout" ? "active bg-primary-50" : ""
+            selectedType === "Logout" ? "active bg-primary-50" : ""
           }`}
         >
           <LuLogOut className="me-2" />

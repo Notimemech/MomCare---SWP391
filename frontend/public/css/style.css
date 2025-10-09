@@ -117,6 +117,7 @@
   --bs-dark-rgb: 31, 34, 120;
   --bs-white-rgb: 255, 255, 255;
   --bs-black-rgb: 0, 0, 0;
+  --bs-gray-rgb: 33, 37, 41;
   --bs-body-color-rgb: 68, 68, 68;
   --bs-body-bg-rgb: 255, 255, 255;
   --bs-font-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto,
@@ -254,6 +255,7 @@ h6,
 p {
   margin-top: 0;
   margin-bottom: 1rem;
+  cursor:default;
 }
 
 abbr[title],
@@ -2602,7 +2604,7 @@ textarea.form-control-lg {
   background-size: contain;
   border: 1px solid rgba(0, 0, 0, 0.25);
   appearance: none;
-  color-adjust: exact;
+  /* color-adjust: exact; */
 }
 
 .form-check-input[type="checkbox"] {
@@ -8484,7 +8486,7 @@ fieldset:disabled .btn {
   font-weight: lighter !important;
 }
 .fw-medium {
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 
 .fw-normal {
@@ -8616,6 +8618,11 @@ fieldset:disabled .btn {
   color: rgba(var(--bs-white-rgb), var(--bs-text-opacity)) !important;
 }
 
+.text-gray{
+  --bs-text-opacity: 1;
+  color: rgba(var(--bs-gray-rgb), var(--bs-text-opacity)) !important;
+}
+
 .text-body {
   --bs-text-opacity: 1;
   color: rgba(var(--bs-body-color-rgb), var(--bs-text-opacity)) !important;
@@ -8723,7 +8730,7 @@ fieldset:disabled .btn {
   background-color: rgba(var(--bs-danger-rgb), var(--bs-bg-opacity)) !important;
 }
 
-.bg-danger-25{
+.bg-danger-25 {
   --bs-bg-opacity: 0.25;
   background-color: rgba(var(--bs-danger-rgb), var(--bs-bg-opacity)) !important;
 }
@@ -23160,7 +23167,7 @@ button.button-logingg {
 .dashboard-container {
   position: relative;
   width: 100%;
- height: calc(100% - 60px);
+  height: calc(100% - 60px);
 }
 
 /* Bọc thẻ sidebar */
@@ -23168,15 +23175,16 @@ button.button-logingg {
   position: relative;
   margin-top: 15px;
   height: calc(100vh - 60px);
-  flex: 0 0 25%;
+  flex: 0 0 15%;
   transition: all 0.3s ease-in-out;
+  width: 100px;
 }
 
 .sidebar {
-  width: 250px;
+  width: 90%;
   position: sticky;
   overflow-y: auto;
-  top: 120px;
+  top: 150px;
 }
 
 .sidebar-item {
@@ -23199,15 +23207,55 @@ button.button-logingg {
   transition: 0.3s ease-in-out;
 }
 
-.card-wrapper{
+.card-wrapper {
+  position: relative;
   flex: 1;
   min-height: 0;
+  top: 150px;
 }
 
-.avatar-dashboard{
+.avatar-dashboard {
   height: 40px;
 }
 
-.role{
+.role {
   width: max-content;
+  font-weight: 600;
+}
+
+.search-wrapper{
+  width: 20%;
+}
+
+.search-dashboard {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  border-color: #9fa1a4;
+  border: 1px solid #9fa1a4;
+  transition: 0.3s ease-in-out;
+}
+
+.search-dashboard:hover{
+  box-shadow: 0 0 0 3px rgba(86, 90, 207, 0.25);
+} 
+
+.search-dashboard:focus {
+  border-color: #666;
+  box-shadow: 0 0 0 3px rgba(86, 90, 207, 0.4);
+  outline: none;
+}
+
+
+.search-icon {
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+  font-size: 1.1rem;
+}
+
+.hover-gray:hover{
+  background-color: var(--bs-gray-200);
+  border: #000;
 }
