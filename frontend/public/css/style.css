@@ -23096,4 +23096,213 @@ footer .subscribe-form .form-control {
 .blog-card .btn-link {
   margin-top: auto;
   font-weight: 600;
+}/* Tổng thể trang */
+.ovulation-page {
+  background: #fff;
+  font-family: "Segoe UI", sans-serif;
+  color: #333;
+  padding: 50px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Header phần mô tả */
+.header-section {
+  background: #ffe8ef;
+  border-radius: 0 0 50px 50px;
+  text-align: center;
+  padding: 40px 20px 60px;
+  margin-bottom: 40px;
+  width: 100%;
+}
+
+.header-section h2 {
+  color: #c7366f;
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.header-section p {
+  color: #444;
+  font-size: 15px;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+/* Khung nội dung chính */
+.ovulation-box {
+  background: #f8fdfa;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  max-width: 600px;
+  width: 100%;
+  padding: 30px 25px;
+}
+
+/* Tiêu đề */
+.box-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+/* Tabs */
+.purpose-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.purpose-tabs button {
+  flex: 1;
+  background: #fff;
+  border: 1.5px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 500;
+  color: #444;
+  transition: all 0.3s ease;
+}
+
+.purpose-tabs button.active,
+.purpose-tabs button:hover {
+  border-color: #ff6c9d;
+  background: #ffeef3;
+  color: #c7366f;
+}
+
+/* Form */
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-section label {
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 3px;
+}
+
+.form-section input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 15px;
+  transition: all 0.3s ease;
+}
+
+.form-section input:focus {
+  border-color: #ff8eb5;
+  box-shadow: 0 0 0 3px rgba(255, 182, 203, 0.3);
+}
+
+/* Button tính toán */
+.btn-calc {
+  background: #ff6c9d;
+  color: #fff;
+  border: none;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 16px;
+  padding: 12px 0;
+  margin-top: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-calc:hover {
+  background: #e55d8e;
+}
+
+/* Kết quả */
+.result-section {
+  margin-top: 30px;
+  background: #fff4f8;
+  border: 1px solid #ffd6e4;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.result-section h4 {
+  color: #c7366f;
+  margin-bottom: 10px;
+}
+
+.result-section p {
+  margin: 6px 0;
+  font-size: 15px;
+}
+/* 🌸 Bảng kết quả gọn gàng */
+.chance-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: 1px solid #ffd6e4;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(255, 108, 157, 0.1);
+}
+
+/* Header */
+.table-header {
+  display: grid;
+  grid-template-columns: 1fr 2fr 0.7fr;
+  background: #ffeef3;
+  color: #c7366f;
+  font-weight: 600;
+  padding: 10px 15px;
+  border-bottom: 1px solid #ffd6e4;
+  font-size: 15px;
+}
+
+/* Dòng dữ liệu */
+.table-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr 0.7fr;
+  align-items: center;
+  padding: 10px 15px;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+.table-row:nth-child(even) {
+  background: #fff9fb;
+}
+
+.table-row:hover {
+  background: #fff0f5;
+}
+
+.table-row span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* 🌸 Màu trạng thái */
+.ovulation-day {
+  border-left: 4px solid #ff4e85;
+}
+
+.fertile-day {
+  border-left: 4px solid #ff8fb2;
+}
+
+.low-day {
+  border-left: 4px solid #ffd2df;
+}
+
+.normal-day {
+  border-left: 4px solid #ffe8ef;
+}
+
+.chance {
+  justify-content: flex-end;
+  font-weight: 600;
+  color: #c7366f;
 }

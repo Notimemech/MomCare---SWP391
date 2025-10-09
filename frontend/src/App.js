@@ -14,6 +14,8 @@ import { ProtectedRoute } from "./components/Route/ProtectedRoute";
 import { ForgotPasswordPage } from "./pages/Auth/ForgotPassword";
 import { DashboardPage } from "./pages/Dashboard/DashboardPage";
 import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
+import { OvulationCal }from "./pages/Service/OvulationCal";
+
 
 function App() {
   return (
@@ -49,6 +51,7 @@ function App() {
               }
             />
           </Route>
+          <Route path="ovulation" element={<OvulationCal />} />
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>
