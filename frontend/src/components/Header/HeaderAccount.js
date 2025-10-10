@@ -7,16 +7,15 @@ export const HeaderAccount = () => {
 
   const handleLogout = () => {
     fetch(`${process.env.REACT_APP_API_URL}/auth/logout`, {
-      credentials: "include" // Gửi kèm token
+      credentials: "include", // Gửi kèm token
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (data.code === "success") {
           navigate("/login");
         }
-      })
-  }
-
+      });
+  };
 
   return (
     <>
@@ -27,22 +26,55 @@ export const HeaderAccount = () => {
               <i className="fas fa-user" style={{ fontSize: "20px" }}></i>
               {isLogin ? (
                 <>
-                  <ul className="sub-menu left" style={{ position: "absolute", top: "35px", left: "-88px", width: "auto" }}>
-                    <li><a href="/profile"><span>Profile</span></a></li>
-                    <li onClick={handleLogout}><a href="#"><span>Logout</span></a></li>
+                  <ul
+                    className="sub-menu left"
+                    style={{
+                      position: "absolute",
+                      top: "35px",
+                      left: "-88px",
+                      width: "auto",
+                    }}
+                  >
+                    <li>
+                      <a href="/profile">
+                        <span>Profile</span>
+                      </a>
+                    </li>
+                    <li onClick={handleLogout}>
+                      <a href="#">
+                        <span>Logout</span>
+                      </a>
+                    </li>
                   </ul>
                 </>
               ) : (
                 <>
-                  <ul className="sub-menu left" style={{ position: "absolute", top: "35px", left: "-88px", width: "auto" }}>
-                    <li><a href="/login"><span>Login</span></a></li>
-                    <li><a href="/register"><span>Register</span></a></li>
+                  <ul
+                    className="sub-menu left"
+                    style={{
+                      position: "absolute",
+                      top: "35px",
+                      left: "-88px",
+                      width: "auto",
+                    }}
+                  >
+                    <li>
+                      <a href="/login">
+                        <span>Login</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="/register">
+                        <span>Register</span>
+                      </a>
+                    </li>
                   </ul>
-                </>)}
+                </>
+              )}
             </li>
           </ul>
         </div>
       </li>
     </>
-  )
-}
+  );
+};
