@@ -1,7 +1,9 @@
+import PregnancySlider from "./PregnancySlider"
+
 export const HomePage = () => {
   return (
     <>
-      <h1>Trang chủ</h1>
+      <PregnancySlider />
     </>
   )
 }
