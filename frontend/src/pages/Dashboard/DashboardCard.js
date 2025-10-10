@@ -1,42 +1,51 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import UserManagement from "./components/UserManagement";
-import { LuDot } from "react-icons/lu";
+import { LuDot, LuLaptopMinimalCheck, LuCircleX } from "react-icons/lu";
+import api from "../../libs/api.js";
+import toast from "react-hot-toast";
 
 const DashboardCard = ({ type }) => {
-  const user = [
-    {
-      id: 1,
-      FullName: "testName",
-      Username: "testUsername",
-      Email: "asdf@gmail.com",
-      Avatar: "/images/name.jpeg",
-      RoleID: 1,
-      IsActive: true,
-    },
-    {
-      id: 1,
-      FullName: "testName2",
-      Username: "testUsername2",
-      Email: "asdf@gmail.com",
-      Avatar: "/images/name.jpeg",
-      RoleID: 2,
-      IsActive: false,
-    },
-    {
-      id: 1,
-      FullName: "testName2",
-      Username: "testUsername2",
-      Email: "asdf@gmail.com",
-      Avatar: "/images/name.jpeg",
-      RoleID: 3,
-      IsActive: false,
-    },
-  ];
+  const [userBuffer, setUserBuffer] = useState([]);
+
+  useEffect(() => {
+    getUser();
+  }, []);
+
+  const getUser = async () => {
+    try {
+      const data = await api.get("/users");
+      setUserBuffer(data.data);
+      toast.success("getUser thành công", {
+        icon: (
+          <LuLaptopMinimalCheck
+            style={{ marginLeft: "20px", fontSize: "1.3rem" }}
+          />
+        ),
+        style: {
+          width: "300px",
+          height: "60px",
+          backgroundColor: "#5bb844ff",
+          color: "white",
+        },
+      });
+    } catch (error) {
+      console.error("Lỗi khi getUser", error);
+      toast.error("Lỗi khi getUser", {
+        icon: <LuCircleX style={{ marginLeft: "20px", fontSize: "1.3rem" }} />,
+        style: {
+          width: "300px",
+          height: "60px",
+          backgroundColor: "#ff4b4b",
+          color: "white",
+        },
+      });
+    }
+  };
 
   const renderCard = () => {
     switch (type) {
       case "Dashboard":
-        return <UserManagement userList={user} />;
+        return <UserManagement userList={userBuffer} handleUpdateList={getUser} />;
       case "Setting":
         return <h1>Waiting...</h1>;
       case "Logout":
@@ -53,6 +62,7 @@ const DashboardCard = ({ type }) => {
     }
   };
 
+  console.log(userBuffer);
   return (
     <div>
       <div className="mb-5">

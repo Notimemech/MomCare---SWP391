@@ -13,7 +13,7 @@ const SideBar = ({ onSelectedType, selectedType }) => {
   };
 
   return (
-    <div className="d-flex justify-content-center align-items-start vh-100 bg-light position-relative">
+    <div className="d-flex justify-content-center align-items-start h-100 bg-light position-relative">
       <div className="bg-white p-4 rounded shadow sidebar">
         <button
           onClick={() => {

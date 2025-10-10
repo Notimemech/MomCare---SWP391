@@ -255,7 +255,7 @@ h6,
 p {
   margin-top: 0;
   margin-bottom: 1rem;
-  cursor:default;
+  cursor: default;
 }
 
 abbr[title],
@@ -8618,7 +8618,7 @@ fieldset:disabled .btn {
   color: rgba(var(--bs-white-rgb), var(--bs-text-opacity)) !important;
 }
 
-.text-gray{
+.text-gray {
   --bs-text-opacity: 1;
   color: rgba(var(--bs-gray-rgb), var(--bs-text-opacity)) !important;
 }
@@ -8748,6 +8748,16 @@ fieldset:disabled .btn {
 .bg-black {
   --bs-bg-opacity: 1;
   background-color: rgba(var(--bs-black-rgb), var(--bs-bg-opacity)) !important;
+}
+
+.bg-gray {
+  --bs-bg-opacity: 1;
+  background-color: rgba(var(--bs-gray-rgb), var(--bs-bg-opacity)) !important;
+}
+
+.bg-gray-5 {
+  --bs-bg-opacity: 0.05;
+  background-color: rgba(var(--bs-gray-rgb), var(--bs-bg-opacity)) !important;
 }
 
 .bg-white {
@@ -23174,7 +23184,7 @@ button.button-logingg {
 .side-wrapper {
   position: relative;
   margin-top: 15px;
-  height: calc(100vh - 60px);
+  height: 100vw;
   flex: 0 0 15%;
   transition: all 0.3s ease-in-out;
   width: 100px;
@@ -23223,7 +23233,7 @@ button.button-logingg {
   font-weight: 600;
 }
 
-.search-wrapper{
+.search-wrapper {
   width: 20%;
 }
 
@@ -23236,16 +23246,15 @@ button.button-logingg {
   transition: 0.3s ease-in-out;
 }
 
-.search-dashboard:hover{
+.search-dashboard:hover {
   box-shadow: 0 0 0 3px rgba(86, 90, 207, 0.25);
-} 
+}
 
 .search-dashboard:focus {
   border-color: #666;
   box-shadow: 0 0 0 3px rgba(86, 90, 207, 0.4);
   outline: none;
 }
-
 
 .search-icon {
   left: 15px;
@@ -23255,10 +23264,15 @@ button.button-logingg {
   font-size: 1.1rem;
 }
 
-.hover-gray:hover{
+.hover-gray:hover {
   background-color: var(--bs-gray-200);
   border: #000;
 }
+
+.font-size-12px {
+  font-size: 12px;
+}
+
 /* Tổng thể trang */
 .ovulation-page {
   background: #fff;
@@ -23469,4 +23483,3 @@ button.button-logingg {
   font-weight: 600;
   color: #c7366f;
 }
-

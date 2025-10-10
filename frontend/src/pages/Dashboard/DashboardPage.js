@@ -1,6 +1,7 @@
 import { useState } from "react";
 import DashboardCard from "./DashboardCard";
 import SideBar from "./SideBar";
+import { Toaster } from "react-hot-toast";
 
 export const DashboardPage = () => {
   const [selectedType, setSelectedType] = useState("Dashboard");
@@ -11,6 +12,7 @@ export const DashboardPage = () => {
 
   return (
     <div>
+      <Toaster position="bottom-right" reverseOrder={false} />
       <div className="dashboard-container d-flex">
         <div className="side-wrapper">
           <SideBar
