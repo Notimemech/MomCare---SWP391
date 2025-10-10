@@ -1,4 +1,5 @@
 // src/pages/Blog/BlogDetails.js
+import { CommentList } from "./CommentList";
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 
@@ -137,28 +138,46 @@ export const BlogDetails = () => {
                 </ol>
 
                 {/* Form bình luận */}
-                <div className="comment-respond">
-                  <h4 className="comment-reply-title">Để lại bình luận</h4>
-                  <form className="comment-form" onSubmit={handleSubmit}>
-                    <p className="comment-form-comment">
-                      <textarea
-                        name="content"
-                        placeholder="Nội dung bình luận"
-                        value={form.content}
-                        onChange={(e) =>
-                          setForm({ ...form, content: e.target.value })
-                        }
-                        required
-                      />
-                    </p>
-                    <p className="form-submit">
-                      <input
-                        type="submit"
-                        className="submit"
-                        value="Gửi bình luận"
-                      />
-                    </p>
-                  </form>
+                {/* Khu vực bình luận */}
+                <div className="comments-area" id="comments">
+                  <h4 className="comments-title">
+                    Bình luận ({comments.length})
+                  </h4>
+
+                  <CommentList
+                    comments={comments}
+                    postId={id}
+                    reloadComments={() => {
+                      fetch(`http://localhost:5000/api/blog/${id}/comments`)
+                        .then((res) => res.json())
+                        .then((result) => setComments(result.data || []));
+                    }}
+                  />
+
+                  {/* Form bình luận gốc */}
+                  <div className="comment-respond mt-4">
+                    <h4 className="comment-reply-title">Để lại bình luận</h4>
+                    <form className="comment-form" onSubmit={handleSubmit}>
+                      <p className="comment-form-comment">
+                        <textarea
+                          name="content"
+                          placeholder="Nội dung bình luận"
+                          value={form.content}
+                          onChange={(e) =>
+                            setForm({ ...form, content: e.target.value })
+                          }
+                          required
+                        />
+                      </p>
+                      <p className="form-submit">
+                        <input
+                          type="submit"
+                          className="submit"
+                          value="Gửi bình luận"
+                        />
+                      </p>
+                    </form>
+                  </div>
                 </div>
               </div>
             </div>

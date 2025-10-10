@@ -3,15 +3,17 @@ const BlogModel = require("../models/blogModel");
 // [GET] /api/blog/
 module.exports.index = async (req, res) => {
   try {
-    const blogs = await BlogModel.getAllBlogs();
+    const { category, sort } = req.query;
+    const blogs = await BlogModel.getBlogsFiltered(category, sort);
     return res.json({
       code: 200,
       message: "Thành công!",
       data: blogs,
     });
   } catch (error) {
-    return res.json({
-      code: 400,
+    console.error("Error fetching blogs:", error);
+    return res.status(500).json({
+      code: 500,
       message: "Thất bại!",
       error: error.message,
     });
@@ -29,8 +31,9 @@ module.exports.detail = async (req, res) => {
       data: blog,
     });
   } catch (error) {
-    return res.json({
-      code: 400,
+    console.error("Error fetching blog detail:", error);
+    return res.status(500).json({
+      code: 500,
       message: "Thất bại!",
       error: error.message,
     });
