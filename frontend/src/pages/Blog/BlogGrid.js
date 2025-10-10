@@ -4,23 +4,42 @@ import { Link } from "react-router-dom";
 
 export const BlogGrid = () => {
   const [blogs, setBlogs] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [sortOrder, setSortOrder] = useState("desc"); // desc = mới nhất, asc = cũ nhất
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 6;
 
+  // Load blog + category
   useEffect(() => {
     fetch("http://localhost:5000/api/blog")
       .then((res) => res.json())
-      .then((data) => {
-        setBlogs(data.data || []);
-      })
+      .then((data) => setBlogs(data.data || []))
       .catch((err) => console.error("Fetch error:", err));
+
+    fetch("http://localhost:5000/api/category")
+      .then((res) => res.json())
+      .then((data) => setCategories(data.data || []))
+      .catch((err) => console.error("Category fetch error:", err));
   }, []);
 
+  // Filter + Sort
+  const filteredBlogs = blogs
+    .filter((blog) => {
+      if (selectedCategory === "all") return true;
+      return blog.CategoryID === parseInt(selectedCategory);
+    })
+    .sort((a, b) => {
+      const dateA = new Date(a.CreatedAt);
+      const dateB = new Date(b.CreatedAt);
+      return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
+    });
+
   // Pagination
-  const totalPages = Math.ceil(blogs.length / postsPerPage);
+  const totalPages = Math.ceil(filteredBlogs.length / postsPerPage);
   const indexOfLastPost = currentPage * postsPerPage;
   const indexOfFirstPost = indexOfLastPost - postsPerPage;
-  const currentPosts = blogs.slice(indexOfFirstPost, indexOfLastPost);
+  const currentPosts = filteredBlogs.slice(indexOfFirstPost, indexOfLastPost);
 
   const handlePageChange = (page) => {
     if (page >= 1 && page <= totalPages) {
@@ -53,9 +72,53 @@ export const BlogGrid = () => {
         </div>
       </div>
 
-      {/* Blog list */}
+      {/* Filter + Sort */}
       <section className="section-area section-sp1 blog-area position-relative">
         <div className="container">
+          <div className="d-flex flex-wrap justify-content-between align-items-center mb-4">
+            {/* Filter */}
+            <div className="d-flex align-items-center gap-2">
+              <label htmlFor="category" className="fw-bold me-2">
+                Danh mục:
+              </label>
+              <select
+                id="category"
+                className="form-select"
+                style={{ width: "200px" }}
+                value={selectedCategory}
+                onChange={(e) => {
+                  setSelectedCategory(e.target.value);
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="all">Tất cả</option>
+                {categories.map((cat) => (
+                  <option key={cat.CategoryID} value={cat.CategoryID}>
+                    {cat.Title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Sort */}
+            <div className="d-flex align-items-center gap-2">
+              <label htmlFor="sort" className="fw-bold me-2">
+                Sắp xếp:
+              </label>
+              <select
+                id="sort"
+                className="form-select"
+                style={{ width: "180px" }}
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+              >
+                <option value="desc">Mới nhất</option>
+                <option value="asc">Cũ nhất</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Blog list */}
           <div className="row">
             {currentPosts.map((blog) => (
               <div key={blog.ContentID} className="col-lg-4 col-md-6 mb-4">
@@ -92,8 +155,8 @@ export const BlogGrid = () => {
               </div>
             ))}
 
-            {blogs.length === 0 && (
-              <p className="text-center">⏳ Đang tải bài viết...</p>
+            {filteredBlogs.length === 0 && (
+              <p className="text-center">Không có bài viết phù hợp.</p>
             )}
           </div>
 
