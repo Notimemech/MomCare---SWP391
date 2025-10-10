@@ -367,21 +367,20 @@ export default function PregnancySlider() {
       <Row className="mt-3 justify-content-center">
         <Col md={12}>
           <div className="baby-section p-4 rounded" style={{ paddingLeft: "50px" }}>
-            <h4 className="mb-3" style={{color: "black"}}>{currentWeekData.name}</h4>
-            <p style={{height: "50px", color: "black"}}>{currentWeekData.note}</p>
+            <h4 className="mb-3" style={{ color: "black" }}>{currentWeekData.name}</h4>
+            <p style={{ height: "50px", color: "black" }}>{currentWeekData.note}</p>
 
-            <div style={{ display: "flex", flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: "20px" }}>
+            <div className="mb-5" style={{ display: "flex", flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: "20px" }}>
               <div className="info-box p-3 rounded mt-3">
                 <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
                   <p><img src="https://www.marrybaby.vn/icons/scale_line.svg" alt="" style={{ width: "20px", height: "auto", marginRight: "10px" }} />Cân nặng</p>
                   <p className="fw-bold">{currentWeekData.weight}</p>
+                  <NavLink to={`/blog/${currentWeekData.week}`} style={{ padding: "20px", border: "1px solid #565acf", borderRadius: "20px", marginTop: "10px"}}>Đọc toàn bộ bài viết</NavLink>
                 </div>
 
               </div>
               <img src={currentWeekData.image} alt="" />
             </div>
-
-            <NavLink to={`/blog/${currentWeekData.week}`} style={{padding: "20px", border: "1px solid #565acf", borderRadius: "20px"}}>Đọc toàn bộ bài viết</NavLink>
           </div>
         </Col>
       </Row>
