@@ -21092,7 +21092,7 @@ blockquote p {
 .header .menu-bar {
   background: #fff;
   width: 100%;
-  position: relative;
+  position: fixed;
 }
 
 .header .container {
@@ -21811,7 +21811,7 @@ blockquote p {
 
 .header-transparent .top-bar,
 .header-transparent .menu-bar {
-  background: transparent;
+  background: #fff;
 }
 
 .header-transparent .top-bar {
@@ -23483,4 +23483,40 @@ button.button-logingg {
   justify-content: flex-end;
   font-weight: 600;
   color: #c7366f;
+}
+
+.pregnancy-slider {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.pregnancy-slider .week-item {
+  background: #fff;
+  border-radius: 16px;
+  padding: 15px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-align: center;
+  border: 2px solid transparent;
+  overflow: hidden;
+}
+
+.pregnancy-slider .week-item .icon {
+  font-size: 30px;
+}
+
+.pregnancy-slider .week-item .label {
+  font-size: 14px;
+  margin-top: 6px;
+  color: #555;
+}
+
+.pregnancy-slider .week-item.active {
+  background-color: #ffe6ea;
+  border-color: #f86a8c;
+}
+
+.pregnancy-slider img {
+  width: 300px;
+  height: auto;
 }

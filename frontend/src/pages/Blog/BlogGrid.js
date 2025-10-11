@@ -10,36 +10,42 @@ export const BlogGrid = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 6;
 
-  // Load blog + category
+  // 🧩 Load danh mục 1 lần
   useEffect(() => {
-    fetch("http://localhost:5000/api/blog")
-      .then((res) => res.json())
-      .then((data) => setBlogs(data.data || []))
-      .catch((err) => console.error("Fetch error:", err));
-
     fetch("http://localhost:5000/api/category")
       .then((res) => res.json())
       .then((data) => setCategories(data.data || []))
       .catch((err) => console.error("Category fetch error:", err));
   }, []);
 
-  // Filter + Sort
-  const filteredBlogs = blogs
-    .filter((blog) => {
-      if (selectedCategory === "all") return true;
-      return blog.CategoryID === parseInt(selectedCategory);
-    })
-    .sort((a, b) => {
-      const dateA = new Date(a.CreatedAt);
-      const dateB = new Date(b.CreatedAt);
-      return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
-    });
+  // 🧩 Load blog mỗi khi category hoặc sortOrder thay đổi
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        const queryParams = new URLSearchParams({
+          category: selectedCategory,
+          sort: sortOrder,
+        });
 
-  // Pagination
-  const totalPages = Math.ceil(filteredBlogs.length / postsPerPage);
+        const res = await fetch(
+          `http://localhost:5000/api/blog?${queryParams}`
+        );
+        const data = await res.json();
+        setBlogs(data.data || []);
+        setCurrentPage(1);
+      } catch (err) {
+        console.error("Fetch blogs error:", err);
+      }
+    };
+
+    fetchBlogs();
+  }, [selectedCategory, sortOrder]);
+
+  // 🧩 Pagination
+  const totalPages = Math.ceil(blogs.length / postsPerPage);
   const indexOfLastPost = currentPage * postsPerPage;
   const indexOfFirstPost = indexOfLastPost - postsPerPage;
-  const currentPosts = filteredBlogs.slice(indexOfFirstPost, indexOfLastPost);
+  const currentPosts = blogs.slice(indexOfFirstPost, indexOfLastPost);
 
   const handlePageChange = (page) => {
     if (page >= 1 && page <= totalPages) {
@@ -86,10 +92,7 @@ export const BlogGrid = () => {
                 className="form-select"
                 style={{ width: "200px" }}
                 value={selectedCategory}
-                onChange={(e) => {
-                  setSelectedCategory(e.target.value);
-                  setCurrentPage(1);
-                }}
+                onChange={(e) => setSelectedCategory(e.target.value)}
               >
                 <option value="all">Tất cả</option>
                 {categories.map((cat) => (
@@ -155,7 +158,7 @@ export const BlogGrid = () => {
               </div>
             ))}
 
-            {filteredBlogs.length === 0 && (
+            {blogs.length === 0 && (
               <p className="text-center">Không có bài viết phù hợp.</p>
             )}
           </div>

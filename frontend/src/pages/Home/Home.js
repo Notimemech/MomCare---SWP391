@@ -1,7 +1,14 @@
+import { CategoryPage } from "../Category/Category"
+import PregnancySlider from "./PregnancySlider"
+
 export const HomePage = () => {
   return (
     <>
-      <h1>Trang chủ</h1>
+      <PregnancySlider />
+      <div style={{backgroundColor: "#F2FCF8", padding: "50px 0"}}>
+        <CategoryPage />
+      </div>
+
     </>
   )
 }

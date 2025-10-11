@@ -7,22 +7,16 @@ export const LayoutDefault = () => {
   const pathStyle = {
     "/dashboard": {},
     "/": {
-      paddingTop: "100px",
-      paddingBottom: "100px",
-      maxWidth: "1200px",
-      margin: "0 auto",
+      padding: "100px 0",
     },
     default: {
-      paddingTop: "100px",
-      paddingBottom: "100px",
-      maxWidth: "1200px",
-      margin: "0 auto",
+      padding: "100px 0",
     },
   };
 
   const mainStyle = pathStyle[location.pathname] || location.default;
 
-  const noFooterPaths = ['/dashboard', '/profile'];
+  const noFooterPaths = ["/dashboard", "/profile"];
   const showFooter = !noFooterPaths.includes(location.pathname);
 
   return (
@@ -30,9 +24,7 @@ export const LayoutDefault = () => {
       <div className="fixed-top">
         <Header />
       </div>
-      <main
-        style={mainStyle}
-      >
+      <main style={mainStyle}>
         <Outlet />
       </main>
 
