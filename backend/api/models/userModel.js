@@ -7,7 +7,7 @@ module.exports.getAllUsers = async () => {
   const pool = await database.connect();
   const result = await pool
     .request()
-    .query("SELECT * FROM [User] WHERE IsActive = 1 AND IsDelete = 0");
+    .query("SELECT * FROM [User] WHERE IsDelete = 0");
   return result.recordset;
 };
 
@@ -69,14 +69,14 @@ module.exports.updateUserInfor = async (UserID, data) => {
   const result = await pool
     .request()
     .input("UserID", sql.Int, parseInt(UserID))
-    .input("Username", sql.NVarChar(255), data.Username)
-    .input("Password", sql.NVarChar(255), data.Password)
-    .input("Email", sql.NVarChar(255), data.Email)
-    .input("FullName", sql.NVarChar(255), data.FullName || null)
-    .input("Phone", sql.NVarChar(20), data.Phone || null)
-    .input("DateOfBirth", sql.Date, data.DateOfBirth || null)
-    .input("Address", sql.NVarChar(500), data.Address || null)
-    .input("Avatar", sql.NVarChar(500), data.Avatar || null)
+    .input("Username", sql.NVarChar(255), data.Username ??  null)
+    .input("Password", sql.NVarChar(255), data.Password ??  null)
+    .input("Email", sql.NVarChar(255), data.Email ??  null) 
+    .input("FullName", sql.NVarChar(255), data.FullName ?? null)
+    .input("Phone", sql.NVarChar(20), data.Phone ??  null)
+    .input("DateOfBirth", sql.Date, data.DateOfBirth ??  null)
+    .input("Address", sql.NVarChar(500), data.Address ?? null)
+    .input("Avatar", sql.NVarChar(500), data.Avatar ??  null)
     .input("IsActive", sql.Bit, data.IsActive ?? 1)
     .query(`UPDATE [User] 
       SET Username=@Username, Password=@Password, Email=@Email, FullName=@FullName, Phone=@Phone, 
