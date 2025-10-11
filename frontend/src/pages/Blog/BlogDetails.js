@@ -101,7 +101,7 @@ export const BlogDetails = () => {
                   </div>
 
                   <div className="ttr-post-text text">
-                    <p>{blog.Description}</p>
+                    <p><div dangerouslySetInnerHTML={{ __html: blog.Description }}></div></p>
                   </div>
                 </div>
               </article>

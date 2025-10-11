@@ -354,6 +354,8 @@ module.exports.changePassword = async (req, res) => {
 // [PUT] /api/users/updateinfor/:UserID
 module.exports.updateinfor = async (req, res) => {
   try {
+    console.log(req.body);
+    
     await UserModel.updateUserInfor(req.params.UserID, req.body);
     return res.json({ code: 200, message: "Cập nhật thành công!" });
   } catch (error) {
