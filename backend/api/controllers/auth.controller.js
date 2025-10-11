@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const UserModel = require("../models/userModel");
+const RoleModel = require("../models/roleModel");
 
 module.exports.check = async (req, res) => {
   try {
@@ -14,10 +15,11 @@ module.exports.check = async (req, res) => {
     }
 
     const decoded = jwt.verify(token, `${process.env.JWT_SECRET}`);
-    const { id, username } = decoded;
+    
+    const { id, email } = decoded;
 
-    const existAccount = await UserModel.getUserByUsername(username);
-
+    const existAccount = await UserModel.getUserByEmail(email);
+    
     if (!existAccount) {
       res.clearCookie("token");
       res.json({
@@ -27,10 +29,13 @@ module.exports.check = async (req, res) => {
       return;
     }
 
+    const roleDetail = await RoleModel.getRoleById(existAccount.RoleID);
+    
     const infoUser = {
       UserID: existAccount.UserID,
       Username: existAccount.Username,
-      Email: existAccount.Email
+      Email: existAccount.Email,
+      RoleName: roleDetail.RoleName
     };
 
     res.json({
