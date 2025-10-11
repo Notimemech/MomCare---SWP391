@@ -15,7 +15,6 @@ app.use(cors({
   credentials: true, // Cho phép gửi cookie
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE"], // Các phương thức được phép
   allowedHeaders: ["Content-Type", "Authorization"]
-
 }));
 
 app.use(express.json());
@@ -27,7 +26,6 @@ app.use(cookieParser());
 const port = process.env.PORT || 5000;
 
 app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'pug');
 
 app.use(express.static(path.join(__dirname, 'public')));
 

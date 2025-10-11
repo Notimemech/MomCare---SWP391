@@ -22,6 +22,8 @@ export const ProfilePage = () => {
     Address: "",
     Avatar: "",
   });
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
 
   //  Lấy thông tin user khi vào trang
   useEffect(() => {
@@ -45,6 +47,12 @@ export const ProfilePage = () => {
       .catch((err) => console.error("Lỗi khi lấy thông tin user:", err));
   }, [userID]);
 
+  const handleChangeFile = (e) => {
+    const selectedFile = e.target.files[0];
+    setFile(selectedFile);
+    setPreview(URL.createObjectURL(selectedFile));
+  };
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -52,20 +60,31 @@ export const ProfilePage = () => {
     });
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    const uploadData = new FormData();
+    uploadData.append("file", file);
+    const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
+      method: "POST",
+      body: uploadData,
+    });
+
+    const data = await response.json();
+
     const dataFinal = {
       ...user,
-      ...formData
+      ...formData,
+      Avatar: `${data.location}`
     }
+
     axios
       .put(`${process.env.REACT_APP_API_URL}/users/updateinfor/${userID}`, dataFinal)
       .then((res) => {
         if (res.data.code === 200) {
-          alert("Cập nhật thành công!");
+          alert(res.data.message);
           setEditing(false);
-          setUser({ ...user, ...formData });
+          setUser({ ...user, ...formData, ...dataFinal });
         } else {
-          alert("Cập nhật thất bại!");
+          alert(res.data.message);
         }
       })
       .catch((err) => console.error("Lỗi khi cập nhật:", err));
@@ -160,15 +179,51 @@ export const ProfilePage = () => {
           <div className="inner-content">
 
             {/* Ảnh đại diện */}
-            <div className="profile-avatar" style={{ textAlign: "center", marginBottom: "20px" }}>
-              {user.Avatar ? (
-                <img
-                  src={`${user.Avatar}`}
-                  alt="Avatar"
-                  style={{ width: "120px", height: "120px", borderRadius: "50%" }}
-                />
+            <div className="profile-field">
+              {editing ? (
+                <>
+                  {/* Preview */}
+                  {preview ? (
+                    <div className="profile-avatar" style={{ textAlign: "center", marginBottom: "20px" }}>
+                      <img
+                        src={preview}
+                        alt="preview"
+                        style={{ width: "120px", height: "120px", borderRadius: "50%", objectFit: "cover" }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="profile-avatar" style={{ textAlign: "center", marginBottom: "20px" }}>
+                      {user.Avatar ? (
+                        <img
+                          src={user.Avatar}
+                          alt="Avatar"
+                          style={{ width: "120px", height: "120px", borderRadius: "50%", objectFit: "cover" }}
+                        />
+                      ) : (
+                        <p>Chưa có ảnh đại diện</p>
+                      )}
+                    </div>
+                  )}
+
+                  <form className="row g-3">
+                    <div className="mb-3">
+                      <label htmlFor="formFile" className="form-label">Ảnh đại diện</label>
+                      <input className="form-control" type="file" accept="image/*" onChange={handleChangeFile} />
+                    </div>
+                  </form>
+                </>
               ) : (
-                <p>Chưa có ảnh đại diện</p>
+                <div className="profile-avatar" style={{ textAlign: "center", marginBottom: "20px" }}>
+                  {user.Avatar ? (
+                    <img
+                      src={`${user.Avatar}`}
+                      alt="Avatar"
+                      style={{ width: "120px", height: "120px", borderRadius: "50%", objectFit: "cover" }}
+                    />
+                  ) : (
+                    <p>Chưa có ảnh đại diện</p>
+                  )}
+                </div>
               )}
             </div>
 
@@ -272,7 +327,7 @@ export const ProfilePage = () => {
                   </button>
                   <button
                     className="btn btn-cancel"
-                    onClick={() => setEditing(false)}
+                    onClick={() => { setEditing(false); setPreview(null); }}
                   >
                     Hủy
                   </button>
@@ -292,7 +347,7 @@ export const ProfilePage = () => {
 
           </div>
         </>) : (<>
-        <h1 className="profile-title">Đổi mật khẩu</h1>
+          <h1 className="profile-title">Đổi mật khẩu</h1>
           <div className="row justify-content-center">
             <div className="col-xl-5 col-lg-6 col-md-8">
               <div className="appointment-form form-wraper" style={{ overflow: "hidden" }}>
@@ -314,6 +369,9 @@ export const ProfilePage = () => {
                     <div className="form-group">
                       <button type="submit" className="btn btn-save">Đổi mật khẩu</button>
                       <button className="btn btn-cancel" onClick={() => setChangePassword(false)} > Hủy </button>
+                    </div>
+                    <div className="text-center mt-30">
+                      <p className="mt-0">Don't remember password?<a href="/forgot-password" data-toggle="tab" style={{ marginLeft: "10px" }}>Reset password</a></p>
                     </div>
                   </form>
                 </div>

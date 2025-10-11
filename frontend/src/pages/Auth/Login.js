@@ -1,10 +1,29 @@
 import JustValidate from "just-validate";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
+import { GoogleLogin } from "@react-oauth/google";
 
 export const LoginPage = () => {
 
   const navigate = useNavigate();
+
+  const handleSuccess = async (credentialResponse) => {
+    const token = credentialResponse.credential;
+
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/users/google-login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+      credentials: "include",
+    });
+    const data = await res.json();
+
+    if (data.code === "success") {
+      navigate("/");
+    } else {
+      alert(data.message);
+    }
+  };
 
   useEffect(() => {
     const validator = new JustValidate("#loginForm");
@@ -74,7 +93,9 @@ export const LoginPage = () => {
             }
           })
       });
-
+    return () => {
+      validator.destroy();
+    };
   }, []);
   return (
     <>
@@ -96,13 +117,18 @@ export const LoginPage = () => {
                       <div className="form-group">
                         <input type="password" className="form-control" placeholder="Password" name="Password" id="password" />
                       </div>
-                      <div className="form-group">
-                        <button type="submit" className="btn mb-30 btn-lg btn-primary w-100">login</button>
+                      <div className="form-group" style={{ textAlign: "end" }}>
                         <a href="/forgot-password" data-toggle="tab">Forgot Password</a>
+                        <button type="submit" className="btn mb-20 btn-lg btn-primary w-100" style={{ marginTop: "20px" }}>Sign in</button>
                       </div>
                       <div className="text-center mt-30">
-                        <p className="mt-0">Dont have any account?</p>
-                        <a className="btn btn-lg btn-secondary w-100" data-toggle="tab" href="/register">Register</a>
+                        <p className="mt-0">Don't have any account?<a href="/register" data-toggle="tab" style={{ marginLeft: "10px" }}>Sign up</a></p>
+                      </div>
+                      <div className="text-center mt-30" style={{ display: "flex", justifyContent: "center" }}>
+                        <GoogleLogin 
+                          onSuccess={handleSuccess}
+                          onError={() => alert("Login Failed")}
+                        />
                       </div>
                     </form>
                   </div>
