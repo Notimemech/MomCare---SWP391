@@ -117,6 +117,7 @@
   --bs-dark-rgb: 31, 34, 120;
   --bs-white-rgb: 255, 255, 255;
   --bs-black-rgb: 0, 0, 0;
+  --bs-gray-rgb: 33, 37, 41;
   --bs-body-color-rgb: 68, 68, 68;
   --bs-body-bg-rgb: 255, 255, 255;
   --bs-font-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto,
@@ -254,6 +255,7 @@ h6,
 p {
   margin-top: 0;
   margin-bottom: 1rem;
+  cursor: default;
 }
 
 abbr[title],
@@ -2091,7 +2093,7 @@ progress {
   --bs-table-active-color: #444;
   --bs-table-active-bg: rgba(0, 0, 0, 0.1);
   --bs-table-hover-color: #444;
-  --bs-table-hover-bg: rgba(0, 0, 0, 0.075);
+  --bs-table-hover-bg: rgba(0, 0, 0, 0.021);
   width: 100%;
   margin-bottom: 1rem;
   color: #444;
@@ -2602,7 +2604,7 @@ textarea.form-control-lg {
   background-size: contain;
   border: 1px solid rgba(0, 0, 0, 0.25);
   appearance: none;
-  color-adjust: exact;
+  /* color-adjust: exact; */
 }
 
 .form-check-input[type="checkbox"] {
@@ -5126,6 +5128,7 @@ fieldset:disabled .btn {
   background-clip: border-box;
   border: 1px solid rgba(0, 0, 0, 0.125);
   border-radius: 0.25rem;
+  box-shadow: 10px 10px #000;
 }
 
 .card > hr {
@@ -8482,6 +8485,9 @@ fieldset:disabled .btn {
 .fw-lighter {
   font-weight: lighter !important;
 }
+.fw-medium {
+  font-weight: 600 !important;
+}
 
 .fw-normal {
   font-weight: 400 !important;
@@ -8612,6 +8618,11 @@ fieldset:disabled .btn {
   color: rgba(var(--bs-white-rgb), var(--bs-text-opacity)) !important;
 }
 
+.text-gray {
+  --bs-text-opacity: 1;
+  color: rgba(var(--bs-gray-rgb), var(--bs-text-opacity)) !important;
+}
+
 .text-body {
   --bs-text-opacity: 1;
   color: rgba(var(--bs-body-color-rgb), var(--bs-text-opacity)) !important;
@@ -8661,6 +8672,22 @@ fieldset:disabled .btn {
   ) !important;
 }
 
+.bg-primary-50 {
+  --bs-bg-opacity: 0.5;
+  background-color: rgba(
+    var(--bs-primary-rgb),
+    var(--bs-bg-opacity)
+  ) !important;
+}
+
+.bg-primary-25 {
+  --bs-bg-opacity: 0.25;
+  background-color: rgba(
+    var(--bs-primary-rgb),
+    var(--bs-bg-opacity)
+  ) !important;
+}
+
 .bg-secondary {
   --bs-bg-opacity: 1;
   background-color: rgba(
@@ -8671,6 +8698,14 @@ fieldset:disabled .btn {
 
 .bg-success {
   --bs-bg-opacity: 1;
+  background-color: rgba(
+    var(--bs-success-rgb),
+    var(--bs-bg-opacity)
+  ) !important;
+}
+
+.bg-success-25 {
+  --bs-bg-opacity: 0.25;
   background-color: rgba(
     var(--bs-success-rgb),
     var(--bs-bg-opacity)
@@ -8695,6 +8730,11 @@ fieldset:disabled .btn {
   background-color: rgba(var(--bs-danger-rgb), var(--bs-bg-opacity)) !important;
 }
 
+.bg-danger-25 {
+  --bs-bg-opacity: 0.25;
+  background-color: rgba(var(--bs-danger-rgb), var(--bs-bg-opacity)) !important;
+}
+
 .bg-light {
   --bs-bg-opacity: 1;
   background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important;
@@ -8708,6 +8748,16 @@ fieldset:disabled .btn {
 .bg-black {
   --bs-bg-opacity: 1;
   background-color: rgba(var(--bs-black-rgb), var(--bs-bg-opacity)) !important;
+}
+
+.bg-gray {
+  --bs-bg-opacity: 1;
+  background-color: rgba(var(--bs-gray-rgb), var(--bs-bg-opacity)) !important;
+}
+
+.bg-gray-5 {
+  --bs-bg-opacity: 0.05;
+  background-color: rgba(var(--bs-gray-rgb), var(--bs-bg-opacity)) !important;
 }
 
 .bg-white {
@@ -23046,6 +23096,28 @@ footer .subscribe-form .form-control {
     right: 0px;
   }
 }
+
+/* From Uiverse.io by Yaya12085 */
+button.button-logingg {
+  max-width: 320px;
+  display: flex;
+  padding: 0.5rem 1.4rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  vertical-align: middle;
+  align-items: center;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  gap: 0.75rem;
+  color: rgb(65, 63, 63);
+  background-color: #fff;
+  cursor: pointer;
+  transition: all 0.6s ease;
+}
+
 /* === FIX BLOG GRID CARD HEIGHT === */
 .blog-card {
   display: flex;
@@ -23060,6 +23132,10 @@ footer .subscribe-form .form-control {
 
 .blog-card:hover {
   transform: translateY(-5px);
+}
+
+.button-logingg:hover {
+  transform: scale(1.02);
 }
 
 /* Giữ cho hình ảnh cùng tỷ lệ */
@@ -23096,7 +23172,109 @@ footer .subscribe-form .form-control {
 .blog-card .btn-link {
   margin-top: auto;
   font-weight: 600;
-}/* Tổng thể trang */
+
+}
+
+.dashboard-container {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 60px);
+}
+
+/* Bọc thẻ sidebar */
+.side-wrapper {
+  position: relative;
+  margin-top: 15px;
+  height: 100vw;
+  flex: 0 0 15%;
+  transition: all 0.3s ease-in-out;
+  width: 100px;
+}
+
+.sidebar {
+  width: 90%;
+  position: sticky;
+  overflow-y: auto;
+  top: 150px;
+}
+
+.sidebar-item {
+  width: 100%;
+  background-color: inherit;
+  font-weight: bold;
+  color: black;
+  font-size: 1.2rem;
+  border-radius: 0px;
+  border: none;
+}
+/* 
+.sidebar-item::after{
+  content: "";
+  background-color: #000;
+} */
+
+.sidebar-item:hover {
+  background-color: rgba(var(--bs-primary-rgb), 20%);
+  transition: 0.3s ease-in-out;
+}
+
+.card-wrapper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  top: 150px;
+}
+
+.avatar-dashboard {
+  height: 40px;
+}
+
+.role {
+  width: max-content;
+  font-weight: 600;
+}
+
+.search-wrapper {
+  width: 20%;
+}
+
+.search-dashboard {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  border-color: #9fa1a4;
+  border: 1px solid #9fa1a4;
+  transition: 0.3s ease-in-out;
+}
+
+.search-dashboard:hover {
+  box-shadow: 0 0 0 3px rgba(86, 90, 207, 0.25);
+}
+
+.search-dashboard:focus {
+  border-color: #666;
+  box-shadow: 0 0 0 3px rgba(86, 90, 207, 0.4);
+  outline: none;
+}
+
+.search-icon {
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+  font-size: 1.1rem;
+}
+
+.hover-gray:hover {
+  background-color: var(--bs-gray-200);
+  border: #000;
+}
+
+.font-size-12px {
+  font-size: 12px;
+}
+
+/* Tổng thể trang */
 .ovulation-page {
   background: #fff;
   font-family: "Segoe UI", sans-serif;
