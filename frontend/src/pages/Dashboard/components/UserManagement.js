@@ -18,7 +18,7 @@ const UserManagement = ({ userList, handleUpdateList }) => {
   const [page, setPage] = useState(1);
   const visibleUserLimimt = 10;
 
-    useEffect(() => {
+  useEffect(() => {
     setPage(1);
   }, []);
 
@@ -272,8 +272,6 @@ const UserManagement = ({ userList, handleUpdateList }) => {
     }
   };
 
-
-
   const visibleUser = filteredUsers.slice(
     (page - 1) * visibleUserLimimt,
     page * visibleUserLimimt
@@ -318,6 +316,7 @@ const UserManagement = ({ userList, handleUpdateList }) => {
           ) : (
             visibleUser.map((user) => (
               <UserRow
+                key={user.UserID}
                 user={user}
                 filteredUsers={visibleUser}
                 returnIsActive={returnIsActive}
