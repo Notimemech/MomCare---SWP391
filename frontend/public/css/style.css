@@ -23184,15 +23184,14 @@ button.button-logingg {
 /* Bọc thẻ sidebar */
 .side-wrapper {
   position: relative;
-  margin-top: 15px;
-  height: 100vw;
+  top: 150px;
   flex: 0 0 15%;
   transition: all 0.3s ease-in-out;
-  width: 100px;
+  width: 300px;
 }
 
 .sidebar {
-  width: 90%;
+  width: 100%;
   position: sticky;
   overflow-y: auto;
   top: 150px;
@@ -23207,11 +23206,6 @@ button.button-logingg {
   border-radius: 0px;
   border: none;
 }
-/* 
-.sidebar-item::after{
-  content: "";
-  background-color: #000;
-} */
 
 .sidebar-item:hover {
   background-color: rgba(var(--bs-primary-rgb), 20%);
@@ -23222,7 +23216,9 @@ button.button-logingg {
   position: relative;
   flex: 1;
   min-height: 0;
+  height: max-content;
   top: 150px;
+
 }
 
 .avatar-dashboard {
@@ -23519,4 +23515,18 @@ button.button-logingg {
 .pregnancy-slider img {
   width: 300px;
   height: auto;
+}
+
+.page-link {
+  cursor: pointer;
+}
+
+.page-item.disabled .page-link {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.page-item.active .page-link {
+  background-color: #565acf; /* Màu chủ đạo */
+  border-color: #565acf;
 }
