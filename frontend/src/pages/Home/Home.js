@@ -1,5 +1,5 @@
 import { CategoryPage } from "../Category/Category"
-import PregnancySlider from "./PregnancySlider"
+import { PregnancySlider } from "./PregnancySlider"
 
 export const HomePage = () => {
   return (

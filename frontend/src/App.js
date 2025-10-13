@@ -17,6 +17,8 @@ import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
 import { ChatPage } from "./pages/Chat/ChatPage";
 
+import { EstimateDoB } from "./pages/Service/EstimatedDoB";
+import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
 
 function App() {
   return (
@@ -38,7 +40,6 @@ function App() {
             <Route element={<ProtectedRoute />}>
               {/* Nhóm route cần đăng nhập */}
               <Route path="profile" element={<ProfilePage />} />
-              <Route path="chat" element={<ChatPage />} />
 
               {/* Nhóm route cần Admin đăng nhập */}
               <Route element={<ProtectedAdminRoute />}>
@@ -47,7 +48,16 @@ function App() {
             </Route>
 
           </Route>
+
+          <Route element={<ProtectedRoute />}>
+            {/* Nhóm route cần đăng nhập nhưng không dùng header và footer*/}
+            <Route path="chat" element={<ChatPage />} />
+
+          </Route>
+
           <Route path="ovulation" element={<OvulationCal />} />
+          <Route path="caldob" element={<EstimateDoB />} />
+          <Route path="calweight" element={<EstimatedWeight />} />
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>
