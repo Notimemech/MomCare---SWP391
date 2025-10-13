@@ -15,6 +15,7 @@ import { ForgotPasswordPage } from "./pages/Auth/ForgotPassword";
 import { DashboardPage } from "./pages/Dashboard/DashboardPage";
 import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
+import { ChatPage } from "./pages/Chat/ChatPage";
 
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
     <>
       <BrowserRouter>
         <Routes>
+          {/* Nhóm route công khai */}
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
@@ -32,24 +34,18 @@ function App() {
             <Route path="users" element={<UserPage />} />
             <Route path="blog" element={<BlogGrid />} />
             <Route path="blog/:id" element={<BlogDetails />} />
-            <Route
-              path="profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="dashboard"
-              element={
-                <ProtectedRoute>
-                  <ProtectedAdminRoute>
-                    <DashboardPage />
-                  </ProtectedAdminRoute>
-                </ProtectedRoute>
-              }
-            />
+
+            <Route element={<ProtectedRoute />}>
+              {/* Nhóm route cần đăng nhập */}
+              <Route path="profile" element={<ProfilePage />} />
+              <Route path="chat" element={<ChatPage />} />
+
+              {/* Nhóm route cần Admin đăng nhập */}
+              <Route element={<ProtectedAdminRoute />}>
+                <Route path="dashboard" element={<DashboardPage />} />
+              </Route>
+            </Route>
+
           </Route>
           <Route path="ovulation" element={<OvulationCal />} />
           <Route path="*" element={<Error404Page />} />

@@ -9,6 +9,9 @@ export const LayoutDefault = () => {
     "/": {
       padding: "100px 0",
     },
+    "/chat": {
+      padding: "100px 0",
+    },
     default: {
       padding: "100px 0",
     },
@@ -16,7 +19,7 @@ export const LayoutDefault = () => {
 
   const mainStyle = pathStyle[location.pathname] || location.default;
 
-  const noFooterPaths = ["/dashboard", "/profile"];
+  const noFooterPaths = ["/dashboard", "/profile", "/chat"];
   const showFooter = !noFooterPaths.includes(location.pathname);
 
   return (

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Slider from "react-slick";
-import { Container, Row, Col, Button } from "react-bootstrap";
+import { Container, Row, Col } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
 // import "bootstrap/dist/css/bootstrap.min.css";
 import "slick-carousel/slick/slick.css";
