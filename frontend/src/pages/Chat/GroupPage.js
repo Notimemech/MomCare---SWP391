@@ -1,6 +1,16 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 
 export const GroupPage = () => {
+  const { infoUser } = useAuth();
+
+  const isExpertOrAdmin = infoUser?.RoleName === "Expert" || infoUser?.RoleName === "Admin";
+
+  const [showModal, setShowModal] = useState(false);
+  const [groupName, setGroupName] = useState("");
+  const [groupDesc, setGroupDesc] = useState("");
+
   const groups = [
     {
       id: 1,
@@ -22,9 +32,87 @@ export const GroupPage = () => {
     },
   ];
 
+  const handleCreateGroup = () => {
+    if (!groupName.trim()) {
+      alert("Vui lòng nhập tên nhóm!");
+      return;
+    }
+
+    const newGroup = {
+      name: groupName,
+      desc: groupDesc,
+      createdAt: new Date(),
+    };
+
+    console.log("Dữ liệu nhóm mới:", newGroup);
+
+    // TODO: Gọi API lưu nhóm ở đây
+    // await api.createGroup(newGroup);
+
+    // Reset form và đóng modal
+    setGroupName("");
+    setGroupDesc("");
+    setShowModal(false);
+  };
+
   return (
     <div className="w-100 overflow-hidden p-4">
-      <h4 className="mb-4 fw-semibold">Danh sách các nhóm chat cộng đồng</h4>
+      {isExpertOrAdmin && (
+        <>
+          <button className="btn btn-primary btn-sm mb-3 float-end" onClick={() => setShowModal(true)}>
+            <i className="ri-add-line me-1"></i> Thêm mới nhóm
+          </button>
+
+          {/* Modal popup */}
+          {showModal && (
+            <div
+              className="modal fade show"
+              style={{
+                display: "block",
+                backgroundColor: "rgba(0,0,0,0.5)",
+              }}
+            >
+              <div className="modal-dialog modal-dialog-centered">
+                <div className="modal-content">
+                  <div className="modal-header">
+                    <h5 className="modal-title">Tạo nhóm mới</h5>
+                    <button
+                      type="button"
+                      className="btn-close"
+                      onClick={() => setShowModal(false)}
+                    ></button>
+                  </div>
+                  <div className="modal-body">
+                    <div className="mb-3">
+                      <label className="form-label">Tên nhóm</label>
+                      <input type="text" className="form-control" placeholder="Nhập tên nhóm" onChange={(e) => setGroupName(e.target.value)} />
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label">Mô tả</label>
+                      <textarea className="form-control" rows="3" placeholder="Nhập mô tả" onChange={(e) => setGroupDesc(e.target.value)}></textarea>
+                    </div>
+                  </div>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setShowModal(false)}
+                    >
+                      Hủy
+                    </button>
+                    <button type="button" className="btn btn-primary" onClick={handleCreateGroup}>
+                      Tạo nhóm
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+
+      <h3 className="mb-4 fw-semibold">Danh sách các nhóm chat cộng đồng</h3>
 
       <div className="row">
         {groups.map((group) => (

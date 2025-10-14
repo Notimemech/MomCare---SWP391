@@ -157,6 +157,20 @@ module.exports.getMessages = async (req, res) => {
   }
 };
 
+// Lấy tin nhắn của user trong cuộc trò chuyện private
+// [GET] /api/chat/messages/private/:userId
+module.exports.getMessagesPrivate = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    const data = await messageModel.getPrivateMessagesByUser(userId);
+    res.json({ code: "success", data });
+  } catch (error) {
+    console.error("getMessages:", error);
+    res.status(500).json({ code: "error", message: "Lỗi lấy tin nhắn!" });
+  }
+};
+
 // Gửi tin nhắn mới
 // [POST] /api/chat/messages
 module.exports.sendMessage = async (req, res) => {

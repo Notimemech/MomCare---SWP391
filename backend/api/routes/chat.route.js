@@ -19,6 +19,8 @@ router.post("/members", controller.addMember);
 // Messages
 router.get("/messages/:conversationId", controller.getMessages);
 
+router.get("/messages/private/:userId", controller.getMessagesPrivate);
+
 router.post("/messages", controller.sendMessage);
 
 module.exports = router;
