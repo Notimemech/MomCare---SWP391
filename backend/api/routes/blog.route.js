@@ -4,6 +4,7 @@ const router = express.Router();
 const blogCtrl = require("../controllers/blog.controller");
 const commentCtrl = require("../controllers/comment.controller");
 router.get("/categories", blogCtrl.getCategories);
+router.put("/restore/:id", blogCtrl.restore);
 
 router.get("/", blogCtrl.index);
 router.get("/:id", blogCtrl.detail);

@@ -14,6 +14,7 @@ module.exports.getBlogsFiltered = async (category = "all", sort = "desc") => {
       c.Title, 
       c.Description, 
       c.CreatedAt,
+      c.Type,
       cat.CategoryID,
       cat.Title AS CategoryName
     FROM Content c
@@ -27,9 +28,9 @@ module.exports.getBlogsFiltered = async (category = "all", sort = "desc") => {
     request.input("category", sql.Int, parseInt(category, 10));
   }
 
-  // Sắp xếp
+  // Sắp xếp theo tham số sort
   const order = sort === "asc" ? "ASC" : "DESC";
-  query += ` ORDER BY c.CreatedAt ${order}`;
+  query += ` ORDER BY c.ContentID ${order}`;
 
   const result = await request.query(query);
   return result.recordset;
@@ -82,17 +83,22 @@ module.exports.getBlogById = async (id) => {
  */
 module.exports.createBlog = async ({ Title, Description, CategoryID }) => {
   const pool = await database.connect();
-  await pool
+
+  const query = `
+    INSERT INTO Content (Title,Type, Description, CategoryID, CreatedAt, IsDelete)
+    OUTPUT INSERTED.*
+    VALUES (@Title,'Article', @Description, @CategoryID, GETDATE(), 0)
+  `;
+
+  const result = await pool
     .request()
     .input("Title", sql.NVarChar(255), Title)
-    .input("Description", sql.NVarChar(sql.MAX), Description)
-    .input("CategoryID", sql.Int, CategoryID || null).query(`
-      INSERT INTO Content (Title, Description, CategoryID, Type, IsActive, IsDelete, CreatedAt)
-      VALUES (@Title, @Description, @CategoryID, 'Article', 1, 0, GETDATE())
-    `);
-  return { success: true };
-};
+    .input("Description", sql.NVarChar(sql.MAX), Description || "")
+    .input("CategoryID", sql.Int, CategoryID)
+    .query(query);
 
+  return result.recordset[0];
+};
 /**
  * 🧩 Cập nhật bài viết
  */

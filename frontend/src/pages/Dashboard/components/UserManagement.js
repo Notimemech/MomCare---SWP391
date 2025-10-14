@@ -152,7 +152,7 @@ const UserManagement = ({ userList, handleUpdateList }) => {
               >
                 {filter.list.map((stat, statIndex) => (
                   <li key={`${filter.name}-${statIndex}`}>
-                    <a className="dropdown-item" href="#">
+                    <a className="dropdown-item" href="/">
                       {stat}
                     </a>
                   </li>

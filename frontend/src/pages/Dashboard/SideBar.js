@@ -33,7 +33,7 @@ const SideBar = ({ onSelectedType, selectedType }) => {
           }`}
         >
           <LuPen className="me-2" />
-          Blog Management
+          Blog
         </button>
         <button
           onClick={() => {
