@@ -355,8 +355,27 @@ module.exports.changePassword = async (req, res) => {
 module.exports.updateinfor = async (req, res) => {
   try {
     console.log(req.body);
+
+    const oldUser = await UserModel.getUserById(req.params.UserID);
+    if (!oldUser) {
+      return res.json({ code: 404, message: "User không tồn tại!" });
+    }
     
-    await UserModel.updateUserInfor(req.params.UserID, req.body);
+
+    const newData = {
+      Username: req.body.Username ?? oldUser.Username,
+      Password: req.body.Password ?? oldUser.Password,
+      Email: req.body.Email ?? oldUser.Email,
+      FullName: req.body.FullName ?? oldUser.FullName,
+      Phone: req.body.Phone ?? oldUser.Phone,
+      DateOfBirth: req.body.DateOfBirth ?? oldUser.DateOfBirth,
+      Address: req.body.Address ?? oldUser.Address,
+      Avatar: req.body.Avatar ?? oldUser.Avatar,
+      IsActive: req.body.IsActive ?? oldUser.IsActive
+    };
+
+    
+    await UserModel.updateUserInfor(req.params.UserID, newData);
     return res.json({ code: 200, message: "Cập nhật thành công!" });
   } catch (error) {
     console.error(error);
