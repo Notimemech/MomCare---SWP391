@@ -14,6 +14,7 @@ module.exports.getBlogsFiltered = async (category = "all", sort = "desc") => {
       c.Title, 
       c.Description, 
       c.CreatedAt,
+      c.Type,
       cat.CategoryID,
       cat.Title AS CategoryName
     FROM Content c
@@ -27,9 +28,9 @@ module.exports.getBlogsFiltered = async (category = "all", sort = "desc") => {
     request.input("category", sql.Int, parseInt(category, 10));
   }
 
-  // Sắp xếp
+  // Sắp xếp theo tham số sort
   const order = sort === "asc" ? "ASC" : "DESC";
-  query += ` ORDER BY c.CreatedAt ${order}`;
+  query += ` ORDER BY c.ContentID ${order}`;
 
   const result = await request.query(query);
   return result.recordset;
@@ -76,4 +77,63 @@ module.exports.getBlogById = async (id) => {
       WHERE c.ContentID = @ContentID AND c.IsDelete = 0 AND c.IsActive = 1
     `);
   return result.recordset[0];
+};
+/**
+ * 🧩 Thêm bài viết mới
+ */
+module.exports.createBlog = async ({ Title, Description, CategoryID }) => {
+  const pool = await database.connect();
+
+  const query = `
+    INSERT INTO Content (Title,Type, Description, CategoryID, CreatedAt, IsDelete)
+    OUTPUT INSERTED.*
+    VALUES (@Title,'Article', @Description, @CategoryID, GETDATE(), 0)
+  `;
+
+  const result = await pool
+    .request()
+    .input("Title", sql.NVarChar(255), Title)
+    .input("Description", sql.NVarChar(sql.MAX), Description || "")
+    .input("CategoryID", sql.Int, CategoryID)
+    .query(query);
+
+  return result.recordset[0];
+};
+/**
+ * 🧩 Cập nhật bài viết
+ */
+module.exports.updateBlog = async (id, { Title, Description, CategoryID }) => {
+  const pool = await database.connect();
+  const request = pool.request();
+
+  request.input("ContentID", sql.Int, id);
+  request.input("Title", sql.NVarChar(255), Title);
+  request.input("Description", sql.NVarChar(sql.MAX), Description);
+
+  // 🧩 Lấy CategoryID cũ nếu người dùng không gửi
+  let query = `
+    UPDATE Content
+    SET Title=@Title,
+        Description=@Description,
+        CategoryID=${CategoryID ? "@CategoryID" : "CategoryID"}
+    WHERE ContentID=@ContentID
+  `;
+
+  if (CategoryID) {
+    request.input("CategoryID", sql.Int, CategoryID);
+  }
+
+  await request.query(query);
+  return { success: true };
+};
+/**
+ * 🧩 Xóa mềm bài viết
+ */
+module.exports.deleteBlog = async (id) => {
+  const pool = await database.connect();
+  await pool
+    .request()
+    .input("ContentID", sql.Int, id)
+    .query(`UPDATE Content SET IsDelete = 1 WHERE ContentID = @ContentID`);
+  return { success: true };
 };

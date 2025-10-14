@@ -1,0 +1,290 @@
+import React, { useEffect, useState } from "react";
+import { LuPen, LuTrash2, LuPlus, LuSearch, LuRotateCcw } from "react-icons/lu";
+import api from "../../../libs/api";
+import toast from "react-hot-toast";
+
+const BlogManagement = () => {
+  const [blogs, setBlogs] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [editingBlog, setEditingBlog] = useState(null);
+  const [newBlog, setNewBlog] = useState({
+    Title: "",
+    Description: "",
+    CategoryID: "",
+  });
+  const [search, setSearch] = useState("");
+  const [showDeleted, setShowDeleted] = useState(false);
+
+  // ✅ thêm state điều khiển form
+  const [showForm, setShowForm] = useState(false);
+
+  // 🧩 Lấy danh sách blog
+  const fetchBlogs = async () => {
+    try {
+      const res = await api.get("/blog");
+      let list = res.data?.data || res.data || [];
+      list = list.sort((a, b) => a.ContentID - b.ContentID);
+      setBlogs(list);
+    } catch (error) {
+      console.error("Lỗi khi tải danh sách bài viết:", error);
+      toast.error("Không thể tải danh sách bài viết!");
+    }
+  };
+
+  // 🧩 Lấy danh mục
+  const fetchCategories = async () => {
+    try {
+      const res = await api.get("/blog/categories");
+      const list = res.data?.data || res.data || [];
+      setCategories(list);
+    } catch (error) {
+      console.error("Lỗi khi tải danh mục:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchBlogs();
+    fetchCategories();
+  }, []);
+
+  // 🧩 Lưu / Cập nhật bài viết
+  const handleSave = async () => {
+    try {
+      if (!newBlog.Title.trim()) return toast.error("Vui lòng nhập tiêu đề!");
+      if (!newBlog.CategoryID) return toast.error("Vui lòng chọn danh mục!");
+
+      const payload = {
+        Title: newBlog.Title.trim(),
+        Description: newBlog.Description?.trim() || "",
+        CategoryID: parseInt(newBlog.CategoryID, 10),
+      };
+
+      if (editingBlog) {
+        await api.put(`/blog/${editingBlog.ContentID}`, payload);
+        toast.success("✅ Cập nhật bài viết thành công!");
+      } else {
+        await api.post(`/blog`, payload);
+        toast.success("✅ Thêm bài viết thành công!");
+      }
+
+      setNewBlog({ Title: "", Description: "", CategoryID: "" });
+      setEditingBlog(null);
+      setShowForm(false); // ✅ ẩn form sau khi lưu
+      fetchBlogs();
+    } catch (err) {
+      console.error("Lỗi khi lưu bài viết:", err);
+      toast.error("Lỗi khi lưu bài viết!");
+    }
+  };
+
+  // 🧩 Xóa
+  const handleDelete = async (id) => {
+    if (!window.confirm("Xác nhận xóa bài viết này?")) return;
+    try {
+      await api.delete(`/blog/${id}`);
+      toast.success("Đã chuyển vào thùng rác!");
+      fetchBlogs();
+    } catch (error) {
+      console.error("Lỗi khi xóa bài viết:", error);
+      toast.error("Không thể xóa bài viết!");
+    }
+  };
+
+  // 🧩 Khôi phục
+  const handleRestore = async (id) => {
+    try {
+      await api.put(`/blog/restore/${id}`);
+      toast.success("Đã khôi phục bài viết!");
+      fetchBlogs();
+    } catch (error) {
+      console.error("Lỗi khi khôi phục:", error);
+      toast.error("Không thể khôi phục bài viết!");
+    }
+  };
+
+  // 🧩 Lọc bài viết
+  const filteredBlogs = blogs.filter(
+    (b) =>
+      b.Title?.toLowerCase().includes(search.toLowerCase()) &&
+      (showDeleted ? b.IsDelete : !b.IsDelete)
+  );
+
+  const getCategoryName = (id) => {
+    const cat = categories.find((c) => c.CategoryID === id);
+    return cat ? cat.Title : "—";
+  };
+
+  return (
+    <div className="table-responsive scrollbar mt-4">
+      {/* Thanh tìm kiếm + nút thêm */}
+      <div className="d-flex justify-content-between align-items-center mb-3 px-2">
+        <div
+          className="position-relative search-wrapper"
+          style={{ width: 280 }}
+        >
+          <LuSearch className="position-absolute top-50 translate-middle-y ms-3 text-gray-400" />
+          <input
+            type="text"
+            className="form-control ps-5 py-2 rounded-pill"
+            placeholder="Tìm bài viết..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+
+        <div className="d-flex gap-2">
+          <button
+            className="btn btn-outline-secondary"
+            onClick={() => setShowDeleted(!showDeleted)}
+          >
+            {showDeleted ? " Xem bài viết hoạt động" : " Xem bài viết đã xóa"}
+          </button>
+
+          <button
+            className="btn btn-primary d-flex align-items-center gap-2"
+            onClick={() => {
+              setEditingBlog(null);
+              setNewBlog({ Title: "", Description: "", CategoryID: "" });
+              setShowForm(true); // ✅ bật form khi nhấn "Thêm"
+            }}
+          >
+            <LuPlus /> Thêm bài viết
+          </button>
+        </div>
+      </div>
+
+      {/* ✅ Form chỉ hiển thị khi showForm = true */}
+      {showForm && (
+        <div className="border rounded p-3 mb-4 bg-light shadow-sm">
+          <h5 className="mb-3">
+            {editingBlog ? "Cập nhật bài viết" : "Thêm bài viết mới"}
+          </h5>
+
+          <input
+            className="form-control mb-2"
+            placeholder="Tiêu đề bài viết"
+            value={newBlog.Title}
+            onChange={(e) => setNewBlog({ ...newBlog, Title: e.target.value })}
+          />
+
+          <select
+            className="form-select mb-2"
+            value={newBlog.CategoryID || ""}
+            onChange={(e) =>
+              setNewBlog({ ...newBlog, CategoryID: e.target.value })
+            }
+          >
+            <option value="">-- Chọn danh mục --</option>
+            {categories.map((cat) => (
+              <option key={cat.CategoryID} value={cat.CategoryID}>
+                {cat.Title}
+              </option>
+            ))}
+          </select>
+
+          <textarea
+            rows="4"
+            className="form-control mb-3"
+            placeholder="Mô tả bài viết..."
+            value={newBlog.Description}
+            onChange={(e) =>
+              setNewBlog({ ...newBlog, Description: e.target.value })
+            }
+          />
+
+          <div className="d-flex gap-2">
+            <button className="btn btn-success" onClick={handleSave}>
+              Lưu
+            </button>
+            <button
+              className="btn btn-secondary"
+              onClick={() => {
+                setEditingBlog(null);
+                setNewBlog({ Title: "", Description: "", CategoryID: "" });
+                setShowForm(false); // ✅ ẩn form khi hủy
+              }}
+            >
+              Hủy
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Bảng danh sách bài viết */}
+      <table className="table table-hover align-middle">
+        <thead className="table-light text-center align-middle">
+          <tr>
+            <th style={{ width: 60 }}>ID</th>
+            <th style={{ width: "35%" }}>Tiêu đề</th>
+            <th style={{ width: "25%" }}>Danh mục</th>
+            <th style={{ width: 130 }}>Ngày tạo</th>
+            <th style={{ width: 120 }}>Hành động</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filteredBlogs.map((b) => (
+            <tr
+              key={b.ContentID}
+              className={b.IsDelete ? "table-secondary text-muted" : ""}
+            >
+              <td className="text-center">{b.ContentID}</td>
+              <td>{b.Title}</td>
+              <td>{getCategoryName(b.CategoryID)}</td>
+              <td className="text-center">
+                {new Date(b.CreatedAt).toLocaleDateString()}
+              </td>
+              <td className="text-end">
+                {b.IsDelete ? (
+                  <button
+                    className="btn btn-sm btn-outline-success"
+                    title="Khôi phục bài viết"
+                    onClick={() => handleRestore(b.ContentID)}
+                  >
+                    <LuRotateCcw size={18} />
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      className="btn btn-sm btn-outline-primary me-2"
+                      title="Sửa bài viết"
+                      onClick={() => {
+                        setEditingBlog(b);
+                        setNewBlog({
+                          Title: b.Title,
+                          Description: b.Description || "",
+                          CategoryID: b.CategoryID ? String(b.CategoryID) : "",
+                        });
+                        setShowForm(true); // ✅ bật form khi sửa
+                      }}
+                    >
+                      <LuPen size={18} />
+                    </button>
+                    <button
+                      className="btn btn-sm btn-outline-danger"
+                      title="Xóa bài viết"
+                      onClick={() => handleDelete(b.ContentID)}
+                    >
+                      <LuTrash2 size={18} />
+                    </button>
+                  </>
+                )}
+              </td>
+            </tr>
+          ))}
+
+          {filteredBlogs.length === 0 && (
+            <tr>
+              <td colSpan="5" className="text-center text-muted py-3">
+                {showDeleted
+                  ? "Không có bài viết đã xóa"
+                  : "Không có bài viết nào"}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export default BlogManagement;

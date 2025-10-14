@@ -6,8 +6,8 @@ export const CategoryPage = () => {
 
   useEffect(() => {
     fetch(`${process.env.REACT_APP_API_URL}/category`)
-      .then(res => res.json())
-      .then(result => {
+      .then((res) => res.json())
+      .then((result) => {
         setCategory(result.data);
       });
   }, []);
@@ -20,15 +20,30 @@ export const CategoryPage = () => {
         {category.map((item) => (
           <div key={item.CategoryID} className="col-12 col-sm-6 col-lg-4">
             <NavLink to={`/blog/${item.CategoryID}`}>
-              <div className="card h-100 text-center border-0 shadow-sm" style={{ borderRadius: "15px" }}>
-                <div className="card-body d-flex align-items-center justify-content-center" style={{ gap: "10px" }}>
+              <div
+                className="card h-100 text-center border-0 shadow-sm"
+                style={{ borderRadius: "15px" }}
+              >
+                <div
+                  className="card-body d-flex align-items-center justify-content-center"
+                  style={{ gap: "10px" }}
+                >
                   <img
                     src={item.Image}
                     alt={item.Title}
                     className="mb-3"
-                    style={{ width: "60px", height: "60px", padding: "5px", objectFit: "contain", borderRadius: "50%", objectFit: "contain" }}
+                    style={{
+                      width: "60px",
+                      height: "60px",
+                      padding: "5px",
+                      objectFit: "contain",
+                      borderRadius: "50%",
+                      objectFit: "contain",
+                    }}
                   />
-                  <p style={{ fontSize: "18px", color: "black" }}>{item.Title}</p>
+                  <p style={{ fontSize: "18px", color: "black" }}>
+                    {item.Title}
+                  </p>
                 </div>
               </div>
             </NavLink>

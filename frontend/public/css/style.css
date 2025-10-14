@@ -23172,7 +23172,6 @@ button.button-logingg {
 .blog-card .btn-link {
   margin-top: auto;
   font-weight: 600;
-
 }
 
 .dashboard-container {
@@ -23218,7 +23217,6 @@ button.button-logingg {
   min-height: 0;
   height: max-content;
   top: 150px;
-
 }
 
 .avatar-dashboard {
@@ -23517,8 +23515,7 @@ button.button-logingg {
   height: auto;
 }
 
-<<<<<<< HEAD
-.page-link {
+<<<<<<< HEAD ======= <<<<<<< HEAD .page-link {
   cursor: pointer;
 }
 
@@ -23533,6 +23530,7 @@ button.button-logingg {
 }
 =======
 
+>>>>>>> dev
 /*EstimatedDoB tool */
 
 .due-date-page {
@@ -23828,8 +23826,6 @@ button.button-logingg {
   }
 }
 
-
-
 /* Estimate weight tool */
 /* 🌸 Tổng thể trang */
 .weight-tool {
@@ -24077,6 +24073,38 @@ button.button-logingg {
   line-height: 1.6;
 }
 
+/* Căn trái tiêu đề và danh mục */
+.table td:nth-child(2),
+.table td:nth-child(3),
+.table th:nth-child(2),
+.table th:nth-child(3) {
+  text-align: left;
+  vertical-align: middle;
+}
 
+/* Giới hạn độ rộng tiêu đề để tránh dài dòng */
+.table td:nth-child(2) {
+  max-width: 300px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
->>>>>>> dev
+/* Giới hạn độ rộng danh mục */
+.table td:nth-child(3) {
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cột hành động gọn hơn */
+.table td:nth-child(5) button {
+  margin: 0 3px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
