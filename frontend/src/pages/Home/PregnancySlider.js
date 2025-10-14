@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Slider from "react-slick";
 import { Container, Row, Col, Button } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
@@ -329,9 +329,18 @@ const weeksData = [
   },
 ];
 
-export default function PregnancySlider() {
-  const [activeWeek, setActiveWeek] = useState(1);
-  const currentWeekData = weeksData.find((w) => w.week === activeWeek);
+ export const PregnancySlider = ({ activeWeek: propWeek = 1 }) => {
+  const [activeWeek, setActiveWeek] = useState(propWeek);
+  const sliderRef = useRef(null);
+  
+  useEffect(() => {
+    setActiveWeek(propWeek);
+    const index = weeksData.findIndex((w) => w.week === propWeek);
+    if (index !== -1 && sliderRef.current) {
+      sliderRef.current.slickGoTo(index); // tự động trỏ tới tuần hiện tại
+    }
+  }, [propWeek]);
+const currentWeekData = weeksData.find((w) => w.week === activeWeek);
 
   const settings = {
     dots: false,

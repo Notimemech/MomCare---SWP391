@@ -1,5 +1,5 @@
 import React from "react";
-import { LuLogOut, LuSettings, LuTable2 } from "react-icons/lu";
+import { LuLogOut, LuSettings, LuTable2, LuPen } from "react-icons/lu";
 
 const SideBar = ({ onSelectedType, selectedType }) => {
   const handleClick = (type) => {
@@ -25,6 +25,15 @@ const SideBar = ({ onSelectedType, selectedType }) => {
         >
           <LuTable2 className="me-2" />
           Dashboard
+        </button>
+        <button
+          onClick={() => handleClick("Blog")}
+          className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
+            selectedType === "Blog" ? "active bg-primary-50" : ""
+          }`}
+        >
+          <LuPen className="me-2" />
+          Blog Management
         </button>
         <button
           onClick={() => {

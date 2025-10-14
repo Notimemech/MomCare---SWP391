@@ -77,3 +77,57 @@ module.exports.getBlogById = async (id) => {
     `);
   return result.recordset[0];
 };
+/**
+ * 🧩 Thêm bài viết mới
+ */
+module.exports.createBlog = async ({ Title, Description, CategoryID }) => {
+  const pool = await database.connect();
+  await pool
+    .request()
+    .input("Title", sql.NVarChar(255), Title)
+    .input("Description", sql.NVarChar(sql.MAX), Description)
+    .input("CategoryID", sql.Int, CategoryID || null).query(`
+      INSERT INTO Content (Title, Description, CategoryID, Type, IsActive, IsDelete, CreatedAt)
+      VALUES (@Title, @Description, @CategoryID, 'Article', 1, 0, GETDATE())
+    `);
+  return { success: true };
+};
+
+/**
+ * 🧩 Cập nhật bài viết
+ */
+module.exports.updateBlog = async (id, { Title, Description, CategoryID }) => {
+  const pool = await database.connect();
+  const request = pool.request();
+
+  request.input("ContentID", sql.Int, id);
+  request.input("Title", sql.NVarChar(255), Title);
+  request.input("Description", sql.NVarChar(sql.MAX), Description);
+
+  // 🧩 Lấy CategoryID cũ nếu người dùng không gửi
+  let query = `
+    UPDATE Content
+    SET Title=@Title,
+        Description=@Description,
+        CategoryID=${CategoryID ? "@CategoryID" : "CategoryID"}
+    WHERE ContentID=@ContentID
+  `;
+
+  if (CategoryID) {
+    request.input("CategoryID", sql.Int, CategoryID);
+  }
+
+  await request.query(query);
+  return { success: true };
+};
+/**
+ * 🧩 Xóa mềm bài viết
+ */
+module.exports.deleteBlog = async (id) => {
+  const pool = await database.connect();
+  await pool
+    .request()
+    .input("ContentID", sql.Int, id)
+    .query(`UPDATE Content SET IsDelete = 1 WHERE ContentID = @ContentID`);
+  return { success: true };
+};

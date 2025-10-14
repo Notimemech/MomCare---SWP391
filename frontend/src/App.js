@@ -15,7 +15,8 @@ import { ForgotPasswordPage } from "./pages/Auth/ForgotPassword";
 import { DashboardPage } from "./pages/Dashboard/DashboardPage";
 import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
-
+import { EstimateDoB } from "./pages/Service/EstimatedDoB";
+import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
 
 function App() {
   return (
@@ -52,6 +53,8 @@ function App() {
             />
           </Route>
           <Route path="ovulation" element={<OvulationCal />} />
+          <Route path="caldob" element={<EstimateDoB />} />
+          <Route path="calweight" element={<EstimatedWeight />} />
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>
