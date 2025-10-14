@@ -17,6 +17,11 @@ import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
 import { ChatPage } from "./pages/Chat/ChatPage";
 
+import { EstimateDoB } from "./pages/Service/EstimatedDoB";
+import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
+import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
+import { GroupPage } from "./pages/Chat/GroupPage";
+import { GroupChat } from "./pages/Chat/components/GroupChat";
 
 function App() {
   return (
@@ -38,7 +43,6 @@ function App() {
             <Route element={<ProtectedRoute />}>
               {/* Nhóm route cần đăng nhập */}
               <Route path="profile" element={<ProfilePage />} />
-              <Route path="chat" element={<ChatPage />} />
 
               {/* Nhóm route cần Admin đăng nhập */}
               <Route element={<ProtectedAdminRoute />}>
@@ -47,7 +51,21 @@ function App() {
             </Route>
 
           </Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route element={<LayoutDefaultChat />}>
+              {/* Nhóm route cần đăng nhập nhưng không dùng header và footer*/}
+              <Route path="chat" element={<ChatPage />} />
+              <Route path="group">
+                <Route index element={<GroupPage />} />
+                <Route path=":id" element={<GroupChat />} />
+              </Route>
+            </Route>
+          </Route>
+
           <Route path="ovulation" element={<OvulationCal />} />
+          <Route path="caldob" element={<EstimateDoB />} />
+          <Route path="calweight" element={<EstimatedWeight />} />
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>
