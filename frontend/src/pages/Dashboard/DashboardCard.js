@@ -43,7 +43,7 @@ const DashboardCard = ({ type }) => {
     }
   };
 
-  const renderCard = () => {
+  const renderCard = (type) => {
     switch (type) {
       case "Dashboard":
         return (
@@ -51,9 +51,13 @@ const DashboardCard = ({ type }) => {
         );
       case "Blog":
         return <BlogManagement />;
+      case "User Management":
+        return (
+          <UserManagement userList={userBuffer} handleUpdateList={getUser} />
+        );
       case "Setting":
         return <h1>Waiting...</h1>;
-      case "Logout":
+      case "Log Out":
         return <h1>Waiting...</h1>;
       default:
         return (
@@ -78,8 +82,8 @@ const DashboardCard = ({ type }) => {
           {type}
         </p>
       </div>
-      <div className="card shadow-lg" style={{ height: "100rem" }}>
-        <div className="card-body">{renderCard()}</div>
+      <div className="card shadow-lg" style={{ height: "max-content" }}>
+        <div className="card-body">{renderCard(type)}</div>
       </div>
     </div>
   );
