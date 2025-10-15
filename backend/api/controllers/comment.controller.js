@@ -25,7 +25,7 @@ module.exports.index = async (req, res) => {
 module.exports.create = async (req, res) => {
   try {
     const contentId = parseInt(req.params.id, 10);
-    const { userId, content, parentId = null } = req.body; // 👈 thêm parentId để hỗ trợ reply
+    const { userId, content, parentId = null } = req.body;
 
     if (!userId || !content) {
       return res.status(400).json({
@@ -50,10 +50,12 @@ module.exports.create = async (req, res) => {
   }
 };
 
-// [POST] /api/comment/report
+// [POST] /api/blog/:contentId/comments/:commentId/report
 module.exports.report = async (req, res) => {
   try {
-    const { commentId, userId, reason } = req.body;
+    const contentId = parseInt(req.params.contentId, 10);
+    const commentId = parseInt(req.params.commentId, 10);
+    const { userId, reason } = req.body;
 
     if (!commentId || !userId) {
       return res.status(400).json({
@@ -62,6 +64,7 @@ module.exports.report = async (req, res) => {
       });
     }
 
+    // Gọi model để lưu báo cáo
     await CommentModel.reportComment(commentId, userId, reason || null);
 
     return res.json({
@@ -78,7 +81,7 @@ module.exports.report = async (req, res) => {
   }
 };
 
-// (Tuỳ chọn) [GET] /api/comment/reports
+// [GET] /api/comment/reports (chỉ dành cho admin)
 module.exports.getReports = async (req, res) => {
   try {
     const reports = await CommentModel.getCommentReports();

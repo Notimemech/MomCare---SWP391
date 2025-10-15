@@ -1,10 +1,11 @@
 import { useState } from "react";
 import DashboardCard from "./DashboardCard";
+
 import SideBar from "./SideBar";
 import { Toaster } from "react-hot-toast";
 
 export const DashboardPage = () => {
-  const [selectedType, setSelectedType] = useState("Dashboard");
+  const [selectedType, setSelectedType] = useState("User Management");
 
   const handleTypeSelect = (type) => {
     setSelectedType(type);

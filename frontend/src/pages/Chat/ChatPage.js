@@ -5,11 +5,11 @@ import { UserListPage } from "./components/UserList";
 export const ChatPage = () => {
   const { infoUser } = useAuth();
 
-  const isExpert = infoUser?.RoleName === "Expert";
+  const isExpertOrAdmin = infoUser?.RoleName === "Expert" || infoUser?.RoleName === "Admin";
 
   return (
     <>
-      {isExpert && (
+      {isExpertOrAdmin && (
         <UserListPage />
       )}
       <UserChat />

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import UserManagement from "./components/UserManagement";
+import BlogManagement from "./components/BlogManagement";
 import { LuDot, LuLaptopMinimalCheck, LuCircleX } from "react-icons/lu";
 import api from "../../libs/api.js";
 import toast from "react-hot-toast";
@@ -42,13 +43,21 @@ const DashboardCard = ({ type }) => {
     }
   };
 
-  const renderCard = () => {
+  const renderCard = (type) => {
     switch (type) {
       case "Dashboard":
-        return <UserManagement userList={userBuffer} handleUpdateList={getUser} />;
+        return (
+          <UserManagement userList={userBuffer} handleUpdateList={getUser} />
+        );
+      case "Blog":
+        return <BlogManagement />;
+      case "User Management":
+        return (
+          <UserManagement userList={userBuffer} handleUpdateList={getUser} />
+        );
       case "Setting":
         return <h1>Waiting...</h1>;
-      case "Logout":
+      case "Log Out":
         return <h1>Waiting...</h1>;
       default:
         return (
@@ -73,8 +82,8 @@ const DashboardCard = ({ type }) => {
           {type}
         </p>
       </div>
-      <div className="card shadow-lg" style={{ height: "100rem" }}>
-        <div className="card-body">{renderCard()}</div>
+      <div className="card shadow-lg" style={{ height: "max-content" }}>
+        <div className="card-body">{renderCard(type)}</div>
       </div>
     </div>
   );

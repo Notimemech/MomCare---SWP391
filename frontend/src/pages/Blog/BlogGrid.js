@@ -10,7 +10,7 @@ export const BlogGrid = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 6;
 
-  // 🧩 Load danh mục 1 lần
+  // Load danh mục 1 lần
   useEffect(() => {
     fetch("http://localhost:5000/api/category")
       .then((res) => res.json())
@@ -18,7 +18,7 @@ export const BlogGrid = () => {
       .catch((err) => console.error("Category fetch error:", err));
   }, []);
 
-  // 🧩 Load blog mỗi khi category hoặc sortOrder thay đổi
+  // Load blog mỗi khi category hoặc sortOrder thay đổi
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
@@ -41,7 +41,7 @@ export const BlogGrid = () => {
     fetchBlogs();
   }, [selectedCategory, sortOrder]);
 
-  // 🧩 Pagination
+  // Pagination
   const totalPages = Math.ceil(blogs.length / postsPerPage);
   const indexOfLastPost = currentPage * postsPerPage;
   const indexOfFirstPost = indexOfLastPost - postsPerPage;
@@ -52,6 +52,12 @@ export const BlogGrid = () => {
       setCurrentPage(page);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+  };
+
+  const decodeHTML = (html) => {
+    const txt = document.createElement("textarea");
+    txt.innerHTML = html;
+    return txt.value;
   };
 
   return (
@@ -149,7 +155,11 @@ export const BlogGrid = () => {
                     <h5 className="post-title">
                       <Link to={`/blog/${blog.ContentID}`}>{blog.Title}</Link>
                     </h5>
-                    <p>{blog.Description?.slice(0, 100)}...</p>
+                    <p>
+                      {decodeHTML(blog?.Description?.replace(/<[^>]*>/g, '') || '').slice(0, 60)}...
+                    </p>
+
+
                     <Link to={`/blog/${blog.ContentID}`} className="btn-link">
                       Đọc thêm
                     </Link>
@@ -176,18 +186,16 @@ export const BlogGrid = () => {
                 {Array.from({ length: totalPages }, (_, index) => (
                   <li
                     key={index}
-                    className={`page-item ${
-                      currentPage === index + 1 ? "active" : ""
-                    }`}
+                    className={`page-item ${currentPage === index + 1 ? "active" : ""
+                      }`}
                     onClick={() => handlePageChange(index + 1)}
                   >
                     <span className="page-link">{index + 1}</span>
                   </li>
                 ))}
                 <li
-                  className={`page-item ${
-                    currentPage === totalPages ? "disabled" : ""
-                  }`}
+                  className={`page-item ${currentPage === totalPages ? "disabled" : ""
+                    }`}
                   onClick={() => handlePageChange(currentPage + 1)}
                 >
                   <span className="page-link">»</span>
