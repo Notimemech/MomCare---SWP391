@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { LuPen, LuTrash2, LuPlus, LuSearch, LuRotateCcw } from "react-icons/lu";
 import api from "../../../libs/api";
 import toast from "react-hot-toast";
+import { Editor } from "@tinymce/tinymce-react";
 
 const BlogManagement = () => {
   const [blogs, setBlogs] = useState([]);
@@ -14,11 +15,13 @@ const BlogManagement = () => {
   });
   const [search, setSearch] = useState("");
   const [showDeleted, setShowDeleted] = useState(false);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
 
-  // ✅ thêm state điều khiển form
+  // thêm state điều khiển form
   const [showForm, setShowForm] = useState(false);
 
-  // 🧩 Lấy danh sách blog
+  // Lấy danh sách blog
   const fetchBlogs = async () => {
     try {
       const res = await api.get("/blog");
@@ -31,7 +34,7 @@ const BlogManagement = () => {
     }
   };
 
-  // 🧩 Lấy danh mục
+  // Lấy danh mục
   const fetchCategories = async () => {
     try {
       const res = await api.get("/blog/categories");
@@ -47,29 +50,46 @@ const BlogManagement = () => {
     fetchCategories();
   }, []);
 
-  // 🧩 Lưu / Cập nhật bài viết
+  // Xử lý upload ảnh
+  const handleUploadImage = (e) => {
+    const selectedFile = e.target.files[0];
+    setFile(selectedFile);
+    setPreview(URL.createObjectURL(selectedFile));
+  }
+
+  // Lưu / Cập nhật bài viết
   const handleSave = async () => {
     try {
       if (!newBlog.Title.trim()) return toast.error("Vui lòng nhập tiêu đề!");
       if (!newBlog.CategoryID) return toast.error("Vui lòng chọn danh mục!");
 
+      const uploadData = new FormData();
+      uploadData.append("file", file);
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
+        method: "POST",
+        body: uploadData,
+      });
+
+      const data = await response.json();
+
       const payload = {
         Title: newBlog.Title.trim(),
         Description: newBlog.Description?.trim() || "",
         CategoryID: parseInt(newBlog.CategoryID, 10),
+        Image: `${data.location}`
       };
 
       if (editingBlog) {
         await api.put(`/blog/${editingBlog.ContentID}`, payload);
-        toast.success("✅ Cập nhật bài viết thành công!");
+        toast.success("Cập nhật bài viết thành công!");
       } else {
         await api.post(`/blog`, payload);
-        toast.success("✅ Thêm bài viết thành công!");
+        toast.success("Thêm bài viết thành công!");
       }
 
       setNewBlog({ Title: "", Description: "", CategoryID: "" });
       setEditingBlog(null);
-      setShowForm(false); // ✅ ẩn form sau khi lưu
+      setShowForm(false); // ẩn form sau khi lưu
       fetchBlogs();
     } catch (err) {
       console.error("Lỗi khi lưu bài viết:", err);
@@ -77,7 +97,7 @@ const BlogManagement = () => {
     }
   };
 
-  // 🧩 Xóa
+  // Xóa
   const handleDelete = async (id) => {
     if (!window.confirm("Xác nhận xóa bài viết này?")) return;
     try {
@@ -90,7 +110,7 @@ const BlogManagement = () => {
     }
   };
 
-  // 🧩 Khôi phục
+  // Khôi phục
   const handleRestore = async (id) => {
     try {
       await api.put(`/blog/restore/${id}`);
@@ -102,7 +122,7 @@ const BlogManagement = () => {
     }
   };
 
-  // 🧩 Lọc bài viết
+  // Lọc bài viết
   const filteredBlogs = blogs.filter(
     (b) =>
       b.Title?.toLowerCase().includes(search.toLowerCase()) &&
@@ -153,7 +173,7 @@ const BlogManagement = () => {
         </div>
       </div>
 
-      {/* ✅ Form chỉ hiển thị khi showForm = true */}
+      {/* Form chỉ hiển thị khi showForm = true */}
       {showForm && (
         <div className="border rounded p-3 mb-4 bg-light shadow-sm">
           <h5 className="mb-3">
@@ -182,17 +202,62 @@ const BlogManagement = () => {
             ))}
           </select>
 
-          <textarea
-            rows="4"
-            className="form-control mb-3"
-            placeholder="Mô tả bài viết..."
+          <Editor
+            apiKey={process.env.REACT_APP_TINYMCE_API_KEY}
             value={newBlog.Description}
-            onChange={(e) =>
-              setNewBlog({ ...newBlog, Description: e.target.value })
+            onEditorChange={(newContent) => setNewBlog({
+              ...newBlog,
+              Description: newContent
+            })
             }
+            init={{
+              height: 500,
+              menubar: false,
+              plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+              toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
+              image_title: true,
+              automatic_uploads: true,
+              file_picker_types: "image",
+              images_upload_url: `${process.env.REACT_APP_API_URL}/upload`,
+            }}
           />
 
-          <div className="d-flex gap-2">
+          {/* Input ảnh */}
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleUploadImage}
+            className="block w-full text-sm text-gray-700 border rounded-md p-2"
+            style={{ margin: "40px 0" }}
+          />
+
+          {/* Preview */}
+          {preview ? (
+            <div className="text-left">
+              <img
+                src={preview}
+                alt="preview"
+                className="object-cover rounded-lg border"
+                style={{ width: "200px", height: "auto" }}
+              />
+            </div>
+          ) : (
+            <div className="text-left">
+              {newBlog.Image ? (
+                <img
+                  src={newBlog.Image}
+                  alt="preview"
+                  className="object-cover rounded-lg border"
+                  style={{ width: "200px", height: "auto" }}
+                />
+              ) : (
+                <p>Chưa có ảnh đại diện</p>
+              )}
+
+            </div>
+          )}
+
+          <div className="d-flex gap-2" style={{ marginTop: "50px" }}>
             <button className="btn btn-success" onClick={handleSave}>
               Lưu
             </button>
@@ -201,7 +266,7 @@ const BlogManagement = () => {
               onClick={() => {
                 setEditingBlog(null);
                 setNewBlog({ Title: "", Description: "", CategoryID: "" });
-                setShowForm(false); // ✅ ẩn form khi hủy
+                setShowForm(false); // ẩn form khi hủy
               }}
             >
               Hủy
@@ -253,8 +318,9 @@ const BlogManagement = () => {
                           Title: b.Title,
                           Description: b.Description || "",
                           CategoryID: b.CategoryID ? String(b.CategoryID) : "",
+                          Image: b.Image
                         });
-                        setShowForm(true); // ✅ bật form khi sửa
+                        setShowForm(true); // bật form khi sửa
                       }}
                     >
                       <LuPen size={18} />

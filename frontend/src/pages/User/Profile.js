@@ -200,7 +200,7 @@ export const ProfilePage = () => {
                           style={{ width: "120px", height: "120px", borderRadius: "50%", objectFit: "cover" }}
                         />
                       ) : (
-                        <p>Chưa có ảnh đại diện</p>
+                        <p>Chưa có ảnh bìa bài viết</p>
                       )}
                     </div>
                   )}

@@ -2,7 +2,7 @@ const sql = require("mssql");
 const database = require("../config/database");
 
 /**
- * 🧩 Lấy danh sách blog có thể lọc và sắp xếp
+ * Lấy danh sách blog có thể lọc và sắp xếp
  */
 module.exports.getBlogsFiltered = async (category = "all", sort = "desc") => {
   const pool = await database.connect();
@@ -13,6 +13,7 @@ module.exports.getBlogsFiltered = async (category = "all", sort = "desc") => {
       c.ContentID, 
       c.Title, 
       c.Description, 
+      c.Image, 
       c.CreatedAt,
       c.Type,
       cat.CategoryID,
@@ -37,7 +38,7 @@ module.exports.getBlogsFiltered = async (category = "all", sort = "desc") => {
 };
 
 /**
- * 🧩 Lấy toàn bộ blog (fallback cũ)
+ * Lấy toàn bộ blog (fallback cũ)
  */
 module.exports.getAllBlogs = async () => {
   const pool = await database.connect();
@@ -46,6 +47,7 @@ module.exports.getAllBlogs = async () => {
       c.ContentID, 
       c.Title, 
       c.Description, 
+      c.Image, 
       c.CreatedAt,
       cat.CategoryID,
       cat.Title AS CategoryName
@@ -58,7 +60,7 @@ module.exports.getAllBlogs = async () => {
 };
 
 /**
- * 🧩 Lấy chi tiết 1 blog
+ * Lấy chi tiết 1 blog
  */
 module.exports.getBlogById = async (id) => {
   const pool = await database.connect();
@@ -68,6 +70,7 @@ module.exports.getBlogById = async (id) => {
         c.Title, 
         c.Description, 
         c.CreatedAt,
+        c.Image,
         cat.Title AS CategoryName,
         u.Username AS Author, 
         u.Avatar
@@ -79,42 +82,45 @@ module.exports.getBlogById = async (id) => {
   return result.recordset[0];
 };
 /**
- * 🧩 Thêm bài viết mới
+ * Thêm bài viết mới
  */
-module.exports.createBlog = async ({ Title, Description, CategoryID }) => {
+module.exports.createBlog = async ({ Title, Description, CategoryID, Image }) => {
   const pool = await database.connect();
 
   const query = `
-    INSERT INTO Content (Title,Type, Description, CategoryID, CreatedAt, IsDelete)
+    INSERT INTO Content (Title, Type, Description, Image, CategoryID, CreatedAt, IsDelete)
     OUTPUT INSERTED.*
-    VALUES (@Title,'Article', @Description, @CategoryID, GETDATE(), 0)
+    VALUES (@Title,'Article', @Description, @Image, @CategoryID, GETDATE(), 0)
   `;
 
   const result = await pool
     .request()
     .input("Title", sql.NVarChar(255), Title)
     .input("Description", sql.NVarChar(sql.MAX), Description || "")
+    .input("Image", sql.NVarChar(500), Image)
     .input("CategoryID", sql.Int, CategoryID)
     .query(query);
 
   return result.recordset[0];
 };
 /**
- * 🧩 Cập nhật bài viết
+ * Cập nhật bài viết
  */
-module.exports.updateBlog = async (id, { Title, Description, CategoryID }) => {
+module.exports.updateBlog = async (id, { Title, Description, CategoryID, Image }) => {
   const pool = await database.connect();
   const request = pool.request();
 
   request.input("ContentID", sql.Int, id);
   request.input("Title", sql.NVarChar(255), Title);
+  request.input("Image", sql.NVarChar(500), Image);
   request.input("Description", sql.NVarChar(sql.MAX), Description);
 
-  // 🧩 Lấy CategoryID cũ nếu người dùng không gửi
+  // Lấy CategoryID cũ nếu người dùng không gửi
   let query = `
     UPDATE Content
     SET Title=@Title,
         Description=@Description,
+        Image=@Image,
         CategoryID=${CategoryID ? "@CategoryID" : "CategoryID"}
     WHERE ContentID=@ContentID
   `;
@@ -127,7 +133,7 @@ module.exports.updateBlog = async (id, { Title, Description, CategoryID }) => {
   return { success: true };
 };
 /**
- * 🧩 Xóa mềm bài viết
+ * Xóa mềm bài viết
  */
 module.exports.deleteBlog = async (id) => {
   const pool = await database.connect();

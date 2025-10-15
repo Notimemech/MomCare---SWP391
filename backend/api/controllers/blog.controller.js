@@ -5,12 +5,13 @@ module.exports.index = async (req, res) => {
   try {
     const pool = await database.connect();
 
-    // ✅ Lấy cả bài viết đã xóa và chưa xóa + tên danh mục
+    // Lấy cả bài viết đã xóa và chưa xóa + tên danh mục
     const query = `
       SELECT 
         c.ContentID,
         c.Title,
         c.Description,
+        c.Image,
         c.CategoryID,
         c.IsDelete,
         c.CreatedAt,
@@ -41,6 +42,8 @@ module.exports.detail = async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     const blog = await BlogModel.getBlogById(id);
+    console.log(blog);
+    
     return res.json({
       code: 200,
       message: "Thành công!",
@@ -59,7 +62,7 @@ module.exports.detail = async (req, res) => {
 // [POST] /api/blog
 module.exports.create = async (req, res) => {
   try {
-    const { Title, Description, CategoryID } = req.body;
+    const { Title, Description, CategoryID, Image } = req.body;
 
     if (!Title || !CategoryID) {
       return res.status(400).json({
@@ -72,6 +75,7 @@ module.exports.create = async (req, res) => {
       Title,
       Description,
       CategoryID,
+      Image
     });
 
     return res.json({
