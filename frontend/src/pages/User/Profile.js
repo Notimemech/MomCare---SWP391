@@ -314,7 +314,7 @@ export const ProfilePage = () => {
                   className="profile-input"
                 />
               ) : (
-                <p>{user.Phone}</p>
+                <p>{user.Phone || "Chưa cập nhật"}</p>
               )}
             </div>
 

@@ -108,34 +108,6 @@ export const BlogDetails = () => {
 
               {/* Khu vực bình luận */}
               <div className="comments-area" id="comments">
-                <h4 className="comments-title">
-                  Bình luận ({comments.length})
-                </h4>
-
-                <ol className="comment-list">
-                  {comments.length > 0 ? (
-                    comments.map((c) => (
-                      <li key={c.CommentID} className="comment">
-                        <div className="comment-body">
-                          <div className="comment-author vcard">
-                            <img
-                              className="avatar photo"
-                              src={
-                                c.Avatar ||
-                                "/assets/images/testimonials/default.jpg"
-                              }
-                              alt={c.Username}
-                            />
-                            <cite className="fn">{c.Username}</cite>
-                          </div>
-                          <p>{c.Content}</p>
-                        </div>
-                      </li>
-                    ))
-                  ) : (
-                    <p>Chưa có bình luận nào</p>
-                  )}
-                </ol>
 
                 {/* Form bình luận */}
                 {/* Khu vực bình luận */}

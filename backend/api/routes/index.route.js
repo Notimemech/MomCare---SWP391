@@ -4,6 +4,7 @@ const roleRoutes = require("./role.route");
 const authRoutes = require("./auth.route");
 const blogRoutes = require("./blog.route");
 const upLoadRoutes = require("./upload.route");
+const chatRoutes = require("./chat.route");
 
 module.exports = (app) => {
   const version = "/api";
@@ -18,4 +19,6 @@ module.exports = (app) => {
   app.use(version + "/auth", authRoutes);
 
   app.use(version + "/upload", upLoadRoutes);
+
+  app.use(version + "/chat", chatRoutes);
 };

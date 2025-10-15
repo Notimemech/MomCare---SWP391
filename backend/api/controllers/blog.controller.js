@@ -42,8 +42,7 @@ module.exports.detail = async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     const blog = await BlogModel.getBlogById(id);
-    console.log(blog);
-    
+
     return res.json({
       code: 200,
       message: "Thành công!",
