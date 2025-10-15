@@ -29,6 +29,37 @@ module.exports.getMembersByConversation = async (conversationId) => {
   return result.recordset;
 };
 
+// Lấy danh sách tất cả thành viên có role là Mom
+module.exports.getAllMom = async () => {
+  const pool = await database.connect();
+  const result = await pool.request().query(`
+    SELECT *
+    FROM [User] u
+    INNER JOIN Role r ON u.RoleID = r.RoleID
+    LEFT JOIN ConversationMember cm ON u.UserID = cm.UserID
+    INNER JOIN Conversation c ON cm.ConversationID = c.ConversationID
+    WHERE r.RoleName = 'Mom' AND c.Type = 'private'
+  `);
+
+  return result.recordset;
+};
+
+// Lấy tin nhắn mới nhất
+module.exports.getLatestMessage = async (userId) => {
+  const pool = await database.connect();
+  const result = await pool.request()
+    .input("UserID", sql.Int, userId)
+    .query(`
+      SELECT TOP 1 m.Content, m.CreatedAt
+      FROM Message as m
+      INNER JOIN Conversation c ON m.ConversationID = c.ConversationID
+      WHERE m.UserID = @UserID and c.Type = 'private'
+      ORDER BY m.CreatedAt DESC
+  `);
+
+  return result.recordset[0] || null;
+};
+
 // Kiểm tra xem thành viên đã vào cộng đồng chat chưa
 module.exports.isMember = async (conversationId, userId) => {
   const pool = await database.connect();

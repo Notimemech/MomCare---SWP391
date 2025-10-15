@@ -29,12 +29,18 @@ module.exports.createConversation = async (name, type = 'private') => {
   return result.recordset[0];
 };
 
-// Lấy conversation theo ID
-module.exports.getConversationById = async (conversationId) => {
+// Lấy conversationID theo userId
+module.exports.getConversationByUserId = async (userId) => {
   const pool = await database.connect();
   const result = await pool.request()
-    .input("ConversationID", sql.Int, conversationId)
-    .query("SELECT * FROM Conversation WHERE ConversationID = @ConversationID");
+    .input("UserID", sql.Int, userId)
+    .query(`
+      SELECT *
+      FROM [User] u
+      LEFT JOIN ConversationMember cm ON u.UserID = cm.UserID
+      LEFT JOIN Conversation c ON cm.ConversationID = c.ConversationID
+      WHERE u.UserID = @UserID AND c.Type = 'private'
+      `);
   return result.recordset[0];
 };
 

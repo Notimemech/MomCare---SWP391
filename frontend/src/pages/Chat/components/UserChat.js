@@ -1,30 +1,82 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
+import { useParams } from "react-router-dom";
 
 export const UserChat = () => {
   const { infoUser } = useAuth();
   const [input, setInput] = useState("");
   const [chat, setChat] = useState([]);
+  const [mom, setMom] = useState({});
+  const [conversationId, setConversationId] = useState([]);
 
   const userId = infoUser?.UserID;
 
-  const handleSubmit = (e) => {
+  const isExpertOrAdmin = infoUser?.RoleName === "Expert" || infoUser?.RoleName === "Admin";
+
+  const momId = useParams().id;
+  
+  useEffect(() => {
+    if (isExpertOrAdmin) {
+      fetch(`${process.env.REACT_APP_API_URL}/chat/conversation/${momId}`)
+        .then((res) => res.json())
+        .then((result) => {
+          console.log(result);
+
+          setMom(result.data);
+        });
+    }
+
+  }, [momId]);
+
+  console.log(mom);
+  
+
+  useEffect(() => {
+    if (userId) {
+      fetch(`${process.env.REACT_APP_API_URL}/chat/conversation/${userId}`)
+        .then((res) => res.json())
+        .then((result) => {
+          setConversationId(result.data?.ConversationID[0]);
+        });
+    }
+
+  }, [userId]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!input.trim()) return;
 
+    let newMessage = {
+      MessageID: Date.now(),
+      SenderID: userId,
+      Content: input,
+      CreatedAt: new Date().toISOString()
+    };
+
+    if (isExpertOrAdmin) {
+      newMessage = {
+        ...newMessage,
+        ConversationID: mom?.ConversationID?.[0]
+      }
+    } else {
+      newMessage = {
+        ...newMessage,
+        ConversationID: conversationId
+      }
+    }
+
     setChat((prev) => [
       ...prev,
-      {
-        MessageID: Date.now(),
-        SenderID: userId,
-        Content: input,
-        CreatedAt: new Date().toISOString(),
-      },
+      newMessage
     ]);
 
     setInput("");
 
-    // TODO: Gửi API POST tin nhắn lên server
+    await fetch(`${process.env.REACT_APP_API_URL}/chat/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newMessage),
+    });
   };
 
   useEffect(() => {
@@ -47,7 +99,7 @@ export const UserChat = () => {
     };
 
     fetchMessages();
-  }, [userId]);
+  }, [userId, momId]);
 
   return (
     <>
@@ -58,14 +110,28 @@ export const UserChat = () => {
             <div className="p-3 p-lg-4 border-bottom user-chat-topbar">
               <div className="row align-items-center">
                 <div className="col-sm-4 col-8">
-                  <div className="d-flex align-items-center">
-                    <div className="me-3 ms-0">
-                      <img src="images/team/member1.jpg" className="rounded-circle avatar-xs" alt="" />
+
+                  {isExpertOrAdmin ? (
+                    <div className="d-flex align-items-center">
+                      <div className="me-3 ms-0">
+                        <img src={mom.Avatar} className="rounded-circle avatar-xs" alt="" />
+                      </div>
+                      <div className="flex-grow-1 overflow-hidden">
+                        <h5 className="font-size-16 mb-0 text-truncate">{mom.Username}</h5>
+                      </div>
                     </div>
-                    <div className="flex-grow-1 overflow-hidden">
-                      <h5 className="font-size-16 mb-0 text-truncate">Expert</h5>
+                  ) : (
+                    <div className="d-flex align-items-center">
+                      <div className="me-3 ms-0">
+                        <img src="images/team/member1.jpg" className="rounded-circle avatar-xs" alt="" />
+                      </div>
+                      <div className="flex-grow-1 overflow-hidden">
+                        <h5 className="font-size-16 mb-0 text-truncate">Expert</h5>
+                      </div>
                     </div>
-                  </div>
+                  )}
+
+
                 </div>
               </div>
             </div>
@@ -84,7 +150,7 @@ export const UserChat = () => {
                             src={
                               isCurrentUser
                                 ? `${infoUser.Avatar}`
-                                : "images/team/member1.jpg"
+                                : (mom.Avatar ? `${mom.Avatar}` : "images/team/member1.jpg")
                             }
                             alt=""
                           />
@@ -158,8 +224,8 @@ export const UserChat = () => {
             </div>
 
           </div>
-        </div>
-      </div>
+        </div >
+      </div >
     </>
   )
 }

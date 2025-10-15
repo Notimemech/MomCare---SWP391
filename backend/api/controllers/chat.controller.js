@@ -17,15 +17,15 @@ module.exports.getConversationsByUser = async (req, res) => {
   }
 };
 
-// Lấy thông tin chi tiết cuộc trò chuyện
-// [GET] /api/chat/conversation/:conversationId
-module.exports.getConversationById = async (req, res) => {
+// Lấy Conversation Id của user
+// [GET] /api/chat/conversation/:userId
+module.exports.getConversationByUserId = async (req, res) => {
   try {
-    const { conversationId } = req.params;
-    const data = await conversationModel.getConversationById(conversationId);
+    const { userId } = req.params;
+    const data = await conversationModel.getConversationByUserId(userId);
     res.json({ code: "success", data });
   } catch (error) {
-    console.error("getConversationById:", error);
+    console.error(error);
     res.status(500).json({ code: "error", message: "Lỗi lấy chi tiết cuộc trò chuyện!" });
   }
 };
@@ -73,47 +73,6 @@ module.exports.createPrivateConversation = async (req, res) => {
   }
 };
 
-// Tạo cuộc trò chuyện cộng đồng
-// [POST] /api/chat/conversation/join
-module.exports.joinGroup = async (req, res) => {
-  try {
-    const { userId, conversationId } = req.body;
-
-    if (!userId || !conversationId) {
-      return res.status(400).json({
-        code: "error",
-        message: "Thiếu thông tin tham gia nhóm!",
-      });
-    }
-
-    // Kiểm tra xem conversation có tồn tại & là group không
-    const conv = await conversationModel.getConversationById(conversationId);
-    if (!conv || conv.Type !== "group") {
-      return res.status(400).json({
-        code: "error",
-        message: "Phòng chat không hợp lệ hoặc không phải cộng đồng!",
-      });
-    }
-
-    // Thêm user vào phòng nếu chưa có
-    const exists = await memberModel.isMember(conversationId, userId);
-    if (exists) {
-      return res.json({ code: "success", message: "Bạn đã ở trong nhóm này rồi!" });
-    }
-
-    await memberModel.addMember(conversationId, userId);
-
-    res.json({ code: "success", message: "Tham gia nhóm thành công!" });
-  } catch (error) {
-    console.error("joinGroup:", error);
-    res.status(500).json({
-      code: "error",
-      message: "Lỗi khi tham gia nhóm!",
-    });
-  }
-};
-
-
 // MEMBER
 
 // Lấy danh sách thành viên trong đoạn chat
@@ -126,6 +85,35 @@ module.exports.getMembers = async (req, res) => {
   } catch (error) {
     console.error("getMembers:", error);
     res.status(500).json({ code: "error", message: "Lỗi lấy danh sách thành viên!" });
+  }
+};
+
+// Lấy danh sách tất cả Mom trong hệ thống
+// [GET] /api/chat/mom
+module.exports.getAllMomWithMessages = async (req, res) => {
+  try {
+    const moms = await memberModel.getAllMom();
+
+    // Dùng Promise.all để chờ tất cả truy vấn bất đồng bộ cùng lúc
+    const dataFinal = await Promise.all(
+      moms.map(async (mom) => {
+        const lastestMessage = await memberModel.getLatestMessage(mom.UserID[0]);
+        return {
+          ...mom,
+          UserID: mom.UserID[0],
+          latestMessage: lastestMessage ? lastestMessage.Content : null,
+          messageCreatedAt: lastestMessage ? lastestMessage.CreatedAt : null,
+        };
+      })
+    );
+
+    res.json({ code: "success", data: dataFinal });
+  } catch (error) {
+    console.error("getAllMomWithMessages:", error);
+    res.status(500).json({
+      code: "error",
+      message: "Lỗi lấy danh sách Mom và tin nhắn mới nhất!",
+    });
   }
 };
 
@@ -175,12 +163,12 @@ module.exports.getMessagesPrivate = async (req, res) => {
 // [POST] /api/chat/messages
 module.exports.sendMessage = async (req, res) => {
   try {
-    const { userId, conversationId, content } = req.body;
-    if (!userId || !conversationId || !content) {
+    const { SenderID, ConversationID, Content } = req.body;
+    if (!SenderID || !ConversationID || !Content) {
       return res.status(400).json({ code: "error", message: "Thiếu dữ liệu gửi tin nhắn!" });
     }
 
-    const msg = await messageModel.createMessage(userId, conversationId, content);
+    const msg = await messageModel.createMessage(SenderID, ConversationID, Content);
     res.json({ code: "success", data: msg });
   } catch (error) {
     console.error("sendMessage:", error);

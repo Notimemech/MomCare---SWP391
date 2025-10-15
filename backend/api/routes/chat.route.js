@@ -5,14 +5,14 @@ const controller = require("../controllers/chat.controller");
 // Conversation
 router.get("/conversations/:userId", controller.getConversationsByUser);
 
-router.get("/conversation/:conversationId", controller.getConversationById);
+router.get("/conversation/:userId", controller.getConversationByUserId);
 
 router.post("/conversation/private", controller.createPrivateConversation);
 
-router.post("/conversation/join", controller.joinGroup);
-
 // Members
 router.get("/members/:conversationId", controller.getMembers);
+
+router.get("/mom", controller.getAllMomWithMessages);
 
 router.post("/members", controller.addMember);
 

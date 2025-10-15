@@ -1,4 +1,18 @@
-export const UserListPage = () => {
+import { useEffect } from "react";
+import { useState } from "react"
+import { Link } from "react-router-dom";
+
+export const UserListPage = ({ onSelectUser }) => {
+  const [moms, setMom] = useState([]);
+
+  useEffect(() => {
+    fetch(`${process.env.REACT_APP_API_URL}/chat/mom`)
+      .then((res) => res.json())
+      .then((result) => {
+        setMom(result.data);
+      });
+  }, []);
+
   return (
     <>
       <div className="chat-leftsidebar me-lg-1 ms-lg-0">
@@ -9,12 +23,12 @@ export const UserListPage = () => {
               <div className="px-4 pt-4">
                 <h4 className="mb-4">Chats</h4>
                 <div className="search-box chat-search-box">
-                  <div className="input-group mb-3 rounded-3"  style={{display: "flex", alignItems: "center", position: "relative"}}>
-                    <span className="" id="basic-addon1" style={{position: "absolute", top: "5px", left: "10px", zIndex: "999"}}>
+                  <div className="input-group mb-3 rounded-3" style={{ display: "flex", alignItems: "center", position: "relative" }}>
+                    <span className="" id="basic-addon1" style={{ position: "absolute", top: "5px", left: "10px", zIndex: "999" }}>
                       <i className="ri-search-line search-icon font-size-18"></i>
                     </span>
                     <input type="text" className="form-control bg-light" placeholder="Search users"
-                      aria-label="Search users" aria-describedby="basic-addon1" style={{paddingLeft: "40px"}}/>
+                      aria-label="Search users" aria-describedby="basic-addon1" style={{ paddingLeft: "40px" }} />
                   </div>
                 </div>
               </div>
@@ -31,42 +45,29 @@ export const UserListPage = () => {
                         <div className="simplebar-content" style={{ padding: "0px 8px" }}>
 
                           <ul className="list-unstyled chat-list chat-user-list">
-                            <li>
-                              <a href="#">
-                                <div className="d-flex">
-                                  <div className="chat-user-img online align-self-center me-3 ms-0">
-                                    <img src="assets/images/users/avatar-2.jpg" className="rounded-circle avatar-xs" alt="" />
-                                    <span className="user-status"></span>
-                                  </div>
+                            {moms.map((mom) => (
+                              <li key={mom.UserID} onClick={() => onSelectUser(true)}>
+                                <Link to={`/chat/${mom.UserID}`}>
+                                  <div className="d-flex">
+                                    <div className="chat-user-img online align-self-center me-3 ms-0">
+                                      <img src={mom.Avatar} className="rounded-circle avatar-xs" alt="" />
+                                    </div>
 
-                                  <div className="flex-grow-1 overflow-hidden">
-                                    <h5 className="text-truncate font-size-15 mb-1">Patrick Hendricks</h5>
-                                    <p className="chat-user-message text-truncate mb-0">Hey! there I'm available</p>
-                                  </div>
-                                  <div className="font-size-11">05 min</div>
-                                </div>
-                              </a>
-                            </li>
+                                    <div className="flex-grow-1 overflow-hidden" style={{width: "80%"}}>
+                                      <h5 className="text-truncate font-size-15 mb-1">{mom.Username}</h5>
+                                      <p className="chat-user-message text-truncate mb-0">{mom.latestMessage}</p>
+                                    </div>
+                                    <div className="font-size-11">
+                                      {new Date(mom.messageCreatedAt).toLocaleTimeString("vi-VN", {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      })}
+                                    </div>
 
-                            <li className="unread">
-                              <a href="#">
-                                <div className="d-flex">
-                                  <div className="chat-user-img away align-self-center me-3 ms-0">
-                                    <img src="assets/images/users/avatar-3.jpg" className="rounded-circle avatar-xs" alt="" />
-                                    <span className="user-status"></span>
                                   </div>
-                                  <div className="flex-grow-1 overflow-hidden">
-                                    <h5 className="text-truncate font-size-15 mb-1">Mark Messer</h5>
-                                    <p className="chat-user-message text-truncate mb-0"><i
-                                      className="ri-image-fill align-middle me-1 ms-0"></i> Images</p>
-                                  </div>
-                                  <div className="font-size-11">12 min</div>
-                                  <div className="unread-message">
-                                    <span className="badge badge-soft-danger rounded-pill">02</span>
-                                  </div>
-                                </div>
-                              </a>
-                            </li>
+                                </Link>
+                              </li>
+                            ))}
 
                           </ul>
                         </div>
