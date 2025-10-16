@@ -3,8 +3,6 @@ const router = express.Router();
 const controller = require("../controllers/chat.controller");
 
 // Conversation
-router.get("/conversations/:userId", controller.getConversationsByUser);
-
 router.get("/conversation/:userId", controller.getConversationByUserId);
 
 router.post("/conversation/private", controller.createPrivateConversation);

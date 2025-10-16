@@ -4,25 +4,19 @@ const memberModel = require("../models/conversationMemberModel");
 
 // CONVERSATION
 
-// Lấy danh sách tất cả cuộc trò chuyện của user
-// [GET] /api/chat/conversations/:userId
-module.exports.getConversationsByUser = async (req, res) => {
-  try {
-    const { userId } = req.params;
-    const data = await conversationModel.getConversationsByUser(userId);
-    res.json({ code: "success", data });
-  } catch (error) {
-    console.error("getConversationsByUser:", error);
-    res.status(500).json({ code: "error", message: "Lỗi lấy danh sách cuộc trò chuyện!" });
-  }
-};
-
 // Lấy Conversation Id của user
 // [GET] /api/chat/conversation/:userId
 module.exports.getConversationByUserId = async (req, res) => {
   try {
     const { userId } = req.params;
-    const data = await conversationModel.getConversationByUserId(userId);
+    let data = await conversationModel.getConversationByUserId(userId);
+
+    if (data === undefined) {
+      const conversation = await conversationModel.createConversation();
+      await memberModel.addMember(conversation.ConversationID, userId);
+      data = await conversationModel.getConversationByUserId(userId);
+    }
+    
     res.json({ code: "success", data });
   } catch (error) {
     console.error(error);

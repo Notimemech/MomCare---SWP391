@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { useParams } from "react-router-dom";
 
@@ -8,38 +8,52 @@ export const UserChat = () => {
   const [chat, setChat] = useState([]);
   const [mom, setMom] = useState({});
   const [conversationId, setConversationId] = useState([]);
+  const chatEndRef = useRef(null);
 
   const userId = infoUser?.UserID;
 
   const isExpertOrAdmin = infoUser?.RoleName === "Expert" || infoUser?.RoleName === "Admin";
 
-  const momId = useParams().id;
-  
+  let momId = useParams().id;
+
+  if (!isExpertOrAdmin) {
+    momId = userId;
+  }
+
+  const scrollToBottom = () => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
   useEffect(() => {
-    if (isExpertOrAdmin) {
+    scrollToBottom();
+  }, [chat]);
+
+  useEffect(() => {
+    if (isExpertOrAdmin && momId) {
       fetch(`${process.env.REACT_APP_API_URL}/chat/conversation/${momId}`)
         .then((res) => res.json())
         .then((result) => {
-          console.log(result);
-
           setMom(result.data);
-        });
-    }
-
-  }, [momId]);
-
-  console.log(mom);
-  
-
-  useEffect(() => {
-    if (userId) {
-      fetch(`${process.env.REACT_APP_API_URL}/chat/conversation/${userId}`)
-        .then((res) => res.json())
-        .then((result) => {
           setConversationId(result.data?.ConversationID[0]);
         });
     }
 
+  }, [momId, isExpertOrAdmin]);
+
+  useEffect(() => {
+    const fetchConversation = async () => {
+      if (!userId) return;
+
+      try {
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/chat/conversation/${momId}`);
+        const result = await res.json();
+        setConversationId(result.data?.ConversationID[0]);
+      } catch (error) {
+        console.error("Fetch error:", error);
+      }
+    };
+
+    fetchConversation();
   }, [userId]);
 
   const handleSubmit = async (e) => {
@@ -53,16 +67,9 @@ export const UserChat = () => {
       CreatedAt: new Date().toISOString()
     };
 
-    if (isExpertOrAdmin) {
-      newMessage = {
-        ...newMessage,
-        ConversationID: mom?.ConversationID?.[0]
-      }
-    } else {
-      newMessage = {
-        ...newMessage,
-        ConversationID: conversationId
-      }
+    newMessage = {
+      ...newMessage,
+      ConversationID: conversationId
     }
 
     setChat((prev) => [
@@ -85,7 +92,7 @@ export const UserChat = () => {
     const fetchMessages = async () => {
       try {
         const res = await fetch(
-          `${process.env.REACT_APP_API_URL}/chat/messages/private/${userId}`
+          `${process.env.REACT_APP_API_URL}/chat/messages/private/${momId}`
         );
         const result = await res.json();
         if (result.code === "success") {
@@ -99,7 +106,7 @@ export const UserChat = () => {
     };
 
     fetchMessages();
-  }, [userId, momId]);
+  }, [userId, momId, conversationId]);
 
   return (
     <>
@@ -149,8 +156,8 @@ export const UserChat = () => {
                           <img
                             src={
                               isCurrentUser
-                                ? `${infoUser.Avatar}`
-                                : (mom.Avatar ? `${mom.Avatar}` : "images/team/member1.jpg")
+                                ? `${infoUser?.Avatar}`
+                                : (mom.Avatar ? `${mom?.Avatar}` : "images/team/member1.jpg")
                             }
                             alt=""
                           />
@@ -176,7 +183,8 @@ export const UserChat = () => {
                     </li>
                   );
                 })}
-              </ul>
+              </ul >
+              <div ref={chatEndRef} />
             </div>
 
             {/* Input */}

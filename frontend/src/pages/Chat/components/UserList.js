@@ -13,6 +13,9 @@ export const UserListPage = ({ onSelectUser }) => {
       });
   }, []);
 
+  console.log(moms.length);
+
+
   return (
     <>
       <div className="chat-leftsidebar me-lg-1 ms-lg-0">
@@ -44,32 +47,36 @@ export const UserListPage = ({ onSelectUser }) => {
                         style={{ height: "100%", overflow: "hidden scroll" }}>
                         <div className="simplebar-content" style={{ padding: "0px 8px" }}>
 
-                          <ul className="list-unstyled chat-list chat-user-list">
-                            {moms.map((mom) => (
-                              <li key={mom.UserID} onClick={() => onSelectUser(true)}>
-                                <Link to={`/chat/${mom.UserID}`}>
-                                  <div className="d-flex">
-                                    <div className="chat-user-img online align-self-center me-3 ms-0">
-                                      <img src={mom.Avatar} className="rounded-circle avatar-xs" alt="" />
-                                    </div>
+                          {moms.length > 0 ? (
+                            <ul className="list-unstyled chat-list chat-user-list">
+                              {moms.map((mom) => (
+                                <li key={mom.UserID} onClick={() => onSelectUser(true)}>
+                                  <Link to={`/chat/${mom.UserID}`}>
+                                    <div className="d-flex">
+                                      <div className="chat-user-img online align-self-center me-3 ms-0">
+                                        <img src={mom.Avatar} className="rounded-circle avatar-xs" alt="" />
+                                      </div>
 
-                                    <div className="flex-grow-1 overflow-hidden" style={{width: "80%"}}>
-                                      <h5 className="text-truncate font-size-15 mb-1">{mom.Username}</h5>
-                                      <p className="chat-user-message text-truncate mb-0">{mom.latestMessage}</p>
-                                    </div>
-                                    <div className="font-size-11">
-                                      {new Date(mom.messageCreatedAt).toLocaleTimeString("vi-VN", {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                      })}
-                                    </div>
+                                      <div className="flex-grow-1 overflow-hidden" style={{ width: "80%" }}>
+                                        <h5 className="text-truncate font-size-15 mb-1">{mom.Username}</h5>
+                                        <p className="chat-user-message text-truncate mb-0">{mom.latestMessage}</p>
+                                      </div>
+                                      <div className="font-size-11">
+                                        {new Date(mom.messageCreatedAt).toLocaleTimeString("vi-VN", {
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                        })}
+                                      </div>
 
-                                  </div>
-                                </Link>
-                              </li>
-                            ))}
+                                    </div>
+                                  </Link>
+                                </li>
+                              ))}
 
-                          </ul>
+                            </ul>
+                          ) : (
+                            <div className="text-center">Chưa có tin nhắn nào</div>
+                          )}
                         </div>
                       </div>
                     </div>

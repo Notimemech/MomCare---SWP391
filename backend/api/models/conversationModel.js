@@ -1,20 +1,6 @@
 const sql = require("mssql");
 const database = require("../config/database");
 
-// Lấy danh sách tất cả conversation theo user
-module.exports.getConversationsByUser = async (userId) => {
-  const pool = await database.connect();
-  const result = await pool.request()
-    .input("UserID", sql.Int, userId)
-    .query(`
-      SELECT c.*
-      FROM Conversation c
-      INNER JOIN ConversationMember m ON c.ConversationID = m.ConversationID
-      WHERE m.UserID = @UserID AND c.IsActive = 1
-    `);
-  return result.recordset;
-};
-
 // Tạo conversation mới
 module.exports.createConversation = async (name, type = 'private') => {
   const pool = await database.connect();

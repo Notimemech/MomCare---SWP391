@@ -1,5 +1,6 @@
 const sql = require("mssql");
 const database = require("../config/database");
+const conversationModel = require("../models/conversationModel");
 
 // Lấy tất cả message trong 1 conversation
 module.exports.getMessagesByConversation = async (conversationId) => {
