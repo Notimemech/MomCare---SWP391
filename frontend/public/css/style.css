@@ -23172,7 +23172,6 @@ button.button-logingg {
 .blog-card .btn-link {
   margin-top: auto;
   font-weight: 600;
-
 }
 
 .dashboard-container {
@@ -23218,7 +23217,6 @@ button.button-logingg {
   min-height: 0;
   height: max-content;
   top: 150px;
-
 }
 
 .avatar-dashboard {
@@ -23517,7 +23515,6 @@ button.button-logingg {
   height: auto;
 }
 
-
 .page-link {
   cursor: pointer;
 }
@@ -23531,7 +23528,6 @@ button.button-logingg {
   background-color: #565acf; /* Màu chủ đạo */
   border-color: #565acf;
 }
-
 
 /*EstimatedDoB tool */
 
@@ -23828,8 +23824,6 @@ button.button-logingg {
   }
 }
 
-
-
 /* Estimate weight tool */
 /* 🌸 Tổng thể trang */
 .weight-tool {
@@ -24075,4 +24069,32 @@ button.button-logingg {
   font-size: 14.5px;
   color: #555;
   line-height: 1.6;
+}
+
+.chatbot {
+  z-index: 100;
+  position: fixed;
+  bottom: 100px;
+  right: 100px;
+}
+
+#chatbot-toggle{
+  transition: all 0.2s ease;
+}
+
+#chatbot-toggler .chat-icon {
+  position: absolute;
+}
+
+.container.show-chatbot #chatbot-toggler {
+  transform: rotate(90deg);
+}
+
+#chatbot-toggler .chat-icon:last-child,
+.container.show-chatbot #chatbot-toggler .chat-icon:first-child {
+  opacity: 0;
+}
+
+.container.show-chatbot #chatbot-toggler .chat-icon:last-child {
+  opacity: 1;
 }
