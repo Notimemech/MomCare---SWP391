@@ -11,6 +11,14 @@ module.exports.getAllUsers = async () => {
   return result.recordset;
 };
 
+module.exports.getAllActiveUsers = async () => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .query("SELECT * FROM [User] WHERE IsActive = 1 AND  IsDelete = 0");
+  return result.recordset;
+};
+
 // Lấy chi tiết User theo ID
 module.exports.getUserById = async (UserID) => {
   const pool = await database.connect();
@@ -69,16 +77,15 @@ module.exports.updateUserInfor = async (UserID, data) => {
   const result = await pool
     .request()
     .input("UserID", sql.Int, parseInt(UserID))
-    .input("Username", sql.NVarChar(255), data.Username ??  null)
-    .input("Password", sql.NVarChar(255), data.Password ??  null)
-    .input("Email", sql.NVarChar(255), data.Email ??  null) 
+    .input("Username", sql.NVarChar(255), data.Username ?? null)
+    .input("Password", sql.NVarChar(255), data.Password ?? null)
+    .input("Email", sql.NVarChar(255), data.Email ?? null)
     .input("FullName", sql.NVarChar(255), data.FullName ?? null)
-    .input("Phone", sql.NVarChar(20), data.Phone ??  null)
-    .input("DateOfBirth", sql.Date, data.DateOfBirth ??  null)
+    .input("Phone", sql.NVarChar(20), data.Phone ?? null)
+    .input("DateOfBirth", sql.Date, data.DateOfBirth ?? null)
     .input("Address", sql.NVarChar(500), data.Address ?? null)
-    .input("Avatar", sql.NVarChar(500), data.Avatar ??  null)
-    .input("IsActive", sql.Bit, data.IsActive ?? 1)
-    .query(`UPDATE [User] 
+    .input("Avatar", sql.NVarChar(500), data.Avatar ?? null)
+    .input("IsActive", sql.Bit, data.IsActive ?? 1).query(`UPDATE [User] 
       SET Username=@Username, Password=@Password, Email=@Email, FullName=@FullName, Phone=@Phone, 
           DateOfBirth=@DateOfBirth, Address=@Address, Avatar=@Avatar, IsActive=@IsActive
       WHERE UserID=@UserID AND IsDelete=0`);
@@ -124,8 +131,7 @@ module.exports.saveOTP = async (data) => {
   const result = await pool
     .request()
     .input("UserID", sql.Int, data.UserID)
-    .input("Code", sql.NVarChar(10), data.Code)
-    .query(`
+    .input("Code", sql.NVarChar(10), data.Code).query(`
       INSERT INTO OTP (UserID, Code) VALUES (@UserID, @Code)
     `);
   return result.rowsAffected;
@@ -138,8 +144,7 @@ module.exports.checkOTP = async (email, otpCode) => {
   const result = await pool
     .request()
     .input("Email", sql.NVarChar(255), email)
-    .input("OTPCode", sql.NVarChar(10), otpCode)
-    .query(`
+    .input("OTPCode", sql.NVarChar(10), otpCode).query(`
       SELECT * FROM OTP WHERE UserID = (SELECT UserID FROM [User] WHERE Email = @Email) AND Code = @OTPCode AND IsUsed = 0 AND ExpiredAt > GETDATE()
     `);
 
@@ -157,8 +162,7 @@ module.exports.resetPassword = async (Email, Password) => {
   const result = await pool
     .request()
     .input("Email", sql.NVarChar(255), Email)
-    .input("Password", sql.NVarChar(255), hashedPassword)
-    .query(`
+    .input("Password", sql.NVarChar(255), hashedPassword).query(`
         UPDATE [User]
         SET Password = @Password
         WHERE Email = @Email

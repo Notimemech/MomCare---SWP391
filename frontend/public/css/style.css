@@ -23185,7 +23185,7 @@ button.button-logingg {
 .side-wrapper {
   position: relative;
   top: 150px;
-  flex: 0 0 15%;
+  flex: 0 0 18%;
   transition: all 0.3s ease-in-out;
   width: 300px;
 }
@@ -23517,7 +23517,7 @@ button.button-logingg {
   height: auto;
 }
 
-<<<<<<< HEAD
+
 .page-link {
   cursor: pointer;
 }
@@ -23531,7 +23531,7 @@ button.button-logingg {
   background-color: #565acf; /* Màu chủ đạo */
   border-color: #565acf;
 }
-=======
+
 
 /*EstimatedDoB tool */
 
@@ -24076,7 +24076,3 @@ button.button-logingg {
   color: #555;
   line-height: 1.6;
 }
-
-
-
->>>>>>> dev
