@@ -1,0 +1,165 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "../../../hooks/useAuth";
+
+export const UserChat = () => {
+  const { infoUser } = useAuth();
+  const [input, setInput] = useState("");
+  const [chat, setChat] = useState([]);
+
+  const userId = infoUser?.UserID;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+
+    setChat((prev) => [
+      ...prev,
+      {
+        MessageID: Date.now(),
+        SenderID: userId,
+        Content: input,
+        CreatedAt: new Date().toISOString(),
+      },
+    ]);
+
+    setInput("");
+
+    // TODO: Gửi API POST tin nhắn lên server
+  };
+
+  useEffect(() => {
+    if (!userId) return; // tránh gọi khi user chưa load
+
+    const fetchMessages = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.REACT_APP_API_URL}/chat/messages/private/${userId}`
+        );
+        const result = await res.json();
+        if (result.code === "success") {
+          setChat(result.data);
+        } else {
+          console.error("Error:", result.message);
+        }
+      } catch (error) {
+        console.error("Fetch error:", error);
+      }
+    };
+
+    fetchMessages();
+  }, [userId]);
+
+  return (
+    <>
+      <div className="user-chat w-100 overflow-hidden">
+        <div className="d-lg-flex">
+          <div className="w-100 overflow-hidden position-relative">
+
+            <div className="p-3 p-lg-4 border-bottom user-chat-topbar">
+              <div className="row align-items-center">
+                <div className="col-sm-4 col-8">
+                  <div className="d-flex align-items-center">
+                    <div className="me-3 ms-0">
+                      <img src="images/team/member1.jpg" className="rounded-circle avatar-xs" alt="" />
+                    </div>
+                    <div className="flex-grow-1 overflow-hidden">
+                      <h5 className="font-size-16 mb-0 text-truncate">Expert</h5>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Nội dung chat */}
+            <div className="chat-conversation p-3 p-lg-4" data-simplebar >
+              <ul className="list-unstyled mb-0" >
+                {chat.map((msg) => {
+                  const isCurrentUser = msg.SenderID === userId;
+
+                  return (
+                    <li key={msg.MessageID} className={isCurrentUser ? "right" : ""}>
+                      <div className="conversation-list">
+                        <div className="chat-avatar">
+                          <img
+                            src={
+                              isCurrentUser
+                                ? `${infoUser.Avatar}`
+                                : "images/team/member1.jpg"
+                            }
+                            alt=""
+                          />
+                        </div>
+
+                        <div className="user-chat-content">
+                          <div className="ctext-wrap">
+                            <div className="ctext-wrap-content">
+                              <p className="mb-0">{msg.Content}</p>
+                              <p className="chat-time mb-0">
+                                <i className="ri-time-line align-middle" style={{ marginRight: "5px" }}></i>
+                                <span className="align-middle">
+                                  {new Date(msg.CreatedAt).toLocaleTimeString("vi-VN", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </span>
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {/* Input */}
+            <div className="chat-input-section p-3 p-lg-4 border-top mb-0">
+
+              <div className="row g-0">
+
+                <div className="col">
+                  <input type="text" className="form-control form-control-lg bg-light border-light"
+                    value={input}
+                    placeholder="Enter Message..."
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        handleSubmit(e);
+                      }
+                    }} />
+                </div>
+                <div className="col-auto">
+                  <div className="chat-input-links ms-md-2 me-md-0">
+                    <ul className="list-inline mb-0">
+
+                      <li className="list-inline-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Emoji">
+                        <button type="button" className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect">
+                          <i className="ri-emotion-happy-line"></i>
+                        </button>
+                      </li>
+
+                      <li className="list-inline-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Attached File">
+                        <button type="button" className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect">
+                          <i className="ri-attachment-line"></i>
+                        </button>
+                      </li>
+
+                      <li className="list-inline-item">
+                        <button type="submit" onClick={handleSubmit} className="btn btn-primary font-size-16 btn-lg chat-send waves-effect waves-light">
+                          <i className="ri-send-plane-2-fill"></i>
+                        </button>
+                      </li>
+
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}

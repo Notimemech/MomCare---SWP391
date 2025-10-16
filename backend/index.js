@@ -2,7 +2,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const path = require("path");
 const cors = require("cors");
-const cookieParser  = require("cookie-parser");
+const cookieParser = require("cookie-parser");
 
 const routesApi = require("./api/routes/index.route");
 
@@ -17,6 +17,9 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
+/* New Route to the TinyMCE Node module */
+app.use('/tinymce', express.static(path.join(__dirname, 'node_modules', 'tinymce')));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -25,9 +28,7 @@ app.use(cookieParser());
 
 const port = process.env.PORT || 5000;
 
-app.set('views', path.join(__dirname, 'views'));
-
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, '../frontend/public')));
 
 // API Routes
 routesApi(app);
