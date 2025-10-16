@@ -1,58 +1,72 @@
 const sql = require("mssql");
 const database = require("../config/database");
 
-// Lấy tất cả danh mục còn hoạt động
+// 🧩 Lấy tất cả danh mục
 module.exports.getAllCategories = async () => {
   const pool = await database.connect();
-  const result = await pool.request().query("SELECT * FROM Category WHERE IsActive = 1 AND IsDelete = 0");
+  const result = await pool
+    .request()
+    .query("SELECT * FROM Category ORDER BY CategoryID DESC");
   return result.recordset;
-}
+};
 
-// Lấy danh mục theo ID
+// 🧩 Lấy danh mục theo ID
 module.exports.getCategoryById = async (id) => {
   const pool = await database.connect();
-  const result = await pool.request()
+  const result = await pool
+    .request()
     .input("CategoryID", sql.Int, id)
-    .query("SELECT * FROM Category WHERE CategoryID = @CategoryID AND IsActive = 1 AND IsDelete = 0");
-  return result.recordset;
-}
+    .query("SELECT * FROM Category WHERE CategoryID = @CategoryID");
+  return result.recordset[0];
+};
 
-// Tạo danh mục mới
+// 🧩 Tạo danh mục
 module.exports.createCategory = async (category) => {
   const pool = await database.connect();
-  const result = await pool.request()
+  const result = await pool
+    .request()
     .input("Title", sql.NVarChar, category.Title)
     .input("Description", sql.NVarChar, category.Description || null)
-    .input("Image", sql.NVarChar, category.Image || null)
-    .query(`
+    .input("Image", sql.NVarChar, category.Image || null).query(`
       INSERT INTO Category (Title, [Description], [Image])
       VALUES (@Title, @Description, @Image);
       SELECT SCOPE_IDENTITY() AS CategoryID;
     `);
   return result.recordset[0];
-}
+};
 
-// Cập nhật danh mục
+// 🧩 Cập nhật danh mục
 module.exports.updateCategory = async (id, category) => {
   const pool = await database.connect();
-  await pool.request()
+  await pool
+    .request()
     .input("CategoryID", sql.Int, id)
     .input("Title", sql.NVarChar, category.Title)
     .input("Description", sql.NVarChar, category.Description || null)
-    .input("Image", sql.NVarChar, category.Image || null)
-    .input("IsActive", sql.Bit, category.IsActive)
-    .query(`
+    .input("Image", sql.NVarChar, category.Image || null).query(`
       UPDATE Category
-      SET Title = @Title, [Description] = @Description, [Image] = @Image, IsActive = @IsActive
+      SET Title = @Title, [Description] = @Description, [Image] = @Image
       WHERE CategoryID = @CategoryID
     `);
   return true;
-}
+};
 
+// 🧩 Xóa (ẩn mềm)
 module.exports.deleteCategory = async (id) => {
   const pool = await database.connect();
-  await pool.request()
+  await pool
+    .request()
+    .input("CategoryID", sql.Int, id)
+    .query("UPDATE Category SET IsDelete = 1 WHERE CategoryID = @CategoryID");
+  return true;
+};
+
+// 🧩 Khôi phục
+module.exports.restoreCategory = async (id) => {
+  const pool = await database.connect();
+  await pool
+    .request()
     .input("CategoryID", sql.Int, id)
     .query("UPDATE Category SET IsDelete = 0 WHERE CategoryID = @CategoryID");
   return true;
-}
+};

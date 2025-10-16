@@ -214,11 +214,11 @@ const BlogManagement = () => {
       <table className="table table-hover align-middle">
         <thead className="table-light text-center align-middle">
           <tr>
-            <th style={{ width: 60 }}>ID</th>
-            <th style={{ width: "35%" }}>Tiêu đề</th>
-            <th style={{ width: "25%" }}>Danh mục</th>
-            <th style={{ width: 130 }}>Ngày tạo</th>
-            <th style={{ width: 120 }}>Hành động</th>
+            <th>ID</th>
+            <th>Tiêu đề</th>
+            <th>Danh mục</th>
+            <th>Ngày tạo</th>
+            <th>Hành động</th>
           </tr>
         </thead>
         <tbody>

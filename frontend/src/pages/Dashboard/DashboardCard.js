@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import UserManagement from "./components/UserManagement";
 import BlogManagement from "./components/BlogManagement";
+import CategoryManagement from "./components/CategoryManagement";
 import { LuDot, LuLaptopMinimalCheck, LuCircleX } from "react-icons/lu";
 import api from "../../libs/api.js";
 import toast from "react-hot-toast";
@@ -51,6 +52,8 @@ const DashboardCard = ({ type }) => {
         );
       case "Blog":
         return <BlogManagement />;
+      case "Category":
+        return <CategoryManagement />;
       case "User Management":
         return (
           <UserManagement userList={userBuffer} handleUpdateList={getUser} />
