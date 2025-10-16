@@ -54,11 +54,24 @@ module.exports.updateCategory = async (id, category) => {
 // 🧩 Xóa (ẩn mềm)
 module.exports.deleteCategory = async (id) => {
   const pool = await database.connect();
+  const check = await pool
+    .request()
+    .input("CategoryID", sql.Int, id)
+    .query(
+      "SELECT COUNT(*) AS Total FROM Content WHERE CategoryID = @CategoryID AND IsDelete = 0"
+    );
+  const total = check.recordset[0].Total;
+  if (total > 0) {
+    return {
+      success: false,
+      message: "Danh mục này vẫn còn bài viết, không thể xóa",
+    };
+  }
   await pool
     .request()
     .input("CategoryID", sql.Int, id)
     .query("UPDATE Category SET IsDelete = 1 WHERE CategoryID = @CategoryID");
-  return true;
+  return { success: true };
 };
 
 // 🧩 Khôi phục

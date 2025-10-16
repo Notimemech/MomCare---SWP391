@@ -73,8 +73,15 @@ module.exports.update = async (req, res) => {
 // 🧩 [DELETE] /api/category/delete/:CategoryID
 module.exports.delete = async (req, res) => {
   try {
-    const id = parseInt(req.params.CategoryID, 10);
-    await CategoryModel.deleteCategory(id);
+    const id = parseInt(req.params.CategoryID || req.params.id, 10);
+    const result = await CategoryModel.deleteCategory(id);
+
+    if (!result.success) {
+      return res.status(400).json({
+        code: 400,
+        message: result.message,
+      });
+    }
     return res.status(200).json({
       code: 200,
       message: "Đã chuyển vào thùng rác!",
