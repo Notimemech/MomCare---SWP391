@@ -4,7 +4,7 @@ const memberModel = require("../models/conversationMemberModel");
 
 // CONVERSATION
 
-// Lấy Conversation Id của user
+// Lấy Conversation của user, không có thì tạo mới
 // [GET] /api/chat/conversation/:userId
 module.exports.getConversationByUserId = async (req, res) => {
   try {
@@ -23,51 +23,6 @@ module.exports.getConversationByUserId = async (req, res) => {
     res.status(500).json({ code: "error", message: "Lỗi lấy chi tiết cuộc trò chuyện!" });
   }
 };
-
-// Tạo cuộc trò chuyện 1 - 1
-// [POST] /api/chat/conversation/private
-module.exports.createPrivateConversation = async (req, res) => {
-  try {
-    const { user1, user2 } = req.body;
-
-    if (!user1 || !user2) {
-      return res.status(400).json({
-        code: "error",
-        message: "Thiếu thông tin user!",
-      });
-    }
-
-    // Kiểm tra xem đã có phòng 1-1 chưa
-    const existing = await conversationModel.findPrivateConversation(user1, user2);
-    if (existing) {
-      return res.json({
-        code: "success",
-        data: { conversationId: existing.ConversationID, existed: true },
-      });
-    }
-
-    // Tạo phòng mới
-    const conversation = await conversationModel.createConversation(null, "private");
-    const conversationId = conversation.ConversationID;
-
-    // Thêm 2 người vào phòng
-    await memberModel.addMember(conversationId, user1);
-    await memberModel.addMember(conversationId, user2);
-
-    res.json({
-      code: "success",
-      data: { conversationId, existed: false },
-    });
-  } catch (error) {
-    console.error("createOrGetPrivateConversation:", error);
-    res.status(500).json({
-      code: "error",
-      message: "Lỗi tạo hoặc lấy phòng 1-1!",
-    });
-  }
-};
-
-// MEMBER
 
 // Lấy danh sách thành viên trong đoạn chat
 // [GET] /api/chat/members/:conversationId
@@ -111,7 +66,23 @@ module.exports.getAllMomWithMessages = async (req, res) => {
   }
 };
 
-// Thêm thành viên vào đoạn chat
+// Lấy danh sách tất cả nhóm chat trong hệ thống
+// [GET] /api/chat/group
+module.exports.getAllGroup = async (req, res) => {
+  try {
+    const groups = await memberModel.getAllGroup();
+
+    res.json({ code: "success", data: groups });
+  } catch (error) {
+    console.error("getAllGroup:", error);
+    res.status(500).json({
+      code: "error",
+      message: "Lỗi lấy danh sách Mom và tin nhắn mới nhất!",
+    });
+  }
+};
+
+// Thêm thành viên vào đoạn chat cộng đồng
 // [POST] /api/chat/members
 module.exports.addMember = async (req, res) => {
   try {
@@ -167,5 +138,22 @@ module.exports.sendMessage = async (req, res) => {
   } catch (error) {
     console.error("sendMessage:", error);
     res.status(500).json({ code: "error", message: "Lỗi gửi tin nhắn!" });
+  }
+};
+
+// Tạo group mới
+// [POST] /api/chat/group
+module.exports.createGroup = async (req, res) => {
+  try {
+    const { Name, Description, Image } = req.body;
+    if (!Name || !Description || !Image) {
+      return res.status(400).json({ code: "error", message: "Thiếu dữ liệu tạo nhóm!" });
+    }
+
+    const group = await conversationModel.createConversation(Name, 'group', Description, Image);
+    res.json({ code: "success", data: group });
+  } catch (error) {
+    console.error("sendMessage:", error);
+    res.status(500).json({ code: "error", message: "Lỗi tạo nhóm!" });
   }
 };

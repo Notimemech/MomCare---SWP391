@@ -32,10 +32,11 @@ module.exports.createMessage = async (userId, conversationId, content) => {
   return result.recordset[0];
 };
 
-// Lấy tất cả tin nhắn của user trong cuộc trò chuyện private
+// Lấy tất cả tin nhắn giữa 2 người trong cuộc trò chuyện private
 module.exports.getPrivateMessagesByUser = async (userId) => {
   const pool = await database.connect();
 
+  // Lấy tin nhắn theo userId là id của thành viên trong cuộc trò chuyện
   const result = await pool.request()
     .input("UserID", sql.Int, userId)
     .query(`

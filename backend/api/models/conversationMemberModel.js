@@ -44,6 +44,18 @@ module.exports.getAllMom = async () => {
   return result.recordset;
 };
 
+// Lấy danh sách tất cả group
+module.exports.getAllGroup = async () => {
+  const pool = await database.connect();
+  const result = await pool.request().query(`
+    SELECT *
+    FROM Conversation c
+    WHERE c.Type = 'group'
+  `);
+
+  return result.recordset;
+};
+
 // Lấy tin nhắn mới nhất
 module.exports.getLatestMessage = async (userId) => {
   const pool = await database.connect();

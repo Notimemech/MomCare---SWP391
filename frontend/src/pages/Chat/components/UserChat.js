@@ -42,7 +42,7 @@ export const UserChat = () => {
 
   useEffect(() => {
     const fetchConversation = async () => {
-      if (!userId) return;
+      if (!momId) return;
 
       try {
         const res = await fetch(`${process.env.REACT_APP_API_URL}/chat/conversation/${momId}`);
@@ -54,7 +54,7 @@ export const UserChat = () => {
     };
 
     fetchConversation();
-  }, [userId]);
+  }, [momId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -110,7 +110,7 @@ export const UserChat = () => {
 
   return (
     <>
-      <div className="user-chat w-100 overflow-hidden">
+      <div className="user-chat w-100 overflow-hidden" style={{height: "100dvh"}}>
         <div className="d-lg-flex">
           <div className="w-100 overflow-hidden position-relative">
 

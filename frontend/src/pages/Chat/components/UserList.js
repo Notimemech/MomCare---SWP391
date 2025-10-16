@@ -13,9 +13,6 @@ export const UserListPage = ({ onSelectUser }) => {
       });
   }, []);
 
-  console.log(moms.length);
-
-
   return (
     <>
       <div className="chat-leftsidebar me-lg-1 ms-lg-0">
