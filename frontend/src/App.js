@@ -17,6 +17,7 @@ import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
 import { EstimateDoB } from "./pages/Service/EstimatedDoB";
 import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
+import { FetalKick } from "./pages/Service/FetalKick";
 
 function App() {
   return (
@@ -55,6 +56,7 @@ function App() {
           <Route path="ovulation" element={<OvulationCal />} />
           <Route path="caldob" element={<EstimateDoB />} />
           <Route path="calweight" element={<EstimatedWeight />} />
+          <Route path="kickcount" element={<FetalKick />} />
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>
