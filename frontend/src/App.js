@@ -34,6 +34,10 @@ function App() {
             <Route path="users" element={<UserPage />} />
             <Route path="blog" element={<BlogGrid />} />
             <Route path="blog/:id" element={<BlogDetails />} />
+            <Route path="ovulation" element={<OvulationCal />} />
+            <Route path="caldob" element={<EstimateDoB />} />
+            <Route path="calweight" element={<EstimatedWeight />} />
+            <Route path="kickcount" element={<FetalKick />} />
             <Route
               path="profile"
               element={
@@ -53,10 +57,6 @@ function App() {
               }
             />
           </Route>
-          <Route path="ovulation" element={<OvulationCal />} />
-          <Route path="caldob" element={<EstimateDoB />} />
-          <Route path="calweight" element={<EstimatedWeight />} />
-          <Route path="kickcount" element={<FetalKick />} />
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>

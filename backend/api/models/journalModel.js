@@ -3,14 +3,13 @@ const database = require("../config/database");
 
 // Lấy danh sách lịch sử kick count của user
 module.exports.getJournalByUser = async (userId) => {
-    console.log("Fetching journal for UserID:", userId);
   const pool = await database.connect();
   const result = await pool.request()
     .input("UserID", sql.Int, userId)
     .query(`
       SELECT TOP 7 *
       FROM Journal
-      WHERE UserID = 2
+      WHERE UserID = @UserID
       ORDER BY CreatedAt DESC
     `);
   return result.recordset;
