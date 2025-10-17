@@ -1,16 +1,13 @@
 const express = require("express");
 const router = express.Router();
-
 const controller = require("../controllers/category.controller");
 
+// RESTful routes
 router.get("/", controller.index);
-
-router.get("/detail/:CategoryID", controller.detail);
-
-router.post("/create", controller.create);
-
-router.put("/update/:CategoryID", controller.update);
-
-router.get("/delete/:CategoryID", controller.delete);
+router.get("/:CategoryID", controller.detail);
+router.post("/", controller.create);
+router.put("/:CategoryID", controller.update);
+router.delete("/:CategoryID", controller.delete);
+router.put("/restore/:CategoryID", controller.restore);
 
 module.exports = router;

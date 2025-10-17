@@ -78,13 +78,19 @@ module.exports.getBlogById = async (id) => {
       INNER JOIN Category cat ON c.CategoryID = cat.CategoryID
       LEFT JOIN [User] u ON u.UserID = 1 -- giả định admin viết bài
       WHERE c.ContentID = @ContentID AND c.IsDelete = 0 AND c.IsActive = 1
+      
     `);
   return result.recordset[0];
 };
 /**
  * Thêm bài viết mới
  */
-module.exports.createBlog = async ({ Title, Description, CategoryID, Image }) => {
+module.exports.createBlog = async ({
+  Title,
+  Description,
+  CategoryID,
+  Image,
+}) => {
   const pool = await database.connect();
 
   const query = `
@@ -106,7 +112,10 @@ module.exports.createBlog = async ({ Title, Description, CategoryID, Image }) =>
 /**
  * Cập nhật bài viết
  */
-module.exports.updateBlog = async (id, { Title, Description, CategoryID, Image }) => {
+module.exports.updateBlog = async (
+  id,
+  { Title, Description, CategoryID, Image }
+) => {
   const pool = await database.connect();
   const request = pool.request();
 

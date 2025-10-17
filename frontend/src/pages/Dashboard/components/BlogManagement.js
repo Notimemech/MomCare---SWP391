@@ -55,7 +55,7 @@ const BlogManagement = () => {
     const selectedFile = e.target.files[0];
     setFile(selectedFile);
     setPreview(URL.createObjectURL(selectedFile));
-  }
+  };
 
   // Lưu / Cập nhật bài viết
   const handleSave = async () => {
@@ -76,7 +76,7 @@ const BlogManagement = () => {
         Title: newBlog.Title.trim(),
         Description: newBlog.Description?.trim() || "",
         CategoryID: parseInt(newBlog.CategoryID, 10),
-        Image: `${data.location}`
+        Image: `${data.location}`,
       };
 
       if (editingBlog) {
@@ -205,16 +205,19 @@ const BlogManagement = () => {
           <Editor
             apiKey={process.env.REACT_APP_TINYMCE_API_KEY}
             value={newBlog.Description}
-            onEditorChange={(newContent) => setNewBlog({
-              ...newBlog,
-              Description: newContent
-            })
+            onEditorChange={(newContent) =>
+              setNewBlog({
+                ...newBlog,
+                Description: newContent,
+              })
             }
             init={{
               height: 500,
               menubar: false,
-              plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
-              toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
+              plugins:
+                "anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount",
+              toolbar:
+                "undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat",
               image_title: true,
               automatic_uploads: true,
               file_picker_types: "image",
@@ -253,7 +256,6 @@ const BlogManagement = () => {
               ) : (
                 <p>Chưa có ảnh đại diện</p>
               )}
-
             </div>
           )}
 
@@ -279,11 +281,11 @@ const BlogManagement = () => {
       <table className="table table-hover align-middle">
         <thead className="table-light text-center align-middle">
           <tr>
-            <th style={{ width: 60 }}>ID</th>
-            <th style={{ width: "35%" }}>Tiêu đề</th>
-            <th style={{ width: "25%" }}>Danh mục</th>
-            <th style={{ width: 130 }}>Ngày tạo</th>
-            <th style={{ width: 120 }}>Hành động</th>
+            <th>ID</th>
+            <th>Tiêu đề</th>
+            <th>Danh mục</th>
+            <th>Ngày tạo</th>
+            <th>Hành động</th>
           </tr>
         </thead>
         <tbody>
@@ -318,7 +320,7 @@ const BlogManagement = () => {
                           Title: b.Title,
                           Description: b.Description || "",
                           CategoryID: b.CategoryID ? String(b.CategoryID) : "",
-                          Image: b.Image
+                          Image: b.Image,
                         });
                         setShowForm(true); // bật form khi sửa
                       }}
