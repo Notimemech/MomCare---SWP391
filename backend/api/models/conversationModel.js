@@ -18,16 +18,17 @@ module.exports.createConversation = async (name, type = 'private', desc, image) 
 };
 
 // Lấy conversationID theo userId
-module.exports.getConversationByUserId = async (userId) => {
+module.exports.getConversationByUserId = async (userId, type = 'private') => {
   const pool = await database.connect();
   const result = await pool.request()
     .input("UserID", sql.Int, userId)
+    .input("Type", sql.NVarChar(20), type)
     .query(`
       SELECT *
       FROM [User] u
       LEFT JOIN ConversationMember cm ON u.UserID = cm.UserID
       LEFT JOIN Conversation c ON cm.ConversationID = c.ConversationID
-      WHERE u.UserID = @UserID AND c.Type = 'private'
+      WHERE u.UserID = @UserID AND c.Type = @Type
       `);
   return result.recordset[0];
 };

@@ -4,15 +4,16 @@ const database = require("../config/database");
 // Thêm user vào conversation
 module.exports.addMember = async (conversationId, userId, role = 'member') => {
   const pool = await database.connect();
-  await pool.request()
+  const result = await pool.request()
     .input("ConversationID", sql.Int, conversationId)
     .input("UserID", sql.Int, userId)
     .input("Role", sql.NVarChar, role)
     .query(`
       INSERT INTO ConversationMember (ConversationID, UserID, Role)
+      OUTPUT INSERTED.*
       VALUES (@ConversationID, @UserID, @Role)
     `);
-  return true;
+  return result.recordset[0];
 };
 
 // Lấy danh sách thành viên
@@ -51,6 +52,20 @@ module.exports.getAllGroup = async () => {
     SELECT *
     FROM Conversation c
     WHERE c.Type = 'group'
+  `);
+
+  return result.recordset;
+};
+
+// Lấy danh sách tất cả group
+module.exports.getGroupDetail = async (groupId) => {
+  const pool = await database.connect();
+  const result = await pool.request()
+  .input("ConversationID", sql.Int, groupId)
+  .query(`
+    SELECT *
+    FROM Conversation c
+    WHERE c.Type = 'group' AND c.ConversationID = @ConversationID
   `);
 
   return result.recordset;

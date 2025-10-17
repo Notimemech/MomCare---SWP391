@@ -16,7 +16,7 @@ module.exports.getConversationByUserId = async (req, res) => {
       await memberModel.addMember(conversation.ConversationID, userId);
       data = await conversationModel.getConversationByUserId(userId);
     }
-    
+
     res.json({ code: "success", data });
   } catch (error) {
     console.error(error);
@@ -82,13 +82,44 @@ module.exports.getAllGroup = async (req, res) => {
   }
 };
 
+// Lấy thông tin chi tiết trong 1 đoạn chat
+// [GET] /api/chat/group/:groupId
+module.exports.getGroupDetail = async (req, res) => {
+  try {
+    const { groupId } = req.params;
+    const group = await memberModel.getGroupDetail(groupId);
+
+    res.json({ code: "success", data: group });
+  } catch (error) {
+    console.error("getAllGroup:", error);
+    res.status(500).json({
+      code: "error",
+      message: "Lỗi lấy danh sách Mom và tin nhắn mới nhất!",
+    });
+  }
+};
+
 // Thêm thành viên vào đoạn chat cộng đồng
 // [POST] /api/chat/members
 module.exports.addMember = async (req, res) => {
   try {
-    const { conversationId, userId, role } = req.body;
-    await memberModel.addMember(conversationId, userId, role);
-    res.json({ code: "success", message: "Thêm thành viên thành công!" });
+    const { groupId, userId } = req.body;
+    const group = await memberModel.getGroupDetail(groupId);
+
+    let data = await conversationModel.getConversationByUserId(userId, "group");
+
+    if (data === undefined && userId) {
+      const info = await memberModel.addMember(group[0].ConversationID, userId);
+      data = await conversationModel.getConversationByUserId(info.UserID, "group");
+    } else {
+      data = {
+        ...data,
+        UserID: data.UserID,
+        ConversationID: data.ConversationID,
+      }
+    }
+
+    res.json({ code: "success", data });
   } catch (error) {
     console.error("addMember:", error);
     res.status(500).json({ code: "error", message: "Lỗi thêm thành viên!" });
@@ -115,7 +146,7 @@ module.exports.getMessages = async (req, res) => {
 module.exports.getMessagesPrivate = async (req, res) => {
   try {
     const { userId } = req.params;
-    
+
     const data = await messageModel.getPrivateMessagesByUser(userId);
     res.json({ code: "success", data });
   } catch (error) {
@@ -124,9 +155,9 @@ module.exports.getMessagesPrivate = async (req, res) => {
   }
 };
 
-// Gửi tin nhắn mới
-// [POST] /api/chat/messages
-module.exports.sendMessage = async (req, res) => {
+// Gửi tin nhắn mới 1-1
+// [POST] /api/chat/private/messages
+module.exports.sendPrivateMessage = async (req, res) => {
   try {
     const { SenderID, ConversationID, Content } = req.body;
     if (!SenderID || !ConversationID || !Content) {
@@ -134,6 +165,23 @@ module.exports.sendMessage = async (req, res) => {
     }
 
     const msg = await messageModel.createMessage(SenderID, ConversationID, Content);
+    res.json({ code: "success", data: msg });
+  } catch (error) {
+    console.error("sendMessage:", error);
+    res.status(500).json({ code: "error", message: "Lỗi gửi tin nhắn!" });
+  }
+};
+
+// Gửi tin nhắn mới vào group
+// [POST] /api/chat/group/messages
+module.exports.sendGroupMessage = async (req, res) => {
+  try {
+    const { UserID, ConversationID, Content } = req.body;
+    if (!UserID || !ConversationID || !Content) {
+      return res.status(400).json({ code: "error", message: "Thiếu dữ liệu gửi tin nhắn!" });
+    }
+
+    const msg = await messageModel.createMessage(UserID, ConversationID, Content);
     res.json({ code: "success", data: msg });
   } catch (error) {
     console.error("sendMessage:", error);

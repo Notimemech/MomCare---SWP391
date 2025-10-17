@@ -79,7 +79,7 @@ export const UserChat = () => {
 
     setInput("");
 
-    await fetch(`${process.env.REACT_APP_API_URL}/chat/messages`, {
+    await fetch(`${process.env.REACT_APP_API_URL}/chat/private/messages`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(newMessage),
@@ -160,6 +160,7 @@ export const UserChat = () => {
                                 : (mom.Avatar ? `${mom?.Avatar}` : "images/team/member1.jpg")
                             }
                             alt=""
+                            style={{objectFit: "cover"}}
                           />
                         </div>
 

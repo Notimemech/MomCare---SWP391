@@ -12,6 +12,8 @@ router.get("/mom", controller.getAllMomWithMessages);
 
 router.get("/group", controller.getAllGroup);
 
+router.get("/group/:groupId", controller.getGroupDetail);
+
 router.post("/group", controller.createGroup);
 
 router.post("/members", controller.addMember);
@@ -21,6 +23,8 @@ router.get("/messages/:conversationId", controller.getMessages);
 
 router.get("/messages/private/:userId", controller.getMessagesPrivate);
 
-router.post("/messages", controller.sendMessage);
+router.post("/private/messages", controller.sendPrivateMessage);
+
+router.post("/group/messages", controller.sendGroupMessage);
 
 module.exports = router;

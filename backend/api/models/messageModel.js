@@ -8,7 +8,7 @@ module.exports.getMessagesByConversation = async (conversationId) => {
   const result = await pool.request()
     .input("ConversationID", sql.Int, conversationId)
     .query(`
-      SELECT m.*, u.FullName
+      SELECT m.*, u.FullName, u.Avatar
       FROM Message m
       INNER JOIN [User] u ON m.UserID = u.UserID
       WHERE m.ConversationID = @ConversationID AND m.IsDelete = 0
