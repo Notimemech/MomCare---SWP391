@@ -11,12 +11,27 @@ export const GroupChat = () => {
   const [input, setInput] = useState("");
   const chatEndRef = useRef(null);
   const [showEmoji, setShowEmoji] = useState(false);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
+
+
+  // Xử lý upload ảnh
+  const handleUploadImage = (e) => {
+    const selectedFile = e.target.files[0];
+    setFile(selectedFile);
+    setPreview(URL.createObjectURL(selectedFile));
+  }
 
   const userId = infoUser?.UserID;
   const groupId = useParams().id;
 
   const scrollToBottom = () => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const scrollContainer = document.querySelector(".simplebar-content-wrapper");
+    if (scrollContainer) {
+      scrollContainer.scrollTop = scrollContainer.scrollHeight;
+    } else {
+      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   useEffect(() => {
@@ -65,29 +80,41 @@ export const GroupChat = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!input.trim()) return;
+
+    let imageUrl = null;
+
+    if (file) {
+      const uploadData = new FormData();
+      uploadData.append("file", file);
+
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
+        method: "POST",
+        body: uploadData,
+      });
+
+      const data = await res.json();
+      imageUrl = data.location;
+    }
 
     let newMessage = {
       MessageID: Date.now(),
       UserID: userId,
-      Content: input,
+      Content: input || null,
       CreatedAt: new Date().toISOString(),
-      Avatar: infoUser?.Avatar
-    };
-
-    newMessage = {
-      ...newMessage,
+      Avatar: infoUser?.Avatar,
+      Image: imageUrl,
       ConversationID: group.ConversationID[0]
-    }
+    };
 
     setChat((prev) => [
       ...prev,
       newMessage
     ]);
 
-    setShowEmoji(false);
-
     setInput("");
+    setFile(null);
+    setPreview(null);
+    setShowEmoji(false);
 
     await fetch(`${process.env.REACT_APP_API_URL}/chat/group/messages`, {
       method: "POST",
@@ -111,7 +138,7 @@ export const GroupChat = () => {
                   <div className="d-flex align-items-center">
 
                     <div className="me-3 ms-0">
-                      <img src={group?.Image} className="rounded-circle avatar-xs" alt="" />
+                      <img src={group?.Image} className="rounded-circle avatar-xs" alt="" style={{ objectFit: "cover" }} />
                     </div>
                     <div className="flex-grow-1 overflow-hidden">
                       <h5 className="font-size-16 mb-0 text-truncate">{group?.Name}</h5>
@@ -141,7 +168,41 @@ export const GroupChat = () => {
                         <div className="user-chat-content">
                           <div className="ctext-wrap">
                             <div className="ctext-wrap-content">
-                              <p className="mb-0">{msg.Content}</p>
+                              {msg.Content && (
+                                <p className="mb-0">{msg.Content}</p>
+                              )}
+
+                              {msg.Image && (
+                                <div className="mb-0">
+                                  <ul className="list-inline message-img mb-0">
+                                    <li className="list-inline-item message-img-list me-2 ms-0">
+                                      <div>
+                                        <a className="popup-img d-inline-block m-1"
+                                          href={msg.Image} title="Project 1">
+                                          <img
+                                            src={msg.Image}
+                                            alt=""
+                                            onLoad={scrollToBottom}
+                                            className="rounded border"
+                                            style={{ maxWidth: "260px", backgroundColor: "#fff" }} />
+                                        </a>
+                                      </div>
+                                      <div className="message-img-link">
+                                        <ul className="list-inline mb-0">
+                                          <li className="list-inline-item">
+                                            <a download="img-1.jpg"
+                                              href={msg.Image}
+                                              className="fw-medium">
+                                              <i className="ri-download-2-line"></i>
+                                            </a>
+                                          </li>
+                                        </ul>
+                                      </div>
+                                    </li>
+                                  </ul>
+                                </div>
+                              )}
+
                               <p className="chat-time mb-0">
                                 <i className="ri-time-line align-middle" style={{ marginRight: "5px" }}></i>
                                 <span className="align-middle">
@@ -197,9 +258,63 @@ export const GroupChat = () => {
                       )}
 
                       <li className="list-inline-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Attached File">
-                        <button type="button" className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect">
+                        <label
+                          htmlFor="fileInput"
+                          className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect"
+                          style={{ cursor: "pointer" }}
+                        >
                           <i className="ri-attachment-line"></i>
-                        </button>
+                        </label>
+
+                        {/* Input ảnh */}
+                        <input
+                          id="fileInput"
+                          type="file"
+                          accept="image/*"
+                          onChange={handleUploadImage}
+                          className="block w-full text-sm text-gray-700 border rounded-md p-2"
+                          style={{ display: "none" }}
+                        />
+
+                        {/* Preview */}
+                        {preview && (
+                          <div
+                            style={{
+                              position: "fixed",
+                              bottom: "120px",
+                              left: "120px",
+                              zIndex: 999,
+                              background: "#fff",
+                              borderRadius: "10px",
+                              boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+                              padding: "10px",
+                            }}
+                          >
+                            <img
+                              src={preview}
+                              alt="preview"
+                              style={{
+                                width: "200px",
+                                borderRadius: "10px",
+                                objectFit: "cover",
+                              }}
+                            />
+                            <div className="text-center mt-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPreview(null);
+                                  setFile(null);
+                                }}
+                                className="btn btn-danger btn-sm"
+                              >
+                                Huỷ
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+
                       </li>
 
                       <li className="list-inline-item">

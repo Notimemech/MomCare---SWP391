@@ -176,12 +176,9 @@ module.exports.sendPrivateMessage = async (req, res) => {
 // [POST] /api/chat/group/messages
 module.exports.sendGroupMessage = async (req, res) => {
   try {
-    const { UserID, ConversationID, Content } = req.body;
-    if (!UserID || !ConversationID || !Content) {
-      return res.status(400).json({ code: "error", message: "Thiếu dữ liệu gửi tin nhắn!" });
-    }
+    const { UserID, ConversationID, Content, Image } = req.body;
 
-    const msg = await messageModel.createMessage(UserID, ConversationID, Content);
+    const msg = await messageModel.createMessage(UserID, ConversationID, Content, Image);
     res.json({ code: "success", data: msg });
   } catch (error) {
     console.error("sendMessage:", error);
