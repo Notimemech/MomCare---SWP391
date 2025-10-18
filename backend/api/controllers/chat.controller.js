@@ -9,12 +9,12 @@ const memberModel = require("../models/conversationMemberModel");
 module.exports.getConversationByUserId = async (req, res) => {
   try {
     const { userId } = req.params;
-    let data = await conversationModel.getConversationByUserId(userId);
+    let data = await conversationModel.getConversationByUserIdPrivate(userId);
 
     if (data === undefined) {
       const conversation = await conversationModel.createConversation();
       await memberModel.addMember(conversation.ConversationID, userId);
-      data = await conversationModel.getConversationByUserId(userId);
+      data = await conversationModel.getConversationByUserIdPrivate(userId);
     }
 
     res.json({ code: "success", data });
@@ -105,12 +105,12 @@ module.exports.addMember = async (req, res) => {
   try {
     const { groupId, userId } = req.body;
     const group = await memberModel.getGroupDetail(groupId);
-
-    let data = await conversationModel.getConversationByUserId(userId, "group");
-
+    
+    let data = await conversationModel.getConversationByUserIdGroup(userId, groupId, "group");
+    
     if (data === undefined && userId) {
       const info = await memberModel.addMember(group[0].ConversationID, userId);
-      data = await conversationModel.getConversationByUserId(info.UserID, "group");
+      data = await conversationModel.getConversationByUserIdGroup(info.UserID, groupId, "group");
     } else {
       data = {
         ...data,
@@ -118,7 +118,7 @@ module.exports.addMember = async (req, res) => {
         ConversationID: data.ConversationID,
       }
     }
-
+    
     res.json({ code: "success", data });
   } catch (error) {
     console.error("addMember:", error);

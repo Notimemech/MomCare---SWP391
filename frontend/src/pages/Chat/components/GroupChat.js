@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet"
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 import { useEffect, useRef, useState } from "react";
+import { io } from "socket.io-client";
 
 export const GroupChat = () => {
   const { infoUser } = useAuth();
@@ -14,6 +15,7 @@ export const GroupChat = () => {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
 
+  const socket = useRef(null); 
 
   // Xử lý upload ảnh
   const handleUploadImage = (e) => {
@@ -73,8 +75,27 @@ export const GroupChat = () => {
     fetchConversation();
   }, [groupId]);
 
+  // Lấy tin nhắn realtime
+  useEffect(() => {
+    socket.current = io("http://localhost:5000");
+
+    socket.current.emit("joinRoom", groupId);
+
+    socket.current.on("newMessage", (msg) => {
+      if (msg.UserID === userId) return;
+      setChat((prev) => [...prev, msg]);
+    });
+
+    return () => {
+      socket.current.off("newMessage");
+      socket.current.disconnect(); // đóng kết nối thật sự
+    };
+  }, [groupId]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!input.trim() && !file) return;
 
     let imageUrl = null;
 
@@ -100,6 +121,9 @@ export const GroupChat = () => {
       Image: imageUrl,
       ConversationID: group.ConversationID[0]
     };
+
+    // Gửi socket trước để hiển thị real-time
+    socket.current.emit("sendMessage", newMessage, groupId);
 
     setChat((prev) => [
       ...prev,

@@ -17,8 +17,8 @@ module.exports.createConversation = async (name, type = 'private', desc, image) 
   return result.recordset[0];
 };
 
-// Lấy conversationID theo userId
-module.exports.getConversationByUserId = async (userId, type = 'private') => {
+// Lấy conversation theo userId trong chat 1-1
+module.exports.getConversationByUserIdPrivate = async (userId, type = 'private') => {
   const pool = await database.connect();
   const result = await pool.request()
     .input("UserID", sql.Int, userId)
@@ -29,6 +29,23 @@ module.exports.getConversationByUserId = async (userId, type = 'private') => {
       LEFT JOIN ConversationMember cm ON u.UserID = cm.UserID
       LEFT JOIN Conversation c ON cm.ConversationID = c.ConversationID
       WHERE u.UserID = @UserID AND c.Type = @Type
+      `);
+  return result.recordset[0];
+};
+
+// Lấy conversation theo userId trong group
+module.exports.getConversationByUserIdGroup = async (userId, groupId, type = 'private') => {
+  const pool = await database.connect();
+  const result = await pool.request()
+    .input("UserID", sql.Int, userId)
+    .input("ConversationID", sql.Int, groupId)
+    .input("Type", sql.NVarChar(20), type)
+    .query(`
+      SELECT *
+      FROM [User] u
+      LEFT JOIN ConversationMember cm ON u.UserID = cm.UserID
+      LEFT JOIN Conversation c ON cm.ConversationID = c.ConversationID
+      WHERE u.UserID = @UserID AND c.Type = @Type AND c.ConversationID = @ConversationID
       `);
   return result.recordset[0];
 };
