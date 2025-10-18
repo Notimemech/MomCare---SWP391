@@ -11,12 +11,21 @@ export const UserChat = () => {
   const [conversationId, setConversationId] = useState([]);
   const chatEndRef = useRef(null);
   const [showEmoji, setShowEmoji] = useState(false);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
 
   const userId = infoUser?.UserID;
 
   const isExpertOrAdmin = infoUser?.RoleName === "Expert" || infoUser?.RoleName === "Admin";
 
   let momId = useParams().id;
+
+  // Xử lý upload ảnh
+  const handleUploadImage = (e) => {
+    const selectedFile = e.target.files[0];
+    setFile(selectedFile);
+    setPreview(URL.createObjectURL(selectedFile));
+  }
 
   if (!isExpertOrAdmin) {
     momId = userId;
@@ -27,7 +36,9 @@ export const UserChat = () => {
   };
 
   useEffect(() => {
-    scrollToBottom();
+    if (chat) {
+      scrollToBottom();
+    }
   }, [chat]);
 
   useEffect(() => {
@@ -60,28 +71,42 @@ export const UserChat = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!input.trim()) return;
+
+    if (!input.trim() && !file) return;
+
+    let imageUrl = null;
+
+    if (file) {
+      const uploadData = new FormData();
+      uploadData.append("file", file);
+
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
+        method: "POST",
+        body: uploadData,
+      });
+
+      const data = await res.json();
+      imageUrl = data.location;
+    }
 
     let newMessage = {
       MessageID: Date.now(),
       SenderID: userId,
-      Content: input,
-      CreatedAt: new Date().toISOString()
-    };
-
-    newMessage = {
-      ...newMessage,
+      Content: input || null,
+      CreatedAt: new Date().toISOString(),
+      Image: imageUrl,
       ConversationID: conversationId
-    }
+    };
 
     setChat((prev) => [
       ...prev,
       newMessage
     ]);
 
-    setShowEmoji(false);
-
     setInput("");
+    setFile(null);
+    setPreview(null);
+    setShowEmoji(false);
 
     await fetch(`${process.env.REACT_APP_API_URL}/chat/private/messages`, {
       method: "POST",
@@ -171,7 +196,40 @@ export const UserChat = () => {
                         <div className="user-chat-content">
                           <div className="ctext-wrap">
                             <div className="ctext-wrap-content">
-                              <p className="mb-0">{msg.Content}</p>
+                              {msg.Content && (
+                                <p className="mb-0">{msg.Content}</p>
+                              )}
+
+                              {msg.Image && (
+                                <div className="mb-0">
+                                  <ul className="list-inline message-img mb-0">
+                                    <li className="list-inline-item message-img-list me-2 ms-0">
+                                      <div>
+                                        <a className="popup-img d-inline-block m-1"
+                                          href={msg.Image} title="Project 1">
+                                          <img
+                                            src={msg.Image}
+                                            alt=""
+                                            onLoad={scrollToBottom}
+                                            className="rounded border"
+                                            style={{ maxWidth: "260px", backgroundColor: "#fff" }} />
+                                        </a>
+                                      </div>
+                                      <div className="message-img-link">
+                                        <ul className="list-inline mb-0">
+                                          <li className="list-inline-item">
+                                            <a download="img-1.jpg"
+                                              href={msg.Image}
+                                              className="fw-medium">
+                                              <i className="ri-download-2-line"></i>
+                                            </a>
+                                          </li>
+                                        </ul>
+                                      </div>
+                                    </li>
+                                  </ul>
+                                </div>
+                              )}
                               <p className="chat-time mb-0">
                                 <i className="ri-time-line align-middle" style={{ marginRight: "5px" }}></i>
                                 <span className="align-middle">
@@ -212,24 +270,76 @@ export const UserChat = () => {
                   <div className="chat-input-links ms-md-2 me-md-0">
                     <ul className="list-inline mb-0">
 
-                      <li className="list-inline-item" style={{position: "relative"}} data-bs-toggle="tooltip" data-bs-placement="top" title="Emoji" onClick={() => setShowEmoji(!showEmoji)}>
+                      <li className="list-inline-item" style={{ position: "relative" }} data-bs-toggle="tooltip" data-bs-placement="top" title="Emoji" onClick={() => setShowEmoji(!showEmoji)}>
                         <button type="button" className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect">
                           <i className="ri-emotion-happy-line"></i>
                         </button>
                       </li>
 
                       {showEmoji && (
-                        <div style={{position: "absolute", bottom: "10%", right: "5%"}}>
-                          <EmojiPicker 
-                          onEmojiClick={(emojiData) => setInput((prev) => prev + emojiData.emoji)}
+                        <div style={{ position: "fixed", bottom: "10%", right: "5%" }}>
+                          <EmojiPicker
+                            onEmojiClick={(emojiData) => setInput((prev) => prev + emojiData.emoji)}
                           />
                         </div>
                       )}
 
                       <li className="list-inline-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Attached File">
-                        <button type="button" className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect">
+                        <label
+                          htmlFor="fileInput"
+                          className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect"
+                          style={{ cursor: "pointer" }}
+                        >
                           <i className="ri-attachment-line"></i>
-                        </button>
+                        </label>
+
+                        {/* Input ảnh */}
+                        <input
+                          id="fileInput"
+                          type="file"
+                          accept="image/*"
+                          onChange={handleUploadImage}
+                          className="block w-full text-sm text-gray-700 border rounded-md p-2"
+                          style={{ display: "none" }}
+                        />
+
+                        {/* Preview */}
+                        {preview && (
+                          <div
+                            style={{
+                              position: "fixed",
+                              bottom: "120px",
+                              left: "120px",
+                              zIndex: 999,
+                              background: "#fff",
+                              borderRadius: "10px",
+                              boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+                              padding: "10px",
+                            }}
+                          >
+                            <img
+                              src={preview}
+                              alt="preview"
+                              style={{
+                                width: "200px",
+                                borderRadius: "10px",
+                                objectFit: "cover",
+                              }}
+                            />
+                            <div className="text-center mt-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPreview(null);
+                                  setFile(null);
+                                }}
+                                className="btn btn-danger btn-sm"
+                              >
+                                Huỷ
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </li>
 
                       <li className="list-inline-item">

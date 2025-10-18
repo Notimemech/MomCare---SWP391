@@ -47,7 +47,8 @@ module.exports.getPrivateMessagesByUser = async (userId) => {
         m.UserID AS SenderID,
         u.FullName AS SenderName,
         m.Content,
-        m.CreatedAt
+        m.CreatedAt,
+        m.Image
       FROM Message m
       INNER JOIN Conversation c ON m.ConversationID = c.ConversationID
       INNER JOIN ConversationMember cm ON cm.ConversationID = c.ConversationID

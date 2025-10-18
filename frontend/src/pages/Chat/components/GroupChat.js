@@ -26,12 +26,7 @@ export const GroupChat = () => {
   const groupId = useParams().id;
 
   const scrollToBottom = () => {
-    const scrollContainer = document.querySelector(".simplebar-content-wrapper");
-    if (scrollContainer) {
-      scrollContainer.scrollTop = scrollContainer.scrollHeight;
-    } else {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   useEffect(() => {
@@ -313,8 +308,6 @@ export const GroupChat = () => {
                             </div>
                           </div>
                         )}
-
-
                       </li>
 
                       <li className="list-inline-item">
