@@ -1,3 +1,4 @@
+import EmojiPicker from 'emoji-picker-react';
 import { Helmet } from "react-helmet"
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
@@ -9,6 +10,7 @@ export const GroupChat = () => {
   const [group, setGroup] = useState([]);
   const [input, setInput] = useState("");
   const chatEndRef = useRef(null);
+  const [showEmoji, setShowEmoji] = useState(false);
 
   const userId = infoUser?.UserID;
   const groupId = useParams().id;
@@ -33,8 +35,6 @@ export const GroupChat = () => {
           body: JSON.stringify({ groupId: groupId, userId: userId }),
         });
         const result = await res.json();
-        console.log(result);
-        
 
         setGroup(result?.data);
 
@@ -84,6 +84,8 @@ export const GroupChat = () => {
       ...prev,
       newMessage
     ]);
+
+    setShowEmoji(false);
 
     setInput("");
 
@@ -180,11 +182,19 @@ export const GroupChat = () => {
                   <div className="chat-input-links ms-md-2 me-md-0">
                     <ul className="list-inline mb-0">
 
-                      <li className="list-inline-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Emoji">
+                      <li className="list-inline-item" style={{ position: "relative" }} data-bs-toggle="tooltip" data-bs-placement="top" title="Emoji" onClick={() => setShowEmoji(!showEmoji)}>
                         <button type="button" className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect">
                           <i className="ri-emotion-happy-line"></i>
                         </button>
                       </li>
+
+                      {showEmoji && (
+                        <div style={{ position: "absolute", bottom: "10%", right: "5%" }}>
+                          <EmojiPicker
+                            onEmojiClick={(emojiData) => setInput((prev) => prev + emojiData.emoji)}
+                          />
+                        </div>
+                      )}
 
                       <li className="list-inline-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Attached File">
                         <button type="button" className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect">

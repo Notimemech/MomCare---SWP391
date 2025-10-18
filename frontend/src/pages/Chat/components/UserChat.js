@@ -1,3 +1,4 @@
+import EmojiPicker from 'emoji-picker-react';
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { useParams } from "react-router-dom";
@@ -9,6 +10,7 @@ export const UserChat = () => {
   const [mom, setMom] = useState({});
   const [conversationId, setConversationId] = useState([]);
   const chatEndRef = useRef(null);
+  const [showEmoji, setShowEmoji] = useState(false);
 
   const userId = infoUser?.UserID;
 
@@ -77,6 +79,8 @@ export const UserChat = () => {
       newMessage
     ]);
 
+    setShowEmoji(false);
+
     setInput("");
 
     await fetch(`${process.env.REACT_APP_API_URL}/chat/private/messages`, {
@@ -110,7 +114,7 @@ export const UserChat = () => {
 
   return (
     <>
-      <div className="user-chat w-100 overflow-hidden" style={{height: "100dvh"}}>
+      <div className="user-chat w-100 overflow-hidden" style={{ height: "100dvh" }}>
         <div className="d-lg-flex">
           <div className="w-100 overflow-hidden position-relative">
 
@@ -160,7 +164,7 @@ export const UserChat = () => {
                                 : (mom.Avatar ? `${mom?.Avatar}` : "images/team/member1.jpg")
                             }
                             alt=""
-                            style={{objectFit: "cover"}}
+                            style={{ objectFit: "cover" }}
                           />
                         </div>
 
@@ -208,11 +212,19 @@ export const UserChat = () => {
                   <div className="chat-input-links ms-md-2 me-md-0">
                     <ul className="list-inline mb-0">
 
-                      <li className="list-inline-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Emoji">
+                      <li className="list-inline-item" style={{position: "relative"}} data-bs-toggle="tooltip" data-bs-placement="top" title="Emoji" onClick={() => setShowEmoji(!showEmoji)}>
                         <button type="button" className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect">
                           <i className="ri-emotion-happy-line"></i>
                         </button>
                       </li>
+
+                      {showEmoji && (
+                        <div style={{position: "absolute", bottom: "10%", right: "5%"}}>
+                          <EmojiPicker 
+                          onEmojiClick={(emojiData) => setInput((prev) => prev + emojiData.emoji)}
+                          />
+                        </div>
+                      )}
 
                       <li className="list-inline-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Attached File">
                         <button type="button" className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect">
