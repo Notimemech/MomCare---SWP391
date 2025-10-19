@@ -1,154 +1,133 @@
+// backend/models/qaModel.js
 const sql = require("mssql");
 const database = require("../config/database");
 
-/**
- * Lấy danh sách blog có thể lọc và sắp xếp
- */
-module.exports.getBlogsFiltered = async (category = "all", sort = "desc") => {
-  const pool = await database.connect();
-  const request = pool.request();
-
-  let query = `
-    SELECT 
-      c.ContentID, 
-      c.Title, 
-      c.Description, 
-      c.Image, 
-      c.CreatedAt,
-      c.Type,
-      cat.CategoryID,
-      cat.Title AS CategoryName
-    FROM Content c
-    INNER JOIN Category cat ON c.CategoryID = cat.CategoryID
-    WHERE c.IsDelete = 0 AND c.IsActive = 1
-  `;
-
-  // Nếu có category cụ thể
-  if (category && category !== "all") {
-    query += ` AND c.CategoryID = @category `;
-    request.input("category", sql.Int, parseInt(category, 10));
-  }
-
-  // Sắp xếp theo tham số sort
-  const order = sort === "asc" ? "ASC" : "DESC";
-  query += ` ORDER BY c.ContentID ${order}`;
-
-  const result = await request.query(query);
-  return result.recordset;
-};
-
-/**
- * Lấy toàn bộ blog (fallback cũ)
- */
-module.exports.getAllBlogs = async () => {
-  const pool = await database.connect();
-  const result = await pool.request().query(`
-    SELECT 
-      c.ContentID, 
-      c.Title, 
-      c.Description, 
-      c.Image, 
-      c.CreatedAt,
-      cat.CategoryID,
-      cat.Title AS CategoryName
-    FROM Content c
-    INNER JOIN Category cat ON c.CategoryID = cat.CategoryID
-    WHERE c.IsDelete = 0 AND c.IsActive = 1
-    ORDER BY c.CreatedAt DESC
-  `);
-  return result.recordset;
-};
-
-/**
- * Lấy chi tiết 1 blog
- */
-module.exports.getBlogById = async (id) => {
-  const pool = await database.connect();
-  const result = await pool.request().input("ContentID", sql.Int, id).query(`
-      SELECT 
-        c.ContentID, 
-        c.Title, 
-        c.Description, 
-        c.CreatedAt,
-        c.Image,
-        cat.Title AS CategoryName,
-        u.Username AS Author, 
-        u.Avatar
-      FROM Content c
-      INNER JOIN Category cat ON c.CategoryID = cat.CategoryID
-      LEFT JOIN [User] u ON u.UserID = 1 -- giả định admin viết bài
-      WHERE c.ContentID = @ContentID AND c.IsDelete = 0 AND c.IsActive = 1
-      
-    `);
-  return result.recordset[0];
-};
-/**
- * Thêm bài viết mới
- */
-module.exports.createBlog = async ({
-  Title,
-  Description,
-  CategoryID,
-  Image,
-}) => {
+// Lấy danh sách câu hỏi (phân trang + sort)
+module.exports.getQuestions = async (page = 1, limit = 10, sort = "newest") => {
+  const offset = (page - 1) * limit;
   const pool = await database.connect();
 
-  const query = `
-    INSERT INTO Content (Title, Type, Description, Image, CategoryID, CreatedAt, IsDelete)
-    OUTPUT INSERTED.*
-    VALUES (@Title,'Article', @Description, @Image, @CategoryID, GETDATE(), 0)
-  `;
+  const orderBy =
+    sort === "mostAnswered" ? "AnswerCount DESC" : "q.CreatedAt DESC";
 
+  // Sử dụng CTE để đếm answer và phân trang
   const result = await pool
     .request()
-    .input("Title", sql.NVarChar(255), Title)
-    .input("Description", sql.NVarChar(sql.MAX), Description || "")
-    .input("Image", sql.NVarChar(500), Image)
-    .input("CategoryID", sql.Int, CategoryID)
-    .query(query);
+    .input("limit", sql.Int, limit)
+    .input("offset", sql.Int, offset).query(`
+      WITH QuestionWithCount AS (
+        SELECT 
+          q.QuestionID,
+          q.Title,
+          q.Content,
+          q.CreatedAt,
+          q.IsClosed,
+          u.Username,
+          u.Avatar,
+          COUNT(a.AnswerID) AS AnswerCount
+        FROM Question q
+        INNER JOIN [User] u ON q.UserID = u.UserID
+        LEFT JOIN Answer a ON a.QuestionID = q.QuestionID
+        GROUP BY q.QuestionID, q.Title, q.Content, q.CreatedAt, q.IsClosed, u.Username, u.Avatar
+      )
+      SELECT * FROM QuestionWithCount
+      ORDER BY ${orderBy}
+      OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY;
 
-  return result.recordset[0];
+      SELECT COUNT(*) AS totalCount FROM Question;
+    `);
+
+  return {
+    data: result.recordsets[0],
+    totalCount: result.recordsets[1][0].totalCount,
+  };
 };
-/**
- * Cập nhật bài viết
- */
-module.exports.updateBlog = async (
-  id,
-  { Title, Description, CategoryID, Image }
-) => {
+
+// Lấy chi tiết câu hỏi + câu trả lời (trả Username & Role, highlight theo Role)
+module.exports.getQuestionDetail = async (questionId) => {
   const pool = await database.connect();
-  const request = pool.request();
 
-  request.input("ContentID", sql.Int, id);
-  request.input("Title", sql.NVarChar(255), Title);
-  request.input("Image", sql.NVarChar(500), Image);
-  request.input("Description", sql.NVarChar(sql.MAX), Description);
+  const question = await pool.request().input("QuestionID", sql.Int, questionId)
+    .query(`
+      SELECT 
+        q.QuestionID,
+        q.Title,
+        q.Content,
+        q.CreatedAt,
+        q.IsClosed,
+        u.Username,
+        u.Avatar
+      FROM Question q
+      INNER JOIN [User] u ON q.UserID = u.UserID
+      WHERE q.QuestionID = @QuestionID
+    `);
 
-  // Lấy CategoryID cũ nếu người dùng không gửi
-  let query = `
-    UPDATE Content
-    SET Title=@Title,
-        Description=@Description,
-        Image=@Image,
-        CategoryID=${CategoryID ? "@CategoryID" : "CategoryID"}
-    WHERE ContentID=@ContentID
-  `;
+  if (!question.recordset || question.recordset.length === 0) return null;
 
-  if (CategoryID) {
-    request.input("CategoryID", sql.Int, CategoryID);
-  }
+  const answers = await pool.request().input("QuestionID", sql.Int, questionId)
+    .query(`
+      SELECT 
+        a.AnswerID,
+        a.QuestionID,
+        a.Content,
+        a.CreatedAt,
+        u.Username,
+        u.Avatar,
+        u.Role
+      FROM Answer a
+      INNER JOIN [User] u ON a.UserID = u.UserID
+      WHERE a.QuestionID = @QuestionID
+      ORDER BY a.CreatedAt ASC
+    `);
 
-  await request.query(query);
-  return { success: true };
+  return {
+    question: question.recordset[0],
+    answers: answers.recordset,
+  };
 };
-/**
- * Xóa mềm bài viết
- */
-module.exports.deleteBlog = async (id) => {
+
+// Tạo câu hỏi
+module.exports.createQuestion = async (userId, title, content) => {
   const pool = await database.connect();
-  await pool
+  const result = await pool
     .request()
-    .input("ContentID", sql.Int, id)
-    .query(`UPDATE Content SET IsDelete = 1 WHERE ContentID = @ContentID`);
-  return { success: true };
+    .input("UserID", sql.Int, userId)
+    .input("Title", sql.NVarChar, title)
+    .input("Content", sql.NVarChar, content).query(`
+      INSERT INTO Question (UserID, Title, Content, IsClosed, CreatedAt)
+      VALUES (@UserID, @Title, @Content, 0, GETDATE());
+
+      SELECT TOP 1 
+        q.QuestionID, q.Title, q.Content, q.CreatedAt, q.IsClosed,
+        u.Username, u.Avatar
+      FROM Question q
+      INNER JOIN [User] u ON q.UserID = u.UserID
+      WHERE q.UserID = @UserID
+      ORDER BY q.QuestionID DESC;
+    `);
+
+  return result.recordset && result.recordset[0] ? result.recordset[0] : null;
+};
+
+// Tạo câu trả lời
+module.exports.createAnswer = async (userId, questionId, content) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("QuestionID", sql.Int, questionId)
+    .input("UserID", sql.Int, userId)
+    .input("Content", sql.NVarChar, content).query(`
+      INSERT INTO Answer (QuestionID, UserID, Content, CreatedAt)
+      VALUES (@QuestionID, @UserID, @Content, GETDATE());
+
+      SELECT TOP 1
+        a.AnswerID, a.QuestionID, a.Content, a.CreatedAt,
+        u.Username, u.Avatar, u.Role
+      FROM Answer a
+      INNER JOIN [User] u ON a.UserID = u.UserID
+      WHERE a.UserID = @UserID AND a.QuestionID = @QuestionID
+      ORDER BY a.AnswerID DESC;
+    `);
+
+  return result.recordset && result.recordset[0] ? result.recordset[0] : null;
 };

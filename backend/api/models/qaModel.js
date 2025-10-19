@@ -2,74 +2,86 @@ const sql = require("mssql");
 const database = require("../config/database");
 
 // 🟢 Lấy danh sách câu hỏi (phân trang + tìm kiếm + lọc chuyên khoa)
-module.exports.getQuestions = async () => {
+
+module.exports.getQuestions = async (page = 1, limit = 10, sort = "newest") => {
+  const offset = (page - 1) * limit;
   const pool = await database.connect();
 
-  const result = await pool.request().query(`
-    SELECT 
-      q.QuestionID,
-      q.Title,
-      q.Content,
-      q.CreatedAt,
-      q.IsClosed,
-      u.Username,       -- ✅ thay FullName bằng Username
-      u.Avatar,         -- ✅ hiển thị Avatar
-      COUNT(a.AnswerID) AS AnswerCount
-    FROM Question q
-    INNER JOIN [User] u ON q.UserID = u.UserID
-    LEFT JOIN Answer a ON a.QuestionID = q.QuestionID AND a.IsDelete = 0
-    WHERE q.IsDelete = 0
-    GROUP BY q.QuestionID, q.Title, q.Content, q.CreatedAt, q.IsClosed, u.Username, u.Avatar
-    ORDER BY q.CreatedAt DESC;
-  `);
+  const orderBy =
+    sort === "mostAnswered" ? "AnswerCount DESC" : "CreatedAt DESC"; // ✅ bỏ q.
 
-  return result.recordset;
+  const result = await pool
+    .request()
+    .input("limit", sql.Int, limit)
+    .input("offset", sql.Int, offset).query(`
+      WITH QuestionWithCount AS (
+        SELECT 
+          q.QuestionID,
+          q.Title,
+          q.Content,
+          q.CreatedAt,
+          u.FullName AS Username,
+          u.Avatar,
+          COUNT(a.AnswerID) AS AnswerCount
+        FROM Question q
+        INNER JOIN [User] u ON q.UserID = u.UserID
+        LEFT JOIN Answer a ON a.QuestionID = q.QuestionID
+        GROUP BY q.QuestionID, q.Title, q.Content, q.CreatedAt, u.FullName, u.Avatar
+      )
+      SELECT * FROM QuestionWithCount
+      ORDER BY ${orderBy}
+      OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY;
+
+      SELECT COUNT(*) AS totalCount FROM Question;
+    `);
+
+  return {
+    data: result.recordsets[0],
+    totalCount: result.recordsets[1][0].totalCount,
+  };
 };
 
 // 🟢 Lấy chi tiết câu hỏi + câu trả lời + tổng Like/Dislike
 module.exports.getQuestionDetail = async (questionId) => {
   const pool = await database.connect();
 
-  const question = await pool.request().input("QuestionID", sql.Int, questionId)
-    .query(`
-    SELECT 
-      q.QuestionID,
-      q.Title,
-      q.Content,
-      q.CreatedAt,
-      q.IsClosed,
-      q.IsDelete,
-      u.FullName,
-      u.Avatar
-    FROM Question q
-    INNER JOIN [User] u ON q.UserID = u.UserID
-    WHERE q.QuestionID = @QuestionID AND q.IsDelete = 0
-  `);
+  const questionResult = await pool
+    .request()
+    .input("QuestionID", sql.Int, questionId).query(`
+      SELECT 
+        q.QuestionID,
+        q.Title,
+        q.Content,
+        q.CreatedAt,
+        u.FullName AS Username,
+        u.Avatar
+      FROM Question q
+      INNER JOIN [User] u ON q.UserID = u.UserID
+      WHERE q.QuestionID = @QuestionID;
+    `);
 
-  if (question.recordset.length === 0) return null;
+  if (questionResult.recordset.length === 0) return null;
 
-  const answers = await pool.request().input("QuestionID", sql.Int, questionId)
-    .query(`
+  // 🟢 Truy vấn câu trả lời + lấy RoleID
+  const answersResult = await pool
+    .request()
+    .input("QuestionID", sql.Int, questionId).query(`
       SELECT 
         a.AnswerID,
         a.Content,
         a.CreatedAt,
-        a.IsAccepted,
-        u.FullName,
-        u.Avatar, 
-        ISNULL(SUM(CASE WHEN ar.ReactionType = 'Like' THEN 1 ELSE 0 END), 0) AS LikeCount,
-        ISNULL(SUM(CASE WHEN ar.ReactionType = 'Dislike' THEN 1 ELSE 0 END), 0) AS DislikeCount
+        u.FullName AS Username,
+        u.Avatar,
+        u.RoleID
       FROM Answer a
       INNER JOIN [User] u ON a.UserID = u.UserID
-      LEFT JOIN AnswerReaction ar ON a.AnswerID = ar.AnswerID
-      WHERE a.QuestionID = @QuestionID AND a.IsDelete = 0
-      GROUP BY a.AnswerID, a.Content, a.CreatedAt, a.IsAccepted, u.FullName,u.Avatar
-      ORDER BY a.CreatedAt ASC
+      WHERE a.QuestionID = @QuestionID
+      ORDER BY a.CreatedAt ASC;
     `);
 
   return {
-    question: question.recordset[0],
-    answers: answers.recordset,
+    question: questionResult.recordset[0],
+    answers: answersResult.recordset,
   };
 };
 
@@ -138,40 +150,6 @@ module.exports.createAnswer = async (userId, questionId, content) => {
     `);
 
   return result.recordset[0];
-};
-
-// 🟢 Like / Dislike câu trả lời
-module.exports.reactAnswer = async (answerId, userId, reactionType) => {
-  const pool = await database.connect();
-
-  const existing = await pool
-    .request()
-    .input("AnswerID", sql.Int, answerId)
-    .input("UserID", sql.Int, userId)
-    .query(
-      `SELECT * FROM AnswerReaction WHERE AnswerID = @AnswerID AND UserID = @UserID`
-    );
-
-  if (existing.recordset.length > 0) {
-    await pool
-      .request()
-      .input("AnswerID", sql.Int, answerId)
-      .input("UserID", sql.Int, userId)
-      .input("ReactionType", sql.NVarChar, reactionType)
-      .query(
-        `UPDATE AnswerReaction SET ReactionType = @ReactionType WHERE AnswerID = @AnswerID AND UserID = @UserID`
-      );
-  } else {
-    await pool
-      .request()
-      .input("AnswerID", sql.Int, answerId)
-      .input("UserID", sql.Int, userId)
-      .input("ReactionType", sql.NVarChar, reactionType)
-      .query(
-        `INSERT INTO AnswerReaction (AnswerID, UserID, ReactionType) VALUES (@AnswerID, @UserID, @ReactionType)`
-      );
-  }
-  return true;
 };
 
 // 🟢 Đánh dấu câu trả lời hay nhất

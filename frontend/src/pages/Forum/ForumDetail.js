@@ -1,156 +1,178 @@
-import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth"; // ✅ lấy hook useAuth
-import toast from "react-hot-toast";
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import "./forum.css";
+import { useAuth } from "../../hooks/useAuth";
+import toast from "react-hot-toast";
 
 export default function ForumDetail() {
-  const [showAll, setShowAll] = useState(false);
-
   const { id } = useParams();
-  const { infoUser } = useAuth(); // ✅ lấy thông tin người đăng nhập
-  const [data, setData] = useState(null);
+  const navigate = useNavigate();
+  const { infoUser } = useAuth();
+
+  const [question, setQuestion] = useState(null);
+  const [answers, setAnswers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [reply, setReply] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const getRoleLabel = (roleId) => {
+    switch (roleId) {
+      case 2:
+        return "🎓 Expert";
+      case 3:
+        return "👑 Admin";
+      default:
+        return null;
+    }
+  };
+
+  const fetchDetail = async () => {
+    try {
+      const res = await fetch(`http://localhost:5000/api/qa/questions/${id}`);
+      const data = await res.json();
+
+      if (data.success && data.data) {
+        const allAnswers = data.data.answers || [];
+        const sortedAnswers = allAnswers.sort((a, b) => {
+          const aPriority = a.RoleID === 2 || a.RoleID === 3 ? 1 : 0;
+          const bPriority = b.RoleID === 2 || b.RoleID === 3 ? 1 : 0;
+          if (aPriority !== bPriority) return bPriority - aPriority;
+          return new Date(a.CreatedAt) - new Date(b.CreatedAt);
+        });
+        setQuestion(data.data.question);
+        setAnswers(sortedAnswers);
+      }
+    } catch (err) {
+      console.error("Lỗi tải chi tiết:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    fetch(`http://localhost:5000/api/qa/questions/${id}`)
-      .then((res) => res.json())
-      .then((data) => setData(data.data));
+    fetchDetail();
   }, [id]);
 
   const handleReply = async (e) => {
     e.preventDefault();
-
     if (!infoUser) {
-      alert("Bạn cần đăng nhập để trả lời!");
+      toast.error("Vui lòng đăng nhập để trả lời!");
+      setTimeout(() => navigate("/login"), 1200);
       return;
     }
+    if (!reply.trim()) return toast.error("Vui lòng nhập nội dung!");
 
-    const res = await fetch("http://localhost:5000/api/qa/answers", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({
-        userId: infoUser.UserID,
-        questionId: id,
-        content: reply,
-      }),
-    });
+    setSending(true);
+    try {
+      const res = await fetch("http://localhost:5000/api/qa/answers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          questionId: id,
+          userId: infoUser.UserID,
+          content: reply,
+        }),
+      });
 
-    const result = await res.json();
-    if (!infoUser) {
-      toast.error("Bạn cần đăng nhập để trả lời!");
-      return;
-    }
-
-    if (result.success) {
-      toast.success("Trả lời thành công!");
-      setReply("");
-      // cập nhật state tại chỗ, không reload
-      setData((prev) => ({
-        ...prev,
-        answers: [
-          {
-            ...result.data,
-            FullName: infoUser.FullName,
-            CreatedAt: new Date().toISOString(),
-          },
-          ...prev.answers,
-        ],
-      }));
-    } else {
-      toast.error("Có lỗi xảy ra khi gửi trả lời!");
+      const data = await res.json();
+      if (data.success) {
+        toast.success("Đã gửi câu trả lời!");
+        setReply("");
+        fetchDetail();
+      } else {
+        toast.error("Gửi thất bại, thử lại sau!");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Lỗi kết nối server!");
+    } finally {
+      setSending(false);
     }
   };
-  if (!data) return <p className="forum-container">Đang tải...</p>;
 
-  const q = data.question;
+  if (loading) return <p>Đang tải dữ liệu...</p>;
+  if (!question) return <p>Không tìm thấy câu hỏi.</p>;
 
   return (
-    <div className="forum-container" style={{ paddingTop: "140px" }}>
-      {/* Câu hỏi */}
-      <div className="main-question">
-        <div className="main-question-header">
-          <h2 className="main-question-title"> {q.Title}</h2>
-        </div>
-        <p className="main-question-content">{q.Content}</p>
-        <div className="main-question-meta">
-          <div className="user-info">
+    <div className="forum-detail-page">
+      <div className="forum-container">
+        {/* ---------- Câu hỏi chính ---------- */}
+        <div className="main-question-card">
+          <h2 className="main-question-title">{question.Title}</h2>
+          <p className="main-question-content">{question.Content}</p>
+          <div className="main-question-meta">
             <img
               src={
-                q.Avatar?.startsWith("http")
-                  ? q.Avatar
-                  : `http://localhost:5000${q.Avatar}`
+                question.Avatar ||
+                "https://cdn-icons-png.flaticon.com/512/149/149071.png"
               }
               alt="avatar"
               className="user-avatar"
             />
-            <span className="username">{q.FullName}</span>
+            <span className="username">{question.Username}</span>
             <span className="dot">•</span>
             <span className="date">
-              {new Date(q.CreatedAt).toLocaleDateString("vi-VN")}
+              {new Date(question.CreatedAt).toLocaleDateString("vi-VN")}
             </span>
           </div>
         </div>
-      </div>
 
-      {/* Danh sách câu trả lời */}
-      <h3>💬 Câu trả lời ({data.answers.length})</h3>
+        {/* ---------- Danh sách câu trả lời ---------- */}
+        <h3 className="answer-title">💬 {answers.length} câu trả lời</h3>
 
-      {data.answers.slice(0, showAll ? data.answers.length : 3).map((a) => (
-        <div
-          key={a.AnswerID}
-          className={`answer-card ${a.IsAccepted ? "accepted" : ""}`}
-        >
-          {/* ✅ Thông tin người trả lời */}
-          <div className="answer-header">
-            <img
-              src={
-                a.Avatar?.startsWith("http")
-                  ? a.Avatar
-                  : `http://localhost:5000${a.Avatar}`
-              }
-              alt="avatar"
-              className="answer-avatar"
-            />
-            <div>
-              <strong>{a.Username || a.FullName}</strong>
-              <p className="answer-meta">
-                {new Date(a.CreatedAt).toLocaleDateString("vi-VN")}
-              </p>
-            </div>
-          </div>
+        <div className="answers-list">
+          {answers.length === 0 ? (
+            <p>Chưa có câu trả lời nào.</p>
+          ) : (
+            answers.map((a) => (
+              <div
+                key={a.AnswerID}
+                className={`answer-card ${
+                  a.RoleID === 2 || a.RoleID === 3 ? "highlight-answer" : ""
+                }`}
+              >
+                <div className="answer-header">
+                  <img
+                    src={
+                      a.Avatar ||
+                      "https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                    }
+                    alt="avatar"
+                    className="user-avatar"
+                  />
+                  <span className="username">
+                    {a.Username}
+                    {getRoleLabel(a.RoleID) && (
+                      <span className="role-badge">
+                        {getRoleLabel(a.RoleID)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="dot">•</span>
+                  <span className="date">
+                    {new Date(a.CreatedAt).toLocaleDateString("vi-VN")}
+                  </span>
+                </div>
 
-          {/* Nội dung */}
-          <p>{a.Content}</p>
+                <div className="answer-content">{a.Content}</div>
+              </div>
+            ))
+          )}
         </div>
-      ))}
-      {data.answers.length > 3 && (
-        <button
-          className="btn-toggle-answer"
-          onClick={() => setShowAll(!showAll)}
-        >
-          {showAll
-            ? "Ẩn bớt bình luận"
-            : `Xem thêm ${data.answers.length - 3} bình luận`}
-        </button>
-      )}
 
-      {/* Form trả lời */}
-      {!q.IsClosed && (
+        {/* ---------- Form trả lời ---------- */}
         <form onSubmit={handleReply} className="reply-form">
           <textarea
-            placeholder="Nhập câu trả lời..."
-            rows="4"
+            placeholder="Nhập câu trả lời của bạn..."
             value={reply}
             onChange={(e) => setReply(e.target.value)}
-            required
+            rows="4"
           ></textarea>
-          <button type="submit" className="btn-primary">
-            Gửi trả lời
+          <button type="submit" disabled={sending}>
+            {sending ? "Đang gửi..." : "Gửi câu trả lời"}
           </button>
         </form>
-      )}
+      </div>
     </div>
   );
 }

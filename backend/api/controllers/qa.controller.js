@@ -1,21 +1,35 @@
+// backend/controllers/qa.controller.js
 const qaModel = require("../models/qaModel");
 
-// 🟢 Lấy danh sách câu hỏi
-// backend/controllers/qa.controller.js
+// Lấy danh sách câu hỏi (page, limit, sort)
 module.exports.getAllQuestions = async (req, res) => {
   try {
-    const { page = 1, limit = 10 } = req.query;
+    const { page = 1, limit = 10, sort = "newest" } = req.query;
 
-    const data = await qaModel.getQuestions(parseInt(page), parseInt(limit));
+    const result = await qaModel.getQuestions(
+      parseInt(page),
+      parseInt(limit),
+      sort
+    );
 
-    res.json({ success: true, data });
+    // ✅ Fix: đảm bảo luôn có mảng data
+    const questions = result?.data || result?.recordset || [];
+
+    res.json({
+      success: true,
+      data: questions,
+      totalCount: result?.totalCount || questions.length,
+    });
   } catch (err) {
     console.error("Lỗi getAllQuestions:", err);
-    res.status(500).json({ success: false, message: "Lỗi server" });
+    res.status(500).json({
+      success: false,
+      message: "Lỗi server khi lấy danh sách câu hỏi",
+    });
   }
 };
 
-// 🟢 Lấy chi tiết 1 câu hỏi + câu trả lời
+// Chi tiết 1 câu hỏi
 module.exports.getQuestionById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -31,83 +45,32 @@ module.exports.getQuestionById = async (req, res) => {
   }
 };
 
-// 🟢 Tạo câu hỏi
+// Tạo câu hỏi
 module.exports.createQuestion = async (req, res) => {
   try {
-    const { userId, title, content, specialty } = req.body;
+    const { userId, title, content } = req.body;
     if (!userId || !title || !content)
       return res.status(400).json({ success: false, message: "Thiếu dữ liệu" });
 
-    await qaModel.createQuestion(userId, title, content, specialty);
-    res.json({ success: true, message: "Tạo câu hỏi thành công" });
+    const newQ = await qaModel.createQuestion(userId, title, content);
+    res.json({ success: true, data: newQ });
   } catch (err) {
     console.error("Lỗi createQuestion:", err);
     res.status(500).json({ success: false, message: "Lỗi server" });
   }
 };
 
-// 🟢 Tạo câu trả lời
+// Tạo câu trả lời
 module.exports.createAnswer = async (req, res) => {
   try {
     const { userId, questionId, content } = req.body;
     if (!userId || !questionId || !content)
       return res.status(400).json({ success: false, message: "Thiếu dữ liệu" });
 
-    const newAnswer = await qaModel.createAnswer(userId, questionId, content);
-    res.json({ success: true, data: newAnswer });
+    const newA = await qaModel.createAnswer(userId, questionId, content);
+    res.json({ success: true, data: newA });
   } catch (err) {
     console.error("Lỗi createAnswer:", err);
-    res.status(500).json({ success: false, message: "Lỗi server" });
-  }
-};
-
-// 🟢 Like / Dislike
-module.exports.reactAnswer = async (req, res) => {
-  try {
-    const { answerId } = req.params;
-    const { userId, reactionType } = req.body;
-    if (!userId || !reactionType)
-      return res.status(400).json({ success: false, message: "Thiếu dữ liệu" });
-
-    await qaModel.reactAnswer(answerId, userId, reactionType);
-    res.json({ success: true, message: "Cập nhật phản ứng thành công" });
-  } catch (err) {
-    console.error("Lỗi reactAnswer:", err);
-    res.status(500).json({ success: false, message: "Lỗi server" });
-  }
-};
-
-// 🟢 Đánh dấu câu trả lời hay nhất
-module.exports.acceptBestAnswer = async (req, res) => {
-  try {
-    const { answerId } = req.params;
-    await qaModel.acceptBestAnswer(answerId);
-    res.json({ success: true, message: "Đã chọn câu trả lời hay nhất" });
-  } catch (err) {
-    console.error("Lỗi acceptBestAnswer:", err);
-    res.status(500).json({ success: false, message: "Lỗi server" });
-  }
-};
-
-// 🟢 Xóa mềm & Khôi phục câu hỏi
-module.exports.deleteQuestion = async (req, res) => {
-  try {
-    const { id } = req.params;
-    await qaModel.softDeleteQuestion(id);
-    res.json({ success: true, message: "Đã xóa câu hỏi" });
-  } catch (err) {
-    console.error("Lỗi deleteQuestion:", err);
-    res.status(500).json({ success: false, message: "Lỗi server" });
-  }
-};
-
-module.exports.restoreQuestion = async (req, res) => {
-  try {
-    const { id } = req.params;
-    await qaModel.restoreQuestion(id);
-    res.json({ success: true, message: "Đã khôi phục câu hỏi" });
-  } catch (err) {
-    console.error("Lỗi restoreQuestion:", err);
     res.status(500).json({ success: false, message: "Lỗi server" });
   }
 };
