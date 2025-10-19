@@ -54,6 +54,12 @@ io.on("connection", (socket) => {
   socket.on("sendMessage", (msg, roomId) => {
     // BE nhận được tín hiệu bên FE, phát lại để cho người nhắn còn lại nhìn được
     socket.broadcast.to(roomId).emit("newMessage", msg);
+
+    io.emit("updateUserList", {
+      userId: msg.SenderID,
+      latestMessage: msg ? (msg.Content ? msg.Content : `${msg.Username} đã gửi 1 ảnh`) : "Chưa có tin nhắn",
+      createdAt: msg.CreatedAt,
+    });
   });
 
   // Khi user rời khỏi

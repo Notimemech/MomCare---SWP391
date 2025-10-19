@@ -50,8 +50,8 @@ module.exports.getAllMomWithMessages = async (req, res) => {
         return {
           ...mom,
           UserID: mom.UserID[0],
-          latestMessage: lastestMessage ? lastestMessage.Content : null,
-          messageCreatedAt: lastestMessage ? lastestMessage.CreatedAt : null,
+          latestMessage: lastestMessage ? (lastestMessage.Content ? lastestMessage.Content : `${mom.Username} đã gửi 1 ảnh`) : "Chưa có tin nhắn",
+          messageCreatedAt: lastestMessage ? lastestMessage.CreatedAt : new Date().toISOString(),
         };
       })
     );
@@ -159,9 +159,9 @@ module.exports.getMessagesPrivate = async (req, res) => {
 // [POST] /api/chat/private/messages
 module.exports.sendPrivateMessage = async (req, res) => {
   try {
-    const { SenderID, ConversationID, Content, Image } = req.body;
+    const { SenderID, ConversationID, Content, Image, CreatedAt } = req.body;
 
-    const msg = await messageModel.createMessage(SenderID, ConversationID, Content, Image);
+    const msg = await messageModel.createMessage(SenderID, ConversationID, Content, Image, CreatedAt);
     res.json({ code: "success", data: msg });
   } catch (error) {
     console.error("sendMessage:", error);
@@ -173,9 +173,9 @@ module.exports.sendPrivateMessage = async (req, res) => {
 // [POST] /api/chat/group/messages
 module.exports.sendGroupMessage = async (req, res) => {
   try {
-    const { UserID, ConversationID, Content, Image } = req.body;
+    const { UserID, ConversationID, Content, Image, CreatedAt } = req.body;
 
-    const msg = await messageModel.createMessage(UserID, ConversationID, Content, Image);
+    const msg = await messageModel.createMessage(UserID, ConversationID, Content, Image, CreatedAt);
     res.json({ code: "success", data: msg });
   } catch (error) {
     console.error("sendMessage:", error);

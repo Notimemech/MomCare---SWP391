@@ -18,16 +18,17 @@ module.exports.getMessagesByConversation = async (conversationId) => {
 };
 
 // Gửi message mới
-module.exports.createMessage = async (userId, conversationId, content, image) => {
+module.exports.createMessage = async (userId, conversationId, content, image, date) => {
   const pool = await database.connect();
   const result = await pool.request()
     .input("UserID", sql.Int, userId)
     .input("ConversationID", sql.Int, conversationId)
     .input("Content", sql.NVarChar(sql.MAX), content)
     .input("Image", sql.NVarChar, image)
+    .input("CreatedAt", sql.DateTime, date)
     .query(`
-      INSERT INTO Message (UserID, ConversationID, Content, Image)
-      VALUES (@UserID, @ConversationID, @Content, @Image);
+      INSERT INTO Message (UserID, ConversationID, Content, Image, CreatedAt)
+      VALUES (@UserID, @ConversationID, @Content, @Image, @CreatedAt);
       SELECT SCOPE_IDENTITY() AS MessageID;
     `);
   return result.recordset[0];

@@ -1,16 +1,64 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useState } from "react"
 import { Link } from "react-router-dom";
+import { io } from "socket.io-client";
 
 export const UserListPage = ({ onSelectUser }) => {
   const [moms, setMom] = useState([]);
+
+  const socket = useRef(null);
 
   useEffect(() => {
     fetch(`${process.env.REACT_APP_API_URL}/chat/mom`)
       .then((res) => res.json())
       .then((result) => {
-        setMom(result.data);
+        // Sắp xếp danh sách trước khi set
+        const sorted = (Array.isArray(result.data) ? result.data : []).sort(
+          (a, b) => new Date(b.messageCreatedAt) - new Date(a.messageCreatedAt)
+        );
+        setMom(sorted);
+      })
+      .catch((error) => {
+        console.error("Lỗi khi fetch danh sách mom:", error);
+        setMom([]); // fallback để tránh undefined
       });
+  }, []);
+
+
+  // Khởi tạo socket
+  useEffect(() => {
+    socket.current = io("http://localhost:5000");
+
+    // Lắng nghe tin nhắn mới từ server
+    socket.current.on("updateUserList", (data) => {
+      setMom((prev) => {
+        // tìm user đã có
+        const exist = prev.find((m) => m.UserID === data.userId);
+
+        if (exist) {
+          // cập nhật tin nhắn mới nhất và đẩy user lên đầu
+          const updated = prev
+            .map((m) =>
+              m.UserID === data.userId
+                ? {
+                  ...m,
+                  latestMessage: data.latestMessage,
+                  messageCreatedAt: data.createdAt,
+                } // không có gì mới thì giữ nguyên
+                : m
+            )
+            .sort(
+              (a, b) =>
+                new Date(b.messageCreatedAt) - new Date(a.messageCreatedAt)
+            );
+          return updated;
+        } else {
+          return prev; // bên expert nhắn
+        }
+      });
+    });
+
+    return () => socket.current.disconnect();
   }, []);
 
   return (

@@ -119,6 +119,7 @@ export const UserChat = () => {
     }
 
     let newMessage = {
+      Username: infoUser?.Username,
       MessageID: Date.now(),
       SenderID: userId,
       Content: input || null,
@@ -158,11 +159,8 @@ export const UserChat = () => {
         const result = await res.json();
         if (result.code === "success") {
           setChat(result.data);
-        } else {
-          console.error("Error:", result.message);
         }
       } catch (error) {
-        console.error("Fetch error:", error);
       }
     };
 
