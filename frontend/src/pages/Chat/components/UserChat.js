@@ -2,6 +2,7 @@ import EmojiPicker from 'emoji-picker-react';
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { useParams } from "react-router-dom";
+import { io } from "socket.io-client";
 
 export const UserChat = () => {
   const { infoUser } = useAuth();
@@ -13,6 +14,8 @@ export const UserChat = () => {
   const [showEmoji, setShowEmoji] = useState(false);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
+
+  const socket = useRef(null);
 
   const userId = infoUser?.UserID;
 
@@ -41,6 +44,7 @@ export const UserChat = () => {
     }
   }, [chat]);
 
+  // Chat của Expert
   useEffect(() => {
     if (isExpertOrAdmin && momId) {
       fetch(`${process.env.REACT_APP_API_URL}/chat/conversation/${momId}`)
@@ -53,6 +57,7 @@ export const UserChat = () => {
 
   }, [momId, isExpertOrAdmin]);
 
+  // Chat của Mom
   useEffect(() => {
     const fetchConversation = async () => {
       if (!momId) return;
@@ -68,6 +73,30 @@ export const UserChat = () => {
 
     fetchConversation();
   }, [momId]);
+
+  // Kết nối socket
+  useEffect(() => {
+    socket.current = io("http://localhost:5000");
+
+    return () => {
+      socket.current.disconnect();
+    };
+  }, []);
+
+  // Lấy tin nhắn realtime
+  useEffect(() => {
+    if (!socket.current || !conversationId) return;
+
+    socket.current.emit("joinRoom", conversationId);
+
+    socket.current.on("newMessage", (msg) => {
+      setChat((prev) => [...prev, msg]);
+    });
+
+    return () => {
+      socket.current.off("newMessage");
+    };
+  }, [conversationId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -97,6 +126,9 @@ export const UserChat = () => {
       Image: imageUrl,
       ConversationID: conversationId
     };
+
+    // Gửi socket trước để hiển thị real-time
+    socket.current.emit("sendMessage", newMessage, conversationId);
 
     setChat((prev) => [
       ...prev,

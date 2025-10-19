@@ -4,7 +4,7 @@ const memberModel = require("../models/conversationMemberModel");
 
 // CONVERSATION
 
-// Lấy Conversation của user, không có thì tạo mới
+// Lấy Conversation của user 1-1, không có thì tạo mới
 // [GET] /api/chat/conversation/:userId
 module.exports.getConversationByUserId = async (req, res) => {
   try {

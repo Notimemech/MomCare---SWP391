@@ -82,7 +82,6 @@ export const GroupChat = () => {
     socket.current.emit("joinRoom", groupId);
 
     socket.current.on("newMessage", (msg) => {
-      if (msg.UserID === userId) return;
       setChat((prev) => [...prev, msg]);
     });
 
