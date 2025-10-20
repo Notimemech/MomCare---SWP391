@@ -1,42 +1,114 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import ChatbotIcon from "./components/ChatbotIcon";
+import ChatForm from "./components/ChatForm";
+import ChatMessage from "./components/ChatMessage";
 import { LuBot, LuChevronDown, LuX } from "react-icons/lu";
+import { GoogleGenAI } from "@google/genai";
 
+const apiKey = process.env.REACT_APP_GEMINI_API_KEY;
+const ai = new GoogleGenAI({ apiKey: apiKey });
+console.log(ai);
 export const Chatbot = () => {
-  const [showChatbot, setShowChatbot] = useState(false);
+  const [chatHistory, setChatHistory] = useState([]);
+  const [showChat, setShowChat] = useState(false);
+  const chatBodyRef = useRef();
 
-  const handleShowChatbot = () => {
-    setShowChatbot(!showChatbot);
+  function formatAIResponse(text) {
+    if (!text) return "";
+
+    return text
+      .replace(/\*\*/g, "") // Bỏ ** in đậm
+      .replace(/#+\s?/g, "") // Bỏ # Heading markdown
+      .replace(/-\s?/g, "• ") // Chuyển '-' thành bullet
+      .replace(/\n{2,}/g, "\n") // Giảm nhiều dòng trống
+      .trim();
+  }
+
+  const generateBotResponse = async (history) => {
+    const updateHistory = (text) => {
+      setChatHistory((prev) => [
+        ...prev.filter((msg) => msg.text !== "Thinking..."),
+        { role: "model", text },
+      ]);
+    };
+
+    history = history.map(({ role, text }) => ({ role, parts: [{ text }] }));
+
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: history,
+      });
+
+      console.log(response);
+
+      const rawText =
+        response?.candidates?.[0]?.content?.parts?.[0]?.text ||
+        "Không có phản hồi từ AI!";
+
+      const apiResponseText = formatAIResponse(rawText);
+
+      updateHistory(apiResponseText);
+    } catch (error) {
+      console.error("Something wrong happened", error);
+      updateHistory("Hiện tại hệ thống đang có vấn đề, xin hãy quay lại sau!");
+    }
+    console.log(history);
   };
 
+  useEffect(() => {
+    chatBodyRef.current.scrollTo({
+      top: chatBodyRef.current.scrollHeight,
+      behavior: "smooth",
+    });
+  }, [chatHistory]);
+
   return (
-    <div>
-      <div className={`container ${showChatbot ? "show-chatbot" : ""}`}>
-        <button
-          className="fs-3 d-flex border border-0 rounded-circle cursor-pointer bg-primary text-white align-items-center justify-content-center"
-          style={{
-            width: "50px",
-            height: "50px",
-            lineHeight: "1",
-          }}
-          id="chatbot-toggler"
-          onClick={() => {
-            handleShowChatbot();
-          }}
-        >
-          <LuBot className="chat-icon" />
-          <LuX className="chat-icon" />
-        </button>
-
-        <div className="chat-popup">
-          {/* Chat header */}
-          <div className="chat-header">
-            <LuBot />
-
-            <h2 className="logo-text">Chatbot</h2>
-            <LuChevronDown />
+    <div className={`container ${showChat ? "show-chatbot" : ""}`}>
+      <button
+        onClick={() => {
+          setShowChat((prev) => !prev);
+        }}
+        id="chatbot-toggler"
+      >
+        <span>
+          <LuBot />
+        </span>
+        <span>
+          <LuX />
+        </span>
+      </button>
+      <div className="chat-popup">
+        {/* Chat header */}
+        <div className="chat-header">
+          <div className="header-info">
+            <ChatbotIcon />
+            <h1 className="logo-text">Chatbot</h1>
           </div>
-          {/* Chat-body */}
-          <div className="chat-body"></div>
+        </div>
+
+        {/* Chat body */}
+        <div ref={chatBodyRef} className="chat-body">
+          <div className="message bot-message">
+            <ChatbotIcon />
+            <p className="message-text">
+              Hey there <br /> How can I help you
+            </p>
+          </div>
+
+          {/* Render chat history dynamically */}
+          {chatHistory.map((chat, index) => (
+            <ChatMessage key={index} chat={chat} />
+          ))}
+        </div>
+
+        {/* Chat footer */}
+        <div className="chat-footer">
+          <ChatForm
+            chatHistory={chatHistory}
+            setChatHistory={setChatHistory}
+            generateBotResponse={generateBotResponse}
+          />
         </div>
       </div>
     </div>
