@@ -23515,6 +23515,16 @@ button.button-logingg {
   height: auto;
 }
 
+.page-item.disabled .page-link {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.page-item.active .page-link {
+  background-color: #565acf; /* Màu chủ đạo */
+  border-color: #565acf;
+}
+
 /*EstimatedDoB tool */
 
 .due-date-page {

@@ -35,6 +35,7 @@ module.exports.check = async (req, res) => {
       UserID: existAccount.UserID,
       Username: existAccount.Username,
       Email: existAccount.Email,
+      Avatar: existAccount.Avatar,
       RoleName: roleDetail.RoleName
     };
 

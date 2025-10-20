@@ -31,6 +31,16 @@ module.exports.getUserByEmail = async (Email) => {
   return result.recordset[0] || null;
 };
 
+// Lấy chi tiết User theo Role
+module.exports.getUserByRole = async (Role) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("Role", sql.NVarChar(255), Role)
+    .query("SELECT * FROM [User] WHERE RoleID = (SELECT TOP 1 RoleID FROM Role WHERE RoleName = @Role) AND IsDelete = 0");
+  return result.recordset[0] || null;
+};
+
 // Lấy chi tiết User theo Username
 module.exports.getUserByUsername = async (Username) => {
   const pool = await database.connect();

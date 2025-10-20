@@ -15,15 +15,21 @@ import { ForgotPasswordPage } from "./pages/Auth/ForgotPassword";
 import { DashboardPage } from "./pages/Dashboard/DashboardPage";
 import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
+import { ChatPage } from "./pages/Chat/ChatPage";
+
 import { EstimateDoB } from "./pages/Service/EstimatedDoB";
 import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
 import { FetalKick } from "./pages/Service/FetalKick";
+import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
+import { GroupPage } from "./pages/Chat/GroupPage";
+import { GroupChat } from "./pages/Chat/components/GroupChat";
 
 function App() {
   return (
     <>
       <BrowserRouter>
         <Routes>
+          {/* Nhóm route công khai */}
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
@@ -34,25 +40,33 @@ function App() {
             <Route path="users" element={<UserPage />} />
             <Route path="blog" element={<BlogGrid />} />
             <Route path="blog/:id" element={<BlogDetails />} />
-            <Route
-              path="profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="dashboard"
-              element={
-                <ProtectedRoute>
-                  <ProtectedAdminRoute>
-                    <DashboardPage />
-                  </ProtectedAdminRoute>
-                </ProtectedRoute>
-              }
-            />
+
+            <Route element={<ProtectedRoute />}>
+              {/* Nhóm route cần đăng nhập */}
+              <Route path="profile" element={<ProfilePage />} />
+
+              {/* Nhóm route cần Admin đăng nhập */}
+              <Route element={<ProtectedAdminRoute />}>
+                <Route path="dashboard" element={<DashboardPage />} />
+              </Route>
+            </Route>
+
           </Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route element={<LayoutDefaultChat />}>
+              {/* Nhóm route cần đăng nhập nhưng không dùng header và footer*/}
+              <Route path="chat">
+                <Route index element={<ChatPage />} />
+                <Route path=":id" element={<ChatPage />} />
+              </Route>
+              <Route path="group">
+                <Route index element={<GroupPage />} />
+                <Route path=":id" element={<GroupChat />} />
+              </Route>
+            </Route>
+          </Route>
+
           <Route path="ovulation" element={<OvulationCal />} />
           <Route path="caldob" element={<EstimateDoB />} />
           <Route path="calweight" element={<EstimatedWeight />} />
