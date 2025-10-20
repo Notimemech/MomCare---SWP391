@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -10,50 +10,66 @@ export const GroupPage = () => {
   const [showModal, setShowModal] = useState(false);
   const [groupName, setGroupName] = useState("");
   const [groupDesc, setGroupDesc] = useState("");
+  const [groups, setGroup] = useState([]);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
 
-  const groups = [
-    {
-      id: 1,
-      name: "Nhóm Bà Bầu",
-      desc: "Nơi chia sẻ kinh nghiệm mang thai và chăm sóc sức khỏe mẹ bầu.",
-      image: "https://www.kidsplaza.vn/blog/wp-content/uploads/2023/02/loi-khuyen-cho-ba-bau-3-thang-cuoi-1.jpg",
-    },
-    {
-      id: 2,
-      name: "Cộng đồng Mẹ Bỉm Hà Nội",
-      desc: "Chia sẻ bí quyết nuôi con và chăm sóc gia đình tại Hà Nội.",
-      image: "https://welovesupermom.com/vn/blog/wp-content/uploads/2024/06/me-bim-sua-lam-sang-tao-noi-dung-1.jpg",
-    },
-    {
-      id: 3,
-      name: "Chuyên gia Tâm lý Trẻ em",
-      desc: "Thảo luận cùng chuyên gia về tâm lý và phát triển trẻ nhỏ.",
-      image: "https://tamlyvietphap.vn/wp-content/uploads/2025/01/benh_tam_ly_1609131056.png",
-    },
-  ];
+  // Xử lý upload ảnh
+  const handleUploadImage = (e) => {
+    const selectedFile = e.target.files[0];
+    setFile(selectedFile);
+    setPreview(URL.createObjectURL(selectedFile));
+  }
 
-  const handleCreateGroup = () => {
+  const handleCreateGroup = async () => {
     if (!groupName.trim()) {
       alert("Vui lòng nhập tên nhóm!");
       return;
     }
 
+    const uploadData = new FormData();
+    uploadData.append("file", file);
+    const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
+      method: "POST",
+      body: uploadData,
+    });
+
+    const data = await response.json();
+
     const newGroup = {
-      name: groupName,
-      desc: groupDesc,
-      createdAt: new Date(),
+      Name: groupName,
+      Description: groupDesc,
+      Image: `${data.location}`
     };
 
     console.log("Dữ liệu nhóm mới:", newGroup);
 
-    // TODO: Gọi API lưu nhóm ở đây
-    // await api.createGroup(newGroup);
+    await fetch(`${process.env.REACT_APP_API_URL}/chat/group`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newGroup),
+    });
 
     // Reset form và đóng modal
     setGroupName("");
     setGroupDesc("");
     setShowModal(false);
   };
+
+  useEffect(() => {
+    const fetchGroup = async () => {
+
+      try {
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/chat/group`);
+        const result = await res.json();
+        setGroup(result.data);
+      } catch (error) {
+        console.error("Fetch error:", error);
+      }
+    };
+
+    fetchGroup();
+  });
 
   return (
     <div className="w-100 overflow-hidden p-4">
@@ -91,6 +107,27 @@ export const GroupPage = () => {
                       <label className="form-label">Mô tả</label>
                       <textarea className="form-control" rows="3" placeholder="Nhập mô tả" onChange={(e) => setGroupDesc(e.target.value)}></textarea>
                     </div>
+
+                    {/* Input ảnh */}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleUploadImage}
+                      className="block w-full text-sm text-gray-700 border rounded-md p-2"
+                      style={{ margin: "40px 0" }}
+                    />
+
+                    {/* Preview */}
+                    {preview && (
+                      <div className="text-left">
+                        <img
+                          src={preview}
+                          alt="preview"
+                          className="object-cover rounded-lg border"
+                          style={{ width: "200px", height: "auto" }}
+                        />
+                      </div>
+                    )}
                   </div>
                   <div className="modal-footer">
                     <button
@@ -116,19 +153,19 @@ export const GroupPage = () => {
 
       <div className="row">
         {groups.map((group) => (
-          <div key={group.id} className="col-md-4 mb-4">
+          <div key={group.ConversationID} className="col-md-4 mb-4">
             <div className="card h-100 border-0 shadow-sm rounded-3 group-card hover-shadow">
               <img
-                src={group.image}
+                src={group.Image}
                 className="card-img-top rounded-top"
-                alt={group.name}
+                alt={group.Name}
                 style={{ height: "180px", objectFit: "cover" }}
               />
               <div className="card-body">
-                <h5 className="card-title mb-2 text-primary">{group.name}</h5>
-                <p className="card-text text-muted small">{group.desc}</p>
+                <h5 className="card-title mb-2 text-primary">{group.Name}</h5>
+                <p className="card-text text-muted small">{group.Description}</p>
                 <Link
-                  to={`/group/${group.id}`}
+                  to={`/group/${group.ConversationID}`}
                   className="btn btn-outline-primary btn-sm mt-2 w-100"
                 >
                   Vào nhóm

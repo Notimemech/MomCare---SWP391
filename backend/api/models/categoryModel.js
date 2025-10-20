@@ -1,7 +1,7 @@
 const sql = require("mssql");
 const database = require("../config/database");
 
-// 🧩 Lấy tất cả danh mục
+// Lấy tất cả danh mục
 module.exports.getAllCategories = async () => {
   const pool = await database.connect();
   const result = await pool
@@ -10,7 +10,7 @@ module.exports.getAllCategories = async () => {
   return result.recordset;
 };
 
-// 🧩 Lấy danh mục theo ID
+// Lấy danh mục theo ID
 module.exports.getCategoryById = async (id) => {
   const pool = await database.connect();
   const result = await pool
@@ -20,7 +20,7 @@ module.exports.getCategoryById = async (id) => {
   return result.recordset[0];
 };
 
-// 🧩 Tạo danh mục
+// Tạo danh mục
 module.exports.createCategory = async (category) => {
   const pool = await database.connect();
   const result = await pool
@@ -35,7 +35,7 @@ module.exports.createCategory = async (category) => {
   return result.recordset[0];
 };
 
-// 🧩 Cập nhật danh mục
+// Cập nhật danh mục
 module.exports.updateCategory = async (id, category) => {
   const pool = await database.connect();
   await pool
@@ -51,7 +51,7 @@ module.exports.updateCategory = async (id, category) => {
   return true;
 };
 
-// 🧩 Xóa (ẩn mềm)
+// Xóa (ẩn mềm)
 module.exports.deleteCategory = async (id) => {
   const pool = await database.connect();
   const check = await pool
@@ -74,7 +74,7 @@ module.exports.deleteCategory = async (id) => {
   return { success: true };
 };
 
-// 🧩 Khôi phục
+// Khôi phục
 module.exports.restoreCategory = async (id) => {
   const pool = await database.connect();
   await pool
