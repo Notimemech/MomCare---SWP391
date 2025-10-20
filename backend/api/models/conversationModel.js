@@ -1,59 +1,51 @@
 const sql = require("mssql");
 const database = require("../config/database");
 
-// Lấy danh sách tất cả conversation theo user
-module.exports.getConversationsByUser = async (userId) => {
-  const pool = await database.connect();
-  const result = await pool.request()
-    .input("UserID", sql.Int, userId)
-    .query(`
-      SELECT c.*
-      FROM Conversation c
-      INNER JOIN ConversationMember m ON c.ConversationID = m.ConversationID
-      WHERE m.UserID = @UserID AND c.IsActive = 1
-    `);
-  return result.recordset;
-};
-
 // Tạo conversation mới
-module.exports.createConversation = async (name, type = 'private') => {
+module.exports.createConversation = async (name, type = 'private', desc, image) => {
   const pool = await database.connect();
   const result = await pool.request()
-    .input("Name", sql.NVarChar, name || null)
-    .input("Type", sql.NVarChar, type)
+    .input("Name", sql.NVarChar(255), name || null)
+    .input("Type", sql.NVarChar(20), type)
+    .input("Description", sql.NVarChar(sql.MAX), desc || null)
+    .input("Image", sql.NVarChar(500), image || null)
     .query(`
-      INSERT INTO Conversation (Name, Type)
-      VALUES (@Name, @Type);
+      INSERT INTO Conversation (Name, Type, Description, Image)
+      VALUES (@Name, @Type, @Description, @Image);
       SELECT SCOPE_IDENTITY() AS ConversationID;
     `);
   return result.recordset[0];
 };
 
-// Lấy conversation theo ID
-module.exports.getConversationById = async (conversationId) => {
+// Lấy conversation theo userId trong chat 1-1
+module.exports.getConversationByUserIdPrivate = async (userId, type = 'private') => {
   const pool = await database.connect();
   const result = await pool.request()
-    .input("ConversationID", sql.Int, conversationId)
-    .query("SELECT * FROM Conversation WHERE ConversationID = @ConversationID");
+    .input("UserID", sql.Int, userId)
+    .input("Type", sql.NVarChar(20), type)
+    .query(`
+      SELECT *
+      FROM [User] u
+      LEFT JOIN ConversationMember cm ON u.UserID = cm.UserID
+      LEFT JOIN Conversation c ON cm.ConversationID = c.ConversationID
+      WHERE u.UserID = @UserID AND c.Type = @Type
+      `);
   return result.recordset[0];
 };
 
-// Tìm phòng 1-1 giữa 2 user (nếu có)
-module.exports.findPrivateConversation = async (user1, user2) => {
+// Lấy conversation theo userId trong group
+module.exports.getConversationByUserIdGroup = async (userId, groupId, type = 'private') => {
   const pool = await database.connect();
   const result = await pool.request()
-    .input("User1", sql.Int, user1)
-    .input("User2", sql.Int, user2)
+    .input("UserID", sql.Int, userId)
+    .input("ConversationID", sql.Int, groupId)
+    .input("Type", sql.NVarChar(20), type)
     .query(`
-      SELECT c.*
-      FROM Conversation c
-      INNER JOIN ConversationMember m1 ON c.ConversationID = m1.ConversationID
-      INNER JOIN ConversationMember m2 ON c.ConversationID = m2.ConversationID
-      WHERE 
-        c.Type = 'private' AND
-        m1.UserID = @User1 AND 
-        m2.UserID = @User2
-    `);
-
+      SELECT *
+      FROM [User] u
+      LEFT JOIN ConversationMember cm ON u.UserID = cm.UserID
+      LEFT JOIN Conversation c ON cm.ConversationID = c.ConversationID
+      WHERE u.UserID = @UserID AND c.Type = @Type AND c.ConversationID = @ConversationID
+      `);
   return result.recordset[0];
 };

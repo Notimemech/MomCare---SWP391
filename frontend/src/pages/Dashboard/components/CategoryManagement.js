@@ -20,7 +20,7 @@ const CategoryManagement = () => {
       const res = await api.get("/category");
       console.log("📦 Dữ liệu backend trả về:", res);
 
-      // 👉 Backend trả về { code, message, data: [...] }
+      // Backend trả về { code, message, data: [...] }
       const list = res.data || [];
 
       console.log("✅ Danh mục sau khi lấy:", list);

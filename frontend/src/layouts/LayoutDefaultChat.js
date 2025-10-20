@@ -17,7 +17,7 @@ export const LayoutDefaultChat = () => {
       </Helmet>
 
       <div className="layout-wrapper d-lg-flex">
-        <SideMenu />
+        <div style={{paddingRight: "75px"}}><SideMenu /></div>
         <Outlet />
       </div>
     </>
