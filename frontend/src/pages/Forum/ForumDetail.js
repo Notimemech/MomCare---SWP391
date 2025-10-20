@@ -94,7 +94,7 @@ export default function ForumDetail() {
   if (!question) return <p>Không tìm thấy câu hỏi.</p>;
 
   return (
-    <div className="forum-detail-page">
+    <div className="forum-detail-page" style={{ paddingTop: "100px" }}>
       <div className="forum-container">
         {/* ---------- Câu hỏi chính ---------- */}
         <div className="main-question-card">
