@@ -1,5 +1,6 @@
 import React from "react";
-import { LuLogOut, LuSettings, LuPen, LuUser } from "react-icons/lu";
+
+import { LuLogOut, LuSettings, LuPen, LuUser, LuFolder } from "react-icons/lu";
 
 const SideBar = ({ onSelectedType, selectedType }) => {
   const handleClick = (type) => {
@@ -35,6 +36,15 @@ const SideBar = ({ onSelectedType, selectedType }) => {
         >
           <LuPen className="me-2" />
           Blog
+        </button>
+        <button
+          onClick={() => handleClick("Category")}
+          className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
+            selectedType === "Category" ? "active bg-primary-50" : ""
+          }`}
+        >
+          <LuFolder className="me-2" />
+          Category
         </button>
         <button
           onClick={() => {
