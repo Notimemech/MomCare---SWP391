@@ -1,9 +1,10 @@
 import React from "react";
 
-import { LuLogOut, LuSettings, LuPen, LuUser, LuFolder } from "react-icons/lu";
+import { LuLogOut, LuSettings, LuPen, LuUser, LuFolder, LuMessagesSquare } from "react-icons/lu";
 
 const SideBar = ({ onSelectedType, selectedType }) => {
   const handleClick = (type) => {
+    console.log("Sidebar clicked:", type);
     // Scroll to top
     window.scrollTo({
       top: 0,
@@ -36,6 +37,15 @@ const SideBar = ({ onSelectedType, selectedType }) => {
         >
           <LuPen className="me-2" />
           Blog
+        </button>
+        <button
+          onClick={() => handleClick("Comment")}
+          className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
+            selectedType === "Comment" ? "active bg-primary-50" : ""
+          }`}
+        >
+          <LuMessagesSquare className="me-2" />
+          Comment
         </button>
         <button
           onClick={() => handleClick("Category")}
