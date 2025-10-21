@@ -13,6 +13,7 @@ const commentRoutes = require("./comment.route");
 module.exports = (app) => {
   const version = "/api";
   app.use(version + "/qa", qaRoute);
+  
   app.use(version + "/blog", blogRoutes);
 
   app.use(version + "/users", userRoutes);
