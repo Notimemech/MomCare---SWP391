@@ -5,6 +5,7 @@ import CategoryManagement from "./components/CategoryManagement";
 import { LuDot, LuLaptopMinimalCheck, LuCircleX } from "react-icons/lu";
 import api from "../../libs/api.js";
 import toast from "react-hot-toast";
+import CommentManagement from "./components/CommentManagement.js";
 
 const DashboardCard = ({ type }) => {
   const [userBuffer, setUserBuffer] = useState([]);
@@ -45,6 +46,7 @@ const DashboardCard = ({ type }) => {
   };
 
   const renderCard = (type) => {
+    console.log("DashboardCard rendering for:", type);
     switch (type) {
       case "Dashboard":
         return (
@@ -52,6 +54,8 @@ const DashboardCard = ({ type }) => {
         );
       case "Blog":
         return <BlogManagement />;
+      case "Comment":
+        return <CommentManagement />;
       case "Category":
         return <CategoryManagement />;
       case "User Management":
