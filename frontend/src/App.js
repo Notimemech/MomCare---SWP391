@@ -8,6 +8,8 @@ import { CategoryPage } from "./pages/Category/Category";
 import { UserPage } from "./pages/User/User";
 import { ProfilePage } from "./pages/User/Profile";
 
+import ForumList from "./pages/Forum/ForumList";
+import ForumDetail from "./pages/Forum/ForumDetail";
 import { BlogGrid } from "./pages/Blog/BlogGrid";
 import { BlogDetails } from "./pages/Blog/BlogDetails";
 import { ProtectedRoute } from "./components/Route/ProtectedRoute";
@@ -39,6 +41,8 @@ function App() {
             <Route path="users" element={<UserPage />} />
             <Route path="blog" element={<BlogGrid />} />
             <Route path="blog/:id" element={<BlogDetails />} />
+            <Route path="/forum" element={<ForumList />} />
+            <Route path="/forum/:id" element={<ForumDetail />} />
 
             <Route element={<ProtectedRoute />}>
               {/* Nhóm route cần đăng nhập */}
@@ -49,7 +53,6 @@ function App() {
                 <Route path="dashboard" element={<DashboardPage />} />
               </Route>
             </Route>
-
           </Route>
 
           <Route element={<ProtectedRoute />}>

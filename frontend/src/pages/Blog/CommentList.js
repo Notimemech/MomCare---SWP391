@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useAuth } from "../../hooks/useAuth";
 
 export const CommentList = ({ comments, postId, reloadComments }) => {
   const [replyingTo, setReplyingTo] = useState(null);
@@ -6,7 +7,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
   const [expandedComments, setExpandedComments] = useState([]);
   const [reportingComment, setReportingComment] = useState(null);
   const [reportReason, setReportReason] = useState("");
-
+  const { infoUser } = useAuth();
   const handleReplySubmit = async (parentId) => {
     if (!replyText.trim()) return;
 
@@ -14,7 +15,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        userId: 1,
+        userId: infoUser.UserID,
         content: replyText,
         parentId,
       }),
@@ -42,7 +43,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: 1, // tạm thời cố định, có thể thay bằng userId từ auth context
+          userId: infoUser.UserID, // tạm thời cố định, có thể thay bằng userId từ auth context
           reason: reportReason,
         }),
       }

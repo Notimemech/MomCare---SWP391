@@ -87,7 +87,7 @@ export const Header = () => {
                   </li>
 
                   <li>
-                    <NavLink to="/faq">FAQs</NavLink>
+                    <NavLink to="/forum">FAQs</NavLink>
                   </li>
 
                   <li>

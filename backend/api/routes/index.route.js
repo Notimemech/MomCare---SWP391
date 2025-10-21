@@ -5,10 +5,14 @@ const authRoutes = require("./auth.route");
 const blogRoutes = require("./blog.route");
 const upLoadRoutes = require("./upload.route");
 const chatRoutes = require("./chat.route");
+const qaRoute = require("./qa.route");
+
 const favoriteRoutes = require("./favorite.route");
 const commentRoutes = require("./comment.route");
+
 module.exports = (app) => {
   const version = "/api";
+  app.use(version + "/qa", qaRoute);
   app.use(version + "/blog", blogRoutes);
 
   app.use(version + "/users", userRoutes);

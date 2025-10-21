@@ -44,7 +44,7 @@ export const BlogDetails = () => {
   if (!blog) return <p className="text-center py-5">⏳ Đang tải...</p>;
 
   return (
-    <div className="page-content bg-white">
+    <div className="page-content bg-white" style={{ paddingTop: "100px" }}>
       {/* Banner */}
       <div className="banner-wraper">
         <div
@@ -112,7 +112,6 @@ export const BlogDetails = () => {
 
               {/* Khu vực bình luận */}
               <div className="comments-area" id="comments">
-
                 {/* Form bình luận */}
                 {/* Khu vực bình luận */}
                 <div className="comments-area" id="comments">
