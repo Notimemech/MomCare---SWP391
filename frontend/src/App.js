@@ -24,6 +24,7 @@ import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
 import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
+import { ServicePage } from "./pages/Service/Service";
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
             <Route path="blog/:id" element={<BlogDetails />} />
             <Route path="/forum" element={<ForumList />} />
             <Route path="/forum/:id" element={<ForumDetail />} />
+            <Route path="services" element={<ServicePage />} />
 
             <Route element={<ProtectedRoute />}>
               {/* Nhóm route cần đăng nhập */}
@@ -53,6 +55,10 @@ function App() {
                 <Route path="dashboard" element={<DashboardPage />} />
               </Route>
             </Route>
+
+            <Route path="ovulation" element={<OvulationCal />} />
+            <Route path="caldob" element={<EstimateDoB />} />
+            <Route path="calweight" element={<EstimatedWeight />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>
@@ -69,9 +75,6 @@ function App() {
             </Route>
           </Route>
 
-          <Route path="ovulation" element={<OvulationCal />} />
-          <Route path="caldob" element={<EstimateDoB />} />
-          <Route path="calweight" element={<EstimatedWeight />} />
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>

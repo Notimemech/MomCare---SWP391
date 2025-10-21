@@ -124,7 +124,7 @@ export const OvulationCal = () => {
   };
 
   return (
-    <div className="ovulation-page">
+    <div className="ovulation-page" style={{paddingTop: "100px"}}>
       <div className="header-section">
         <h2>Tính ngày rụng trứng • Thụ thai • Tránh thai</h2>
       </div>
