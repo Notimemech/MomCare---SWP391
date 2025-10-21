@@ -58,7 +58,10 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<LayoutDefaultChat />}>
               {/* Nhóm route cần đăng nhập nhưng không dùng header và footer*/}
-              <Route path="chat" element={<ChatPage />} />
+              <Route path="chat">
+                <Route index element={<ChatPage />} />
+                <Route path=":id" element={<ChatPage />} />
+              </Route>
               <Route path="group">
                 <Route index element={<GroupPage />} />
                 <Route path=":id" element={<GroupChat />} />

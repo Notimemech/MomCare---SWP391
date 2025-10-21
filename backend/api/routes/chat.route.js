@@ -3,16 +3,18 @@ const router = express.Router();
 const controller = require("../controllers/chat.controller");
 
 // Conversation
-router.get("/conversations/:userId", controller.getConversationsByUser);
-
-router.get("/conversation/:conversationId", controller.getConversationById);
-
-router.post("/conversation/private", controller.createPrivateConversation);
-
-router.post("/conversation/join", controller.joinGroup);
+router.get("/conversation/:userId", controller.getConversationByUserId);
 
 // Members
 router.get("/members/:conversationId", controller.getMembers);
+
+router.get("/mom", controller.getAllMomWithMessages);
+
+router.get("/group", controller.getAllGroup);
+
+router.get("/group/:groupId", controller.getGroupDetail);
+
+router.post("/group", controller.createGroup);
 
 router.post("/members", controller.addMember);
 
@@ -21,6 +23,8 @@ router.get("/messages/:conversationId", controller.getMessages);
 
 router.get("/messages/private/:userId", controller.getMessagesPrivate);
 
-router.post("/messages", controller.sendMessage);
+router.post("/private/messages", controller.sendPrivateMessage);
+
+router.post("/group/messages", controller.sendGroupMessage);
 
 module.exports = router;

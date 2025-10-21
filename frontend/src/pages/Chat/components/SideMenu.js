@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 
 export const SideMenu = () => {
   return (
-    <div className="side-menu flex-lg-column me-lg-1 ms-lg-0">
+    <div className="side-menu flex-lg-column me-lg-1 ms-lg-0" style={{position: "fixed", top: "0", left: "0"}}>
       <div className="navbar-brand-box">
         <NavLink to="/" className="logo logo-dark">
           <span className="logo-sm">
