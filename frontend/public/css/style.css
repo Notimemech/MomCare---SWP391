@@ -24103,188 +24103,62 @@ button.button-logingg {
   justify-content: center;
 }
 /* FetalKick tool */
-.kickcount-page {
-  font-family: "Segoe UI", sans-serif;
+.fetal-kick-container {
+  position: fixed;
+  bottom: 40px;
+  right: 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: #fff;
-  color: #333;
-  padding: 40px 15px 100px;
+  z-index: 9999;
 }
 
-/* Header */
-.header-section {
-  background: #ffe8ef;
-  border-radius: 0 0 50px 50px;
-  text-align: center;
-  padding: 40px 20px 60px;
-  margin-bottom: 40px;
-  width: 100%;
-}
-
-.header-section h2 {
-  color: #c7366f;
-  font-size: 26px;
-  margin-bottom: 10px;
-}
-
-.header-section p {
-  max-width: 600px;
-  margin: 0 auto;
-  color: #555;
-  line-height: 1.6;
-}
-
-/* Box chính */
-.kick-box {
-  background: #fff9fb;
-  border-radius: 16px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-  max-width: 500px;
-  width: 100%;
-  text-align: center;
-  padding: 30px 25px;
-}
-
-/* Nút bắt đầu */
-.btn-start {
-  background: #ff6c9d;
-  color: white;
+.kick-button {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background-color: #ff80ab;
   border: none;
-  border-radius: 30px;
-  padding: 14px 40px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.btn-start:hover {
-  background: #e85b8d;
-}
-
-/* Nút ghi nhận đạp */
-.btn-kick {
-  background: #ff8fb8;
   color: white;
-  border: none;
-  border-radius: 30px;
-  padding: 12px 35px;
-  font-size: 18px;
-  font-weight: 600;
-  margin-top: 15px;
+  font-size: 30px;
   cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
   transition: all 0.2s ease;
 }
 
-.btn-kick:hover {
-  transform: scale(1.05);
-  background: #ff6fa7;
+.kick-button:hover {
+  transform: scale(1.1);
+  background-color: #ff4081;
 }
 
-.kick-instruction {
-  color: #444;
-  margin-bottom: 10px;
+.kick-button.clicked {
+  animation: pulse 0.3s ease;
 }
 
-.kick-count {
-  font-size: 18px;
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.kick-info {
+  background: rgba(255, 255, 255, 0.9);
   margin-top: 10px;
-}
-
-/* Kết quả */
-.result-box {
-  background: #fff4f8;
-  border: 1px solid #ffd6e4;
-  border-radius: 10px;
-  padding: 25px;
-  margin-top: 10px;
-  line-height: 1.6;
-}
-
-.result-box h3 {
-  color: #c7366f;
-  margin-bottom: 10px;
-}
-
-.note {
-  background: #fff0f5;
-  border-left: 4px solid #ff6c9d;
-  padding: 10px;
-  font-size: 14px;
-  color: #555;
-  border-radius: 6px;
-  margin: 15px 0;
-}
-
-/* Nút reset */
-.btn-reset {
-  background: white;
-  border: 2px solid #ff6c9d;
-  color: #c7366f;
-  border-radius: 25px;
-  padding: 10px 25px;
+  padding: 6px 14px;
+  border-radius: 15px;
   font-weight: 600;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.btn-reset:hover {
-  background: #ffe8ef;
-}
-
-/* Responsive */
-@media (max-width: 600px) {
-  .header-section h2 {
-    font-size: 22px;
-  }
-
-  .btn-kick {
-    font-size: 16px;
-  }
-}
-/* 📊 Thống kê tuần */
-.history-section {
-  margin-top: 40px;
-  background: #fff4f8;
-  border-radius: 12px;
-  border: 1px solid #ffd6e4;
-  padding: 25px;
-  max-width: 600px;
-  width: 100%;
-}
-
-.history-section h3 {
-  color: #c7366f;
-  text-align: center;
-  margin-bottom: 15px;
-}
-
-.history-table {
-  width: 100%;
-  border-collapse: collapse;
+  color: #d81b60;
   font-size: 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.history-table th,
-.history-table td {
-  border-bottom: 1px solid #ffd6e4;
-  padding: 10px;
-  text-align: center;
-}
-
-.history-table th {
-  background: #ffeef3;
-  color: #c7366f;
-  font-weight: 600;
-}
-
-.history-table tr:last-child td {
-  border-bottom: none;
-}
-
-.history-table tr:hover {
-  background: #fff9fb;
-  transition: 0.2s;
+.kick-info span {
+  color: #1a237e;
+  font-weight: bold;
 }

@@ -1,17 +1,14 @@
 const JournalModel = require("../models/journalModel");
 
-/**
- * [GET] /api/journal/:id
-  Lấy lịch sử kick count hoặc nhật ký của 1 user
- */
+//  Lấy danh sách journal theo UserID
 module.exports.getJournalByUser = async (req, res) => {
   try {
     const userId = parseInt(req.params.id, 10);
-    console.log("UserID nhận được:", userId);
+
     if (isNaN(userId)) {
       return res.status(400).json({
         code: 400,
-        message: "Thiếu hoặc sai định dạng userId!",
+        message: "Thiếu hoặc sai định dạng UserID!",
       });
     }
 
@@ -23,7 +20,7 @@ module.exports.getJournalByUser = async (req, res) => {
       data: journals,
     });
   } catch (error) {
-    console.error("🔥 Lỗi khi lấy journal:", error);
+    console.error(" Lỗi khi lấy journal:", error);
     return res.status(500).json({
       code: 500,
       message: "Lỗi server khi lấy dữ liệu!",
@@ -32,75 +29,42 @@ module.exports.getJournalByUser = async (req, res) => {
   }
 };
 
-/**
- * [POST] /api/journal
- *  Tạo mới 1 bản ghi nhật ký
- */
-module.exports.createJournal = async (req, res) => {
+//  API tăng KickCount mỗi khi người dùng bấm nút
+module.exports.increaseKickCount = async (req, res) => {
   try {
-    const { UserID, Symptoms, Mood, Weight, KickCount } = req.body;
+    const userId = parseInt(req.params.userId, 10);
 
-    // Kiểm tra đầu vào
-    if (!UserID) {
+    //  Kiểm tra đầu vào
+    if (isNaN(userId)) {
+      console.error(" userId không hợp lệ:", req.params.userId);
       return res.status(400).json({
         code: 400,
-        message: "Thiếu UserID!",
+        message: "UserID không hợp lệ!",
       });
     }
 
-    const newJournal = await JournalModel.createJournal({
-      UserID,
-      Symptoms: Symptoms || null,
-      Mood: Mood || null,
-      Weight: Weight || null,
-      KickCount: KickCount || null,
+    console.log(`** Ghi nhận 1 lần đạp cho UserID: ${userId}`);
+
+    //  Gọi model để tăng KickCount
+    const journal = await JournalModel.createOrUpdateJournal({
+      UserID: userId,
+      Symptoms: "Không có",
+      Mood: "Bình thường",
+      Weight: 0,
+      KickCount: 1, // mỗi lần bấm = +1
     });
 
-    return res.status(201).json({
-      code: 201,
-      message: "Tạo bản ghi journal thành công!",
-      data: newJournal,
+    return res.status(200).json({
+      code: 200,  
+      message: "Tăng KickCount thành công!",
+      data: journal,
     });
   } catch (error) {
-    console.error("🔥 Lỗi khi tạo journal:", error);
+    console.error(" Lỗi khi tăng KickCount:", error.message);
+    console.error(" Stack trace:", error.stack);
     return res.status(500).json({
       code: 500,
-      message: "Lỗi server khi lưu dữ liệu!",
-      error: error.message,
-    });
-  }
-};
-
-/**
- * [DELETE] /api/journal/:id
- */
-module.exports.deleteJournal = async (req, res) => {
-  try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id)) {
-      return res.status(400).json({
-        code: 400,
-        message: "Thiếu hoặc sai định dạng JournalID!",
-      });
-    }
-
-    const deleted = await JournalModel.deleteJournal(id);
-    if (!deleted) {
-      return res.status(404).json({
-        code: 404,
-        message: "Không tìm thấy bản ghi để xóa!",
-      });
-    }
-
-    return res.json({
-      code: 200,
-      message: "Xóa journal thành công!",
-    });
-  } catch (error) {
-    console.error(" Lỗi khi xóa journal:", error);
-    return res.status(500).json({
-      code: 500,
-      message: "Lỗi server khi xóa dữ liệu!",
+      message: "Lỗi server khi tăng KickCount!",
       error: error.message,
     });
   }
