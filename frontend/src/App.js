@@ -21,6 +21,7 @@ import { ChatPage } from "./pages/Chat/ChatPage";
 
 import { EstimateDoB } from "./pages/Service/EstimatedDoB";
 import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
+import { FetalKick } from "./pages/Service/FetalKick";
 import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
@@ -75,6 +76,10 @@ function App() {
             </Route>
           </Route>
 
+          <Route path="ovulation" element={<OvulationCal />} />
+          <Route path="caldob" element={<EstimateDoB />} />
+          <Route path="calweight" element={<EstimatedWeight />} />
+          <Route path="kickcount" element={<FetalKick />} />
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>

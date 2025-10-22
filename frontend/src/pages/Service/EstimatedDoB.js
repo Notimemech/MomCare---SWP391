@@ -89,7 +89,7 @@ export const EstimateDoB = () => {
               : method === "conception"
               ? "Ngày thụ thai"
               : "Ngày chuyển phôi"}
-          </label>
+          </label>  
           <input
             type="date"
             value={inputDate}
@@ -225,7 +225,21 @@ export const EstimateDoB = () => {
           )}
         </div>
 
-        <div className="note">
+        
+        <div className="info-item">
+    <div className="info-header" onClick={() => toggleInfo("sources")}>
+      <h4>Nguồn tham khảo</h4>
+      <span>{openInfo.includes("sources") ? "−" : "+"}</span>
+    </div>
+    <div className={`info-body ${openInfo.includes("sources") ? "open" : ""}`}>
+      <p>
+        <b>Tham khảo từ:</b><br />
+        https://tamanhhospital.vn/cach-tinh-ngay-du-sinh/<br/>
+        https://www.vinmec.com/vie/bai-viet/cach-tinh-tuoi-thai-khi-thu-tinh-trong-ong-nghiem-ivf-vi<br/>
+      </p>
+    </div>
+  </div>
+  <div className="note">
            Kết quả chỉ mang tính tham khảo. Hãy tham khảo ý kiến bác sĩ để có tư vấn chính xác nhất.
         </div>
       </div>

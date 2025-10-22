@@ -23524,6 +23524,7 @@ button.button-logingg {
   background-color: #565acf; /* Màu chủ đạo */
   border-color: #565acf;
 }
+
 /*EstimatedDoB tool */
 
 .due-date-page {
@@ -24100,4 +24101,64 @@ button.button-logingg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+/* FetalKick tool */
+.fetal-kick-container {
+  position: fixed;
+  bottom: 40px;
+  right: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 9999;
+}
+
+.kick-button {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background-color: #ff80ab;
+  border: none;
+  color: white;
+  font-size: 30px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
+  transition: all 0.2s ease;
+}
+
+.kick-button:hover {
+  transform: scale(1.1);
+  background-color: #ff4081;
+}
+
+.kick-button.clicked {
+  animation: pulse 0.3s ease;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.kick-info {
+  background: rgba(255, 255, 255, 0.9);
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 15px;
+  font-weight: 600;
+  color: #d81b60;
+  font-size: 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.kick-info span {
+  color: #1a237e;
+  font-weight: bold;
 }
