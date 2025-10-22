@@ -25,6 +25,7 @@ export const FetalKick = () => {
     }
   };
 
+  
   useEffect(() => {
     if (isLogin) fetchTodayKick();
   }, [isLogin, infoUser]);
