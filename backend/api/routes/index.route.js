@@ -6,9 +6,15 @@ const blogRoutes = require("./blog.route");
 const upLoadRoutes = require("./upload.route");
 const journalRoute = require("./journal.route"); 
 const chatRoutes = require("./chat.route");
+const qaRoute = require("./qa.route");
+
+const favoriteRoutes = require("./favorite.route");
+const commentRoutes = require("./comment.route");
 
 module.exports = (app) => {
   const version = "/api";
+  app.use(version + "/qa", qaRoute);
+  
   app.use(version + "/blog", blogRoutes);
 
   app.use(version + "/users", userRoutes);
@@ -24,4 +30,8 @@ module.exports = (app) => {
   app.use(version + "/journal", journalRoute);
   
   app.use(version + "/chat", chatRoutes);
+
+  app.use(version + "/favorites", favoriteRoutes);
+
+  app.use(version + "/comments", commentRoutes);
 };

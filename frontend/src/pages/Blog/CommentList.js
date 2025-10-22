@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useAuth } from "../../hooks/useAuth";
 
 export const CommentList = ({ comments, postId, reloadComments }) => {
   const [replyingTo, setReplyingTo] = useState(null);
@@ -6,15 +7,17 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
   const [expandedComments, setExpandedComments] = useState([]);
   const [reportingComment, setReportingComment] = useState(null);
   const [reportReason, setReportReason] = useState("");
+  const { infoUser } = useAuth();
 
   const handleReplySubmit = async (parentId) => {
     if (!replyText.trim()) return;
 
-    await fetch(`http://localhost:5000/api/blog/${postId}/comments`, {
+    await fetch(`http://localhost:5000/api/comments/${postId}/comments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       body: JSON.stringify({
-        userId: 1,
+        userId: infoUser.UserID,
         content: replyText,
         parentId,
       }),
@@ -37,12 +40,13 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
     if (!reportReason.trim()) return alert("Vui lòng nhập lý do báo cáo!");
 
     await fetch(
-      `http://localhost:5000/api/blog/${postId}/comments/${commentId}/report`,
+      `http://localhost:5000/api/comments/${postId}/comments/${commentId}/report`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
-          userId: 1, // tạm thời cố định, có thể thay bằng userId từ auth context
+          userId: infoUser.UserID, // tạm thời cố định, có thể thay bằng userId từ auth context
           reason: reportReason,
         }),
       }
@@ -53,11 +57,40 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
     setReportingComment(null);
   };
 
+  const handleDelete = async (commentId) => {
+    if (!window.confirm("Bạn có chắc muốn xóa bình luận này không?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/comments/${postId}/comments/${commentId}`,
+        {
+          method: "DELETE",
+          credentials: "include", // Cần thiết để gửi cookie xác thực
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Xóa thất bại");
+      }
+
+      alert("Xóa bình luận thành công!");
+      reloadComments(); // Tải lại danh sách bình luận
+    } catch (error) {
+      console.error("Lỗi khi xóa bình luận:", error);
+      alert(`Lỗi: ${error.message}`);
+    }
+  };
+
   return (
     <ol className="comment-list">
       {comments.map((c) => {
         const isExpanded = expandedComments.includes(c.CommentID);
         const hasReplies = c.replies && c.replies.length > 0;
+
+        const canDelete = infoUser && (infoUser.RoleName === "Admin" || infoUser?.UserID === c.UserID);
 
         return (
           <li key={c.CommentID} className="comment">
@@ -96,7 +129,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                   </button>
                 )}
 
-                {/* ⭐ Nút báo cáo */}
+                {/* Nút báo cáo */}
                 <button
                   className="btn btn-link p-0 text-danger"
                   onClick={() =>
@@ -107,6 +140,16 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                 >
                   {reportingComment === c.CommentID ? "Hủy báo cáo" : "Báo cáo"}
                 </button>
+
+                {canDelete && (
+                  <button
+                    className="btn btn-link p-0 text-danger"
+                    style={{ marginLeft: "auto" }} // Đẩy nút sang phải
+                    onClick={() => handleDelete(c.CommentID)}
+                  >
+                    Xóa
+                  </button>
+                )}
               </div>
 
               {/* Form trả lời */}
@@ -128,7 +171,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                 </div>
               )}
 
-              {/* ⭐ Form báo cáo */}
+              {/* Form báo cáo */}
               {reportingComment === c.CommentID && (
                 <div className="report-form mt-3 border rounded p-2 bg-light">
                   <textarea

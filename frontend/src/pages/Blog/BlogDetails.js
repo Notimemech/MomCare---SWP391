@@ -2,49 +2,58 @@
 import { CommentList } from "./CommentList";
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 
 export const BlogDetails = () => {
   const { id } = useParams();
+  const { infoUser } = useAuth();
   const [blog, setBlog] = useState(null);
   const [comments, setComments] = useState([]);
-  const [form, setForm] = useState({ userId: 1, content: "" });
+  const [newCommentContent, setNewCommentContent] = useState("");
+
+  const loadComments = () => {
+    // SỬA: Dùng API route mới từ comment.route.js
+    fetch(`${process.env.REACT_APP_API_URL}/comments/${id}/comments`)
+      .then((res) => res.json())
+      .then((result) => setComments(result.data || []))
+      .catch((err) => console.error("Lỗi load comments:", err));
+  };
 
   useEffect(() => {
-    // Lấy chi tiết bài viết
-    fetch(`http://localhost:5000/api/blog/${id}`)
+    fetch(`${process.env.REACT_APP_API_URL}/blog/${id}`)
       .then((res) => res.json())
       .then((result) => setBlog(result.data || null))
       .catch((err) => console.error("Lỗi load blog:", err));
 
-    // Lấy comment
-    fetch(`http://localhost:5000/api/blog/${id}/comments`)
-      .then((res) => res.json())
-      .then((result) => setComments(result.data || []))
-      .catch((err) => console.error("Lỗi load comments:", err));
+    loadComments();
   }, [id]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.content) return;
+    if (!newCommentContent.trim()) return;
 
-    await fetch(`http://localhost:5000/api/blog/${id}/comments`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
+    // SỬA: Gửi cookie và gọi đúng API
+    await fetch(
+      `${process.env.REACT_APP_API_URL}/comments/${id}/comments`, // SỬA: API route
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include", // THÊM MỚI: Bắt buộc để gửi cookie
+        body: JSON.stringify({
+          content: newCommentContent,
+          // Xóa userId, backend sẽ tự lấy từ token
+        }),
+      }
+    );
 
-    setForm({ ...form, content: "" });
-
-    // Reload comments
-    fetch(`http://localhost:5000/api/blog/${id}/comments`)
-      .then((res) => res.json())
-      .then((result) => setComments(result.data || []));
+    setNewCommentContent("");
+    loadComments();
   };
 
   if (!blog) return <p className="text-center py-5">⏳ Đang tải...</p>;
 
   return (
-    <div className="page-content bg-white">
+    <div className="page-content bg-white" style={{ paddingTop: "100px" }}>
       {/* Banner */}
       <div className="banner-wraper">
         <div
@@ -112,25 +121,19 @@ export const BlogDetails = () => {
 
               {/* Khu vực bình luận */}
               <div className="comments-area" id="comments">
+                <h4 className="comments-title">
+                  Bình luận ({comments.length})
+                </h4>
 
-                {/* Form bình luận */}
-                {/* Khu vực bình luận */}
-                <div className="comments-area" id="comments">
-                  <h4 className="comments-title">
-                    Bình luận ({comments.length})
-                  </h4>
+                <CommentList
+                  comments={comments}
+                  postId={id}
+                  reloadComments={loadComments} // SỬA: Truyền hàm
+                />
 
-                  <CommentList
-                    comments={comments}
-                    postId={id}
-                    reloadComments={() => {
-                      fetch(`http://localhost:5000/api/blog/${id}/comments`)
-                        .then((res) => res.json())
-                        .then((result) => setComments(result.data || []));
-                    }}
-                  />
-
-                  {/* Form bình luận gốc */}
+                {/* Form bình luận gốc */}
+                {/* SỬA: Ẩn/hiện form dựa trên đăng nhập */}
+                {infoUser ? (
                   <div className="comment-respond mt-4">
                     <h4 className="comment-reply-title">Để lại bình luận</h4>
                     <form className="comment-form" onSubmit={handleSubmit}>
@@ -138,11 +141,12 @@ export const BlogDetails = () => {
                         <textarea
                           name="content"
                           placeholder="Nội dung bình luận"
-                          value={form.content}
+                          value={newCommentContent} // SỬA
                           onChange={(e) =>
-                            setForm({ ...form, content: e.target.value })
+                            setNewCommentContent(e.target.value) // SỬA
                           }
                           required
+                          style={{textTransform: "none"}}
                         />
                       </p>
                       <p className="form-submit">
@@ -154,7 +158,11 @@ export const BlogDetails = () => {
                       </p>
                     </form>
                   </div>
-                </div>
+                ) : (
+                  <p className="text-center mt-4 border p-3 rounded">
+                    Vui lòng <Link to="/login">đăng nhập</Link> để bình luận.
+                  </p>
+                )}
               </div>
             </div>
 

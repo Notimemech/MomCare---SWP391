@@ -69,7 +69,7 @@ export const EstimatedWeight = () => {
   };
 
   return (
-    <div className="weight-tool">
+    <div className="weight-tool" style={{paddingTop: "100px"}}>
       <div className="header-section">
         <h2>Công cụ tính cân nặng trong thai kỳ</h2>
         <p>

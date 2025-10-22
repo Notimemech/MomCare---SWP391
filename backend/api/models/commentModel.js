@@ -4,6 +4,7 @@ const database = require("../config/database");
 /**
  * 🧩 Lấy danh sách comment (bao gồm cả reply)
  * Gom comment theo ParentCommentID
+ * ĐÃ THÊM PHÂN TRANG (PAGINATION)
  */
 module.exports.getCommentsByContentId = async (contentId) => {
   const pool = await database.connect();
@@ -47,6 +48,22 @@ module.exports.getCommentsByContentId = async (contentId) => {
   });
 
   return rootComments;
+};
+
+/**
+ * 🧩 Lấy chi tiết 1 comment (THÊM MỚI)
+ * Phục vụ việc kiểm tra quyền
+ */
+// THÊM MỚI: Toàn bộ hàm này được thêm vào
+module.exports.getCommentById = async (commentId) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("CommentID", sql.Int, commentId)
+    .query(
+      "SELECT * FROM Comment WHERE CommentID = @CommentID AND IsDelete = 0"
+    );
+  return result.recordset[0];
 };
 
 /**
@@ -131,6 +148,23 @@ module.exports.updateReportStatus = async (reportId, status) => {
       UPDATE CommentReport 
       SET Status = @Status 
       WHERE ReportID = @ReportID
+    `);
+
+  return { success: true };
+};
+
+/**
+ * 🧩 Xoá bình luận (soft delete)
+ */
+module.exports.softDeleteComment = async (commentId) => {
+  const pool = await database.connect();
+
+  await pool
+    .request()
+    .input("CommentID", sql.Int, commentId).query(`
+      UPDATE Comment 
+      SET IsDelete = 1 
+      WHERE CommentID = @CommentID
     `);
 
   return { success: true };
