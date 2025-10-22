@@ -14,7 +14,7 @@ export const Header = () => {
             <div className="container-fluid clearfix bg-white">
               <div className="menu-logo logo-dark">
                 <a href="/">
-                  <img src="images/logo.png" alt="" />
+                  <img src="/images/logo.png" alt="" />
                 </a>
               </div>
               <button
@@ -87,7 +87,7 @@ export const Header = () => {
                   </li>
 
                   <li>
-                    <NavLink to="/faq">FAQs</NavLink>
+                    <NavLink to="/forum">FAQs</NavLink>
                   </li>
 
                   <li>

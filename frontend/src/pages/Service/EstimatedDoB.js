@@ -50,7 +50,7 @@ export const EstimateDoB = () => {
   };
 
   return (
-    <div className="due-date-page">
+    <div className="due-date-page" style={{paddingTop: "100px"}}>
       <div className="header-section">
         <h2> Công cụ tính ngày dự sinh</h2>
         <p>

@@ -62,6 +62,7 @@ const CategoryManagement = () => {
 
   const handleDelete = async (id) => {
     if (!window.confirm("Xác nhận xóa danh mục này")) return;
+
     try {
       await api.delete(`/category/${id}`);
       toast.success("Đã chuyển vào thùng rác");

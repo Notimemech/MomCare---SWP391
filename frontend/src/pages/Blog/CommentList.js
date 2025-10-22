@@ -12,9 +12,10 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
   const handleReplySubmit = async (parentId) => {
     if (!replyText.trim()) return;
 
-    await fetch(`http://localhost:5000/api/blog/${postId}/comments`, {
+    await fetch(`http://localhost:5000/api/comments/${postId}/comments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       body: JSON.stringify({
         userId: infoUser.UserID,
         content: replyText,
@@ -39,12 +40,13 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
     if (!reportReason.trim()) return alert("Vui lòng nhập lý do báo cáo!");
 
     await fetch(
-      `http://localhost:5000/api/blog/${postId}/comments/${commentId}/report`,
+      `http://localhost:5000/api/comments/${postId}/comments/${commentId}/report`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
-          userId: infoUser.UserID,
+          userId: infoUser.UserID, // tạm thời cố định, có thể thay bằng userId từ auth context
           reason: reportReason,
         }),
       }
@@ -87,11 +89,8 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
       {comments.map((c) => {
         const isExpanded = expandedComments.includes(c.CommentID);
         const hasReplies = c.replies && c.replies.length > 0;
-        
-        // ⭐ SỬA ĐỔI: Logic kiểm tra quyền xóa
-        // Người dùng có thể xóa nếu họ là Admin HOẶC họ là chủ sở hữu bình luận
-        const canDelete =
-          infoUser && (infoUser.RoleName === "Admin" || infoUser.UserID === c.UserID);
+
+        const canDelete = infoUser && (infoUser.RoleName === "Admin" || infoUser?.UserID === c.UserID);
 
         return (
           <li key={c.CommentID} className="comment">
@@ -130,6 +129,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                   </button>
                 )}
 
+                {/* Nút báo cáo */}
                 <button
                   className="btn btn-link p-0 text-danger"
                   onClick={() =>
@@ -141,7 +141,6 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                   {reportingComment === c.CommentID ? "Hủy báo cáo" : "Báo cáo"}
                 </button>
 
-                {/* ⭐ SỬA ĐỔI: Sử dụng biến `canDelete` để hiển thị nút xóa */}
                 {canDelete && (
                   <button
                     className="btn btn-link p-0 text-danger"

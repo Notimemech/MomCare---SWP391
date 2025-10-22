@@ -2,14 +2,14 @@
 import { CommentList } from "./CommentList";
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth"; // <-- THÊM MỚI
+import { useAuth } from "../../hooks/useAuth";
 
 export const BlogDetails = () => {
   const { id } = useParams();
+  const { infoUser } = useAuth();
   const [blog, setBlog] = useState(null);
   const [comments, setComments] = useState([]);
-  const { infoUser } = useAuth(); // <-- THÊM MỚI
-  const [newCommentContent, setNewCommentContent] = useState(""); // <-- THÊM MỚI
+  const [newCommentContent, setNewCommentContent] = useState("");
 
   const loadComments = () => {
     // SỬA: Dùng API route mới từ comment.route.js
@@ -53,24 +53,70 @@ export const BlogDetails = () => {
   if (!blog) return <p className="text-center py-5">⏳ Đang tải...</p>;
 
   return (
-    <div className="page-content bg-white">
-      {/* (Phần Banner giữ nguyên) */}
+    <div className="page-content bg-white" style={{ paddingTop: "100px" }}>
+      {/* Banner */}
       <div className="banner-wraper">
         <div
           className="page-banner"
           style={{ backgroundImage: "url(/assets/images/banner/img1.jpg)" }}
         >
-          {/* ... (nội dung banner) ... */}
+          <div className="container">
+            <div className="page-banner-entry text-center">
+              <h1>{blog.Title}</h1>
+              <nav aria-label="breadcrumb" className="breadcrumb-row">
+                <ul className="breadcrumb">
+                  <li className="breadcrumb-item">
+                    <Link to="/">Home</Link>
+                  </li>
+                  <li className="breadcrumb-item">
+                    <Link to="/blog">Blog</Link>
+                  </li>
+                  <li className="breadcrumb-item active">{blog.Title}</li>
+                </ul>
+              </nav>
+            </div>
+          </div>
         </div>
       </div>
 
+      {/* Nội dung */}
       <section className="section-area section-sp1">
         <div className="container">
           <div className="row">
+            {/* Main content */}
             <div className="col-lg-8 col-md-7">
-              {/* (Phần Article giữ nguyên) */}
               <article className="blog-single">
-                {/* ... (nội dung bài viết) ... */}
+                <div className="ttr-post-media">
+                  <img
+                    src={blog.Image || "/assets/images/blog/default/pic1.jpg"}
+                    alt={blog.Title}
+                    className="w-100"
+                  />
+                </div>
+
+                <div className="ttr-post-info">
+                  <ul className="media-post">
+                    <li>
+                      <i className="fa fa-calendar"></i>{" "}
+                      {new Date(blog.CreatedAt).toLocaleDateString("vi-VN")}
+                    </li>
+                    <li>
+                      <i className="fa fa-user"></i> {blog.Author || "Admin"}
+                    </li>
+                  </ul>
+
+                  <div className="ttr-post-title">
+                    <h2 className="post-title">{blog.Title}</h2>
+                  </div>
+
+                  <div className="ttr-post-text text">
+                    <p>
+                      <div
+                        dangerouslySetInnerHTML={{ __html: blog.Description }}
+                      ></div>
+                    </p>
+                  </div>
+                </div>
               </article>
 
               {/* Khu vực bình luận */}
@@ -100,6 +146,7 @@ export const BlogDetails = () => {
                             setNewCommentContent(e.target.value) // SỬA
                           }
                           required
+                          style={{textTransform: "none"}}
                         />
                       </p>
                       <p className="form-submit">
@@ -119,9 +166,21 @@ export const BlogDetails = () => {
               </div>
             </div>
 
-            {/* (Phần Sidebar giữ nguyên) */}
+            {/* Sidebar */}
             <div className="col-lg-4 col-md-5 sticky-top">
-              {/* ... (nội dung sidebar) ... */}
+              <aside className="side-bar">
+                <div className="widget">
+                  <h5 className="widget-title">Bài viết mới</h5>
+                  <ul>
+                    <li>
+                      <Link to="/blog/1">Thực đơn cho mẹ bầu tháng thứ 3</Link>
+                    </li>
+                    <li>
+                      <Link to="/blog/2">Các dấu hiệu cần đi khám ngay</Link>
+                    </li>
+                  </ul>
+                </div>
+              </aside>
             </div>
           </div>
         </div>
