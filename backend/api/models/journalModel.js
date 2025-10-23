@@ -15,7 +15,7 @@ module.exports.getJournalByUser = async (userId) => {
   return result.recordset;
 };
 
-// Tạo bản ghi mới (khi đủ 10 cú đạp)
+// Tạo bản ghi mới 
 module.exports.createJournal = async (data) => {
   const pool = await database.connect();
   const { UserID, Symptoms, Mood, Weight, KickCount } = data;
