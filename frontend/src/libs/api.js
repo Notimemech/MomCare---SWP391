@@ -5,6 +5,7 @@ async function request(endpoint, options = {}) {
 
   // Gộp mặc định với tùy chọn người gọi truyền vào
   const defaultOptions = {
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
     },

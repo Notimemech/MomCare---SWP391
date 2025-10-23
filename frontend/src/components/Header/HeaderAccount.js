@@ -1,4 +1,6 @@
-import { useNavigate } from "react-router-dom";
+// HeaderAccount.js
+
+import { useNavigate, Link } from "react-router-dom"; // <-- SỬA: Thêm 'Link'
 import { useAuth } from "../../hooks/useAuth";
 
 export const HeaderAccount = () => {
@@ -36,11 +38,22 @@ export const HeaderAccount = () => {
                     }}
                   >
                     <li>
-                      <a href="/profile">
+                      {/* SỬA: Dùng <Link> thay vì <a> để điều hướng SPA */}
+                      <Link to="/profile">
                         <span>Profile</span>
-                      </a>
+                      </Link>
                     </li>
+
+                    {/* THÊM MỚI: Liên kết đến trang yêu thích */}
+                    <li>
+                      <Link to="/my-favorites">
+                        <span>My Favorites</span>
+                      </Link>
+                    </li>
+                    {/* KẾT THÚC THÊM MỚI */}
+
                     <li onClick={handleLogout}>
+                      {/* Giữ nguyên thẻ <a> vì nó kích hoạt hàm, không điều hướng */}
                       <a href="#">
                         <span>Logout</span>
                       </a>
@@ -59,14 +72,16 @@ export const HeaderAccount = () => {
                     }}
                   >
                     <li>
-                      <a href="/login">
+                      {/* SỬA: Dùng <Link> thay vì <a> */}
+                      <Link to="/login">
                         <span>Login</span>
-                      </a>
+                      </Link>
                     </li>
                     <li>
-                      <a href="/register">
+                      {/* SỬA: Dùng <Link> thay vì <a> */}
+                      <Link to="/register">
                         <span>Register</span>
-                      </a>
+                      </Link>
                     </li>
                   </ul>
                 </>
