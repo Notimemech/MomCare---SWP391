@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { useParams } from "react-router-dom";
 import { io } from "socket.io-client";
+import { Helmet } from "react-helmet";
 
 export const UserChat = () => {
   const { infoUser } = useAuth();
@@ -14,6 +15,10 @@ export const UserChat = () => {
   const [showEmoji, setShowEmoji] = useState(false);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
+
+  // Video call
+  const [showVideoCall, setShowVideoCall] = useState(false);
+  const jitsiRef = useRef(null);
 
   const socket = useRef(null);
 
@@ -167,8 +172,56 @@ export const UserChat = () => {
     fetchMessages();
   }, [userId, momId, conversationId]);
 
+  // Video call
+  useEffect(() => {
+    if (showVideoCall && jitsiRef.current) {
+      const domain = "meet.jit.si";
+      const options = {
+        roomName: `Room_${conversationId}`,
+        parentNode: jitsiRef.current,
+        configOverwrite: {
+          startWithAudioMuted: false,
+          startWithVideoMuted: false,
+          prejoinPageEnabled: false, // bỏ trang chờ
+          disableModeratorIndicator: true,
+          enableWelcomePage: false,
+          enableClosePage: false,
+          requireDisplayName: false,
+          disableDeepLinking: true,
+          securityUiEnabled: false, // tắt cảnh báo vàng
+          prejoinConfig: {
+            enabled: false, // bỏ trang "Join meeting"
+          },
+        },
+        interfaceConfigOverwrite: {
+          SHOW_PROMOTIONAL_CLOSE_PAGE: false,
+          TOOLBAR_BUTTONS: ['microphone', 'camera', 'desktop', 'fullscreen', 'hangup'],
+        },
+        userInfo: {
+          displayName: infoUser?.Username || "Guest",
+        },
+      };
+
+      const api = new window.JitsiMeetExternalAPI(domain, options);
+
+      // api.addEventListener("videoConferenceLeft", () => {
+      //   setShowVideoCall(false);
+      //   api.dispose();
+      // });
+
+      // Dọn dẹp khi component unmount
+      return () => {
+        api.dispose();
+      };
+    }
+  }, [showVideoCall, conversationId, infoUser?.Username]);
+
   return (
     <>
+      <Helmet>
+        <script src="https://meet.jit.si/external_api.js"></script>
+      </Helmet>
+
       <div className="user-chat w-100 overflow-hidden" style={{ height: "100dvh" }}>
         <div className="d-lg-flex">
           <div className="w-100 overflow-hidden position-relative">
@@ -196,7 +249,6 @@ export const UserChat = () => {
                       </div>
                     </div>
                   )}
-
 
                 </div>
               </div>
@@ -372,6 +424,21 @@ export const UserChat = () => {
                         )}
                       </li>
 
+                      <li
+                        className="list-inline-item"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Video Call"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setShowVideoCall((prev) => !prev)}
+                          className="btn btn-link text-decoration-none font-size-16 btn-lg waves-effect"
+                        >
+                          <i className="ri-video-chat-line"></i>
+                        </button>
+                      </li>
+
                       <li className="list-inline-item">
                         <button type="submit" onClick={handleSubmit} className="btn btn-primary font-size-16 btn-lg chat-send waves-effect waves-light">
                           <i className="ri-send-plane-2-fill"></i>
@@ -387,6 +454,66 @@ export const UserChat = () => {
           </div>
         </div >
       </div >
+
+      {/* Video call section */}
+      {/* Video call overlay */}
+      {showVideoCall && (
+        <div
+          className="video-call-overlay"
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            backgroundColor: "rgba(0, 0, 0, 0.7)", // làm mờ nền
+            backdropFilter: "blur(8px)", // hiệu ứng mờ
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+          }}
+        >
+          <div
+            style={{
+              position: "relative",
+              width: "90vw",
+              height: "90vh",
+              backgroundColor: "#000",
+              borderRadius: "10px",
+              overflow: "hidden",
+              boxShadow: "0 0 30px rgba(0,0,0,0.5)",
+            }}
+          >
+            {/* Khung video Jitsi */}
+            <div ref={jitsiRef} style={{ width: "100%", height: "100%" }}></div>
+
+            {/* Nút đóng popup */}
+            <button
+              onClick={() => setShowVideoCall(false)}
+              style={{
+                position: "absolute",
+                top: "10px",
+                right: "10px",
+                backgroundColor: "rgba(255,255,255,0.2)",
+                color: "#fff",
+                border: "none",
+                borderRadius: "50%",
+                width: "40px",
+                height: "40px",
+                fontSize: "20px",
+                cursor: "pointer",
+                transition: "0.3s",
+              }}
+              onMouseEnter={(e) => (e.target.style.backgroundColor = "rgba(255,0,0,0.5)")}
+              onMouseLeave={(e) => (e.target.style.backgroundColor = "rgba(255,255,255,0.2)")}
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
     </>
   )
 }

@@ -61,6 +61,10 @@ export const BlogGrid = () => {
     return txt.value;
   };
 
+  console.log(selectedCategory);
+  console.log(sortOrder);
+  
+
   return (
     <div className="page-content bg-white">
       {/* Banner */}

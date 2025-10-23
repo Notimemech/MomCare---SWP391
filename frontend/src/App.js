@@ -1,6 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-// SỬA 1: Đổi tên LayoutDefault thành tên thực tế nếu khác
-import { LayoutDefault } from "./layouts/LayoutDefault"; 
+import { LayoutDefault } from "./layouts/LayoutDefault";
 import { HomePage } from "./pages/Home/Home";
 import { LoginPage } from "./pages/Auth/Login";
 import { RegisterPage } from "./pages/Auth/Register";
@@ -20,13 +19,14 @@ import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
 import { ChatPage } from "./pages/Chat/ChatPage";
 
-// THÊM 1: Import trang FavoritePage (sửa đường dẫn nếu cần)
-import { FavoritePage } from "./components/Favorite/FavoritePage"; 
+import { FavoritePage } from "./components/Favorite/FavoritePage";
 
 import { EstimateDoB } from "./pages/Service/EstimatedDoB";
 import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
-// SỬA 2: Đổi tên LayoutDefaultChat thành tên thực tế nếu khác
-import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat"; 
+
+import { FetalKick } from "./pages/Service/FetalKick";
+
+import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
@@ -45,6 +45,7 @@ function App() {
           <Route element={<LayoutDefault />}>
             <Route path="/" element={<HomePage />} />
             <Route path="category" element={<CategoryPage />} />
+            <Route path="category/:id" element={<CategoryPage />} />
             <Route path="users" element={<UserPage />} />
             <Route path="blog" element={<BlogGrid />} />
             <Route path="blog/:id" element={<BlogDetails />} />
@@ -56,20 +57,15 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="profile" element={<ProfilePage />} />
 
-              {/* THÊM 2: Route cho trang yêu thích */}
-              <Route path="my-favorites" element={<FavoritePage />} /> 
-              {/* KẾT THÚC THÊM MỚI */}
+              
+              <Route path="my-favorites" element={<FavoritePage />} />
 
               {/* Route Dashboard (cho Admin, cũng dùng LayoutDefault) */}
               <Route element={<ProtectedAdminRoute />}>
                 <Route path="dashboard" element={<DashboardPage />} />
               </Route>
             </Route>
-
-            {/* Các route service công khai khác */}
-            <Route path="ovulation" element={<OvulationCal />} />
-            <Route path="caldob" element={<EstimateDoB />} />
-            <Route path="calweight" element={<EstimatedWeight />} />
+            
           </Route>
 
           {/* Các route CẦN ĐĂNG NHẬP nhưng dùng LayoutDefaultChat */}
@@ -86,7 +82,13 @@ function App() {
             </Route>
           </Route>
 
-          {/* Route lỗi 404 */}
+          {/*  FetalKick (kickcount) */}
+          <Route path="ovulation" element={<OvulationCal />} />
+          <Route path="caldob" element={<EstimateDoB />} />
+          <Route path="calweight" element={<EstimatedWeight />} />
+          <Route path="kickcount" element={<FetalKick />} />
+
+          {/* Route lỗi 404 (luôn ở cuối cùng) */}
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>
