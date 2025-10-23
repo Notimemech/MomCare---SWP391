@@ -3,6 +3,7 @@ import { CommentList } from "./CommentList";
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import { FavoriteButton } from "../../components/Favorite/FavoriteButton";
 
 export const BlogDetails = () => {
   const { id } = useParams();
@@ -105,8 +106,18 @@ export const BlogDetails = () => {
                     </li>
                   </ul>
 
-                  <div className="ttr-post-title">
+                  <div
+                    className="ttr-post-title"
+                    style={{ 
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                    }}
+                  >
                     <h2 className="post-title">{blog.Title}</h2>
+                    <div style={{ position: 'relative', top: '10px', right: '10px', flexShrink: 0 }}>
+                      <FavoriteButton contentId={blog.ContentID} />
+                    </div>
                   </div>
 
                   <div className="ttr-post-text text">
@@ -119,7 +130,7 @@ export const BlogDetails = () => {
                 </div>
               </article>
 
-              {/* Khu vực bình luận */}
+              {/* Bình luận */}
               <div className="comments-area" id="comments">
                 <h4 className="comments-title">
                   Bình luận ({comments.length})
@@ -128,7 +139,7 @@ export const BlogDetails = () => {
                 <CommentList
                   comments={comments}
                   postId={id}
-                  reloadComments={loadComments} // SỬA: Truyền hàm
+                  reloadComments={loadComments}
                 />
 
                 {/* Form bình luận gốc */}
@@ -146,7 +157,7 @@ export const BlogDetails = () => {
                             setNewCommentContent(e.target.value) // SỬA
                           }
                           required
-                          style={{textTransform: "none"}}
+                          style={{ textTransform: "none" }}
                         />
                       </p>
                       <p className="form-submit">

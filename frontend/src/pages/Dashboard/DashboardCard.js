@@ -6,6 +6,7 @@ import { LuDot, LuLaptopMinimalCheck, LuCircleX } from "react-icons/lu";
 import api from "../../libs/api.js";
 import toast from "react-hot-toast";
 import CommentManagement from "./components/CommentManagement.js";
+import FavoriteManagement from "./components/FavoriteManagement.js";
 
 const DashboardCard = ({ type }) => {
   const [userBuffer, setUserBuffer] = useState([]);
@@ -58,6 +59,8 @@ const DashboardCard = ({ type }) => {
         return <CommentManagement />;
       case "Category":
         return <CategoryManagement />;
+      case "Favorite":
+        return <FavoriteManagement />;
       case "User Management":
         return (
           <UserManagement userList={userBuffer} handleUpdateList={getUser} />

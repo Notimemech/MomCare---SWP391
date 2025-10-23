@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { LayoutDefault } from "./layouts/LayoutDefault";
+// SỬA 1: Đổi tên LayoutDefault thành tên thực tế nếu khác
+import { LayoutDefault } from "./layouts/LayoutDefault"; 
 import { HomePage } from "./pages/Home/Home";
 import { LoginPage } from "./pages/Auth/Login";
 import { RegisterPage } from "./pages/Auth/Register";
@@ -19,9 +20,13 @@ import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
 import { ChatPage } from "./pages/Chat/ChatPage";
 
+// THÊM 1: Import trang FavoritePage (sửa đường dẫn nếu cần)
+import { FavoritePage } from "./components/Favorite/FavoritePage"; 
+
 import { EstimateDoB } from "./pages/Service/EstimatedDoB";
 import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
-import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
+// SỬA 2: Đổi tên LayoutDefaultChat thành tên thực tế nếu khác
+import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat"; 
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
@@ -36,6 +41,7 @@ function App() {
           <Route path="register" element={<RegisterPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
 
+          {/* Các route dùng LayoutDefault (có header/footer) */}
           <Route element={<LayoutDefault />}>
             <Route path="/" element={<HomePage />} />
             <Route path="category" element={<CategoryPage />} />
@@ -46,24 +52,29 @@ function App() {
             <Route path="/forum/:id" element={<ForumDetail />} />
             <Route path="services" element={<ServicePage />} />
 
+            {/* Các route CẦN ĐĂNG NHẬP và dùng LayoutDefault */}
             <Route element={<ProtectedRoute />}>
-              {/* Nhóm route cần đăng nhập */}
               <Route path="profile" element={<ProfilePage />} />
 
-              {/* Nhóm route cần Admin đăng nhập */}
+              {/* THÊM 2: Route cho trang yêu thích */}
+              <Route path="my-favorites" element={<FavoritePage />} /> 
+              {/* KẾT THÚC THÊM MỚI */}
+
+              {/* Route Dashboard (cho Admin, cũng dùng LayoutDefault) */}
               <Route element={<ProtectedAdminRoute />}>
                 <Route path="dashboard" element={<DashboardPage />} />
               </Route>
             </Route>
 
+            {/* Các route service công khai khác */}
             <Route path="ovulation" element={<OvulationCal />} />
             <Route path="caldob" element={<EstimateDoB />} />
             <Route path="calweight" element={<EstimatedWeight />} />
           </Route>
 
+          {/* Các route CẦN ĐĂNG NHẬP nhưng dùng LayoutDefaultChat */}
           <Route element={<ProtectedRoute />}>
             <Route element={<LayoutDefaultChat />}>
-              {/* Nhóm route cần đăng nhập nhưng không dùng header và footer*/}
               <Route path="chat">
                 <Route index element={<ChatPage />} />
                 <Route path=":id" element={<ChatPage />} />
@@ -75,6 +86,7 @@ function App() {
             </Route>
           </Route>
 
+          {/* Route lỗi 404 */}
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>
