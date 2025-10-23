@@ -40,6 +40,7 @@ function App() {
           <Route element={<LayoutDefault />}>
             <Route path="/" element={<HomePage />} />
             <Route path="category" element={<CategoryPage />} />
+            <Route path="category/:id" element={<CategoryPage />} />
             <Route path="users" element={<UserPage />} />
             <Route path="blog" element={<BlogGrid />} />
             <Route path="blog/:id" element={<BlogDetails />} />

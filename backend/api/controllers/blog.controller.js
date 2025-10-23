@@ -3,30 +3,18 @@ const BlogModel = require("../models/blogModel");
 // [GET] /api/blog/
 module.exports.index = async (req, res) => {
   try {
-    const pool = await database.connect();
-
-    // Lấy cả bài viết đã xóa và chưa xóa + tên danh mục
-    const query = `
-      SELECT 
-        c.ContentID,
-        c.Title,
-        c.Description,
-        c.Image,
-        c.CategoryID,
-        c.IsDelete,
-        c.CreatedAt,
-        cat.Title AS CategoryName
-      FROM Content c
-      LEFT JOIN Category cat ON c.CategoryID = cat.CategoryID
-      ORDER BY c.CreatedAt DESC
-    `;
-
-    const result = await pool.request().query(query);
+    const { category, sort } = req.query;
+    console.log(category);
+    console.log(sort);
+    
+    const blogs = await BlogModel.getBlogsFiltered(category, sort);
+    console.log(blogs);
+    
 
     return res.json({
       code: 200,
       message: "Thành công!",
-      data: result.recordset,
+      data: blogs,
     });
   } catch (error) {
     console.error("Error fetching blogs:", error);
