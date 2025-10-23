@@ -24162,3 +24162,160 @@ button.button-logingg {
   color: #1a237e;
   font-weight: bold;
 }
+
+/* ===============================
+   PolicyPage Style - MediTro (with sidebar border)
+   =============================== */
+
+/* Smooth scrolling for sidebar links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Layout container */
+.policy-container {
+  display: flex;
+  flex-wrap: wrap;
+  background: #faf9fc;
+  padding: 120px 20px 80px; /* offset for header */
+  color: #333;
+  min-height: 100vh;
+  gap: 30px;
+}
+
+/* Sidebar */
+.policy-sidebar {
+  flex: 1 1 240px;
+  background: #ffffff;
+  border: 2px solid #e6e3ff; /* ✅ violet border */
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(108, 99, 255, 0.1); /* ✅ subtle shadow */
+  padding: 25px 20px;
+  position: sticky;
+  top: 120px;
+  height: max-content;
+}
+
+.policy-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.policy-nav li {
+  margin: 12px 0;
+}
+
+.policy-nav li a {
+  text-decoration: none;
+  color: #6c63ff; /* MediTro violet */
+  font-weight: 500;
+  display: block;
+  padding: 8px 10px;
+  border-radius: 6px;
+  transition: all 0.25s ease;
+}
+
+.policy-nav li a:hover,
+.policy-nav li a.active {
+  background-color: #f1efff; /* light violet background */
+  color: #4b42c5;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px #cfcaff;
+}
+
+/* Main content */
+.policy-content {
+  flex: 3 1 600px;
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 12px;
+  border: 2px solid #e6e3ff;
+  box-shadow: 0 6px 15px rgba(108, 99, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.policy-content h1 {
+  font-size: 2.2rem;
+  color: #6c63ff;
+  margin-bottom: 24px;
+  border-bottom: 2px solid #dcd6ff;
+  padding-bottom: 10px;
+}
+
+.policy-content h2 {
+  font-size: 1.4rem;
+  margin-top: 40px;
+  color: #333;
+  border-left: 4px solid #6c63ff;
+  padding-left: 10px;
+}
+
+/* Scroll offset fix */
+section {
+  scroll-margin-top: 130px;
+}
+
+/* Section content */
+.policy-content section {
+  background: #fdfdff;
+  border: 1px solid #ecebff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 24px;
+  transition: background 0.3s ease;
+}
+
+.policy-content section:hover {
+  background: #f7f5ff;
+}
+
+/* Text */
+.policy-content p,
+.policy-content ul {
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-top: 12px;
+  color: #555;
+}
+
+.policy-content ul {
+  list-style-type: disc;
+  padding-left: 20px;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .policy-container {
+    flex-direction: column;
+    padding: 100px 15px 60px;
+  }
+
+  .policy-sidebar {
+    position: static;
+    margin-bottom: 30px;
+    border-right: none;
+  }
+
+  .policy-nav {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 2px solid #e0e0e0;
+    gap: 10px;
+  }
+
+  .policy-nav li {
+    margin: 6px 10px;
+  }
+
+  .policy-nav li a {
+    background: #f8f8ff;
+    border: 1px solid #ecebff;
+  }
+
+  .policy-content {
+    border: 1.5px solid #e0dcff;
+    box-shadow: 0 4px 8px rgba(108, 99, 255, 0.15);
+  }
+}
+

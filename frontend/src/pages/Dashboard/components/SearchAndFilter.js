@@ -1,6 +1,6 @@
 import React from "react";
 import { LuSearch } from "react-icons/lu";
-
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
 const SearchAndFilter = ({
   filterBtn,
   getFilterLabel,

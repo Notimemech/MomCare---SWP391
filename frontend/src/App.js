@@ -8,6 +8,7 @@ import { CategoryPage } from "./pages/Category/Category";
 import { UserPage } from "./pages/User/User";
 import { ProfilePage } from "./pages/User/Profile";
 
+
 import ForumList from "./pages/Forum/ForumList";
 import ForumDetail from "./pages/Forum/ForumDetail";
 import { BlogGrid } from "./pages/Blog/BlogGrid";
@@ -30,6 +31,11 @@ import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
+import { TermOfUse } from "./pages/Policy/TermOfUse";
+import { Policy } from "./pages/Policy/Policy";
+import { EditorialPolicy } from "./pages/Policy/EditorialPolicy";
+import { QA } from "./pages/Policy/QA";
+import { Standard } from "./pages/Policy/Standard";
 
 function App() {
   return (
@@ -52,6 +58,11 @@ function App() {
             <Route path="/forum" element={<ForumList />} />
             <Route path="/forum/:id" element={<ForumDetail />} />
             <Route path="services" element={<ServicePage />} />
+            <Route path="/term" element={<TermOfUse />} />
+            <Route path="/policy" element={<Policy />} />
+            <Route path="/editorial" element={<EditorialPolicy />} />
+            <Route path="/qa" element={<QA />} />
+            <Route path="/standard" element={<Standard />} />
 
             {/* Các route CẦN ĐĂNG NHẬP và dùng LayoutDefault */}
             <Route element={<ProtectedRoute />}>
