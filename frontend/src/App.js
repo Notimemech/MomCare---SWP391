@@ -26,6 +26,7 @@ import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
+import { VaccineScheduleList } from "./pages/Dashboard/components/VaccineScheduleList";
 
 function App() {
   return (
@@ -55,6 +56,7 @@ function App() {
               {/* Nhóm route cần Admin đăng nhập */}
               <Route element={<ProtectedAdminRoute />}>
                 <Route path="dashboard" element={<DashboardPage />} />
+                <Route path="vc" element={<VaccineScheduleList />} />
               </Route>
             </Route>
 
