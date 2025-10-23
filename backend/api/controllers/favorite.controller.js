@@ -1,45 +1,92 @@
 const FavoriteModel = require("../models/favoriteModel");
 
-// [GET] /api/favorites -> Lấy danh sách bài viết ưa thích
-module.exports.index = async (req, res) => {
+// [POST] /api/favorites/toggle
+// Body: { userId, contentId }
+module.exports.toggleFavorite = async (req, res) => {
   try {
-    const userId = req.user.id; // Lấy từ auth middleware
-    const favorites = await FavoriteModel.getFavoritesByUser(userId);
-    res.status(200).json({ code: 200, message: "Thành công!", data: favorites });
+    const { userId, contentId } = req.body;
+
+    if (!userId || !contentId) {
+      return res
+        .status(400)
+        .json({ code: 400, message: "Thiếu userId hoặc contentId" });
+    }
+
+    // 1. Kiểm tra xem đã yêu thích chưa
+    const existing = await FavoriteModel.checkFavorite(userId, contentId);
+
+    if (existing) {
+      // 2. Nếu đã tồn tại -> Xóa
+      await FavoriteModel.removeFavorite(userId, contentId);
+      return res.json({
+        code: 200,
+        message: "Đã bỏ yêu thích",
+        status: "removed",
+      });
+    } else {
+      // 3. Nếu chưa tồn tại -> Thêm mới
+      await FavoriteModel.addFavorite(userId, contentId);
+      return res.json({
+        code: 200,
+        message: "Đã thêm vào yêu thích",
+        status: "added",
+      });
+    }
   } catch (error) {
-    console.error("Lỗi khi lấy danh sách ưa thích:", error);
-    res.status(500).json({ code: 500, message: "Lỗi server!" });
+    console.error("Lỗi khi toggle favorite:", error);
+    return res.status(500).json({ code: 500, message: "Lỗi server" });
   }
 };
 
-// [POST] /api/favorites -> Thêm bài viết vào danh sách ưa thích
-module.exports.add = async (req, res) => {
+// [GET] /api/favorites/my-list/:userId
+// Lấy danh sách yêu thích của user
+module.exports.getFavorites = async (req, res) => {
   try {
-    const userId = req.user.id;
-    const { contentId } = req.body;
+    const userId = parseInt(req.params.userId, 10);
+    const favorites = await FavoriteModel.getFavoritesByUserId(userId);
 
-    if (!contentId) {
-      return res.status(400).json({ code: 400, message: "Thiếu contentId!" });
-    }  // Đóng ngoặc if đúng chỗ
-
-    const result = await FavoriteModel.addFavorite(userId, contentId);
-    res.status(201).json({ code: 201, message: result.message });
+    return res.json({
+      code: 200,
+      message: "Thành công",
+      data: favorites,
+    });
   } catch (error) {
-    console.error("Lỗi khi thêm ưa thích:", error);
-    res.status(500).json({ code: 500, message: "Lỗi server!" });
+    console.error("Lỗi khi lấy danh sách yêu thích:", error);
+    return res.status(500).json({ code: 500, message: "Lỗi server" });
   }
 };
 
-// [DELETE] /api/favorites/:contentId -> Xóa bài viết khỏi danh sách ưa thích
-module.exports.remove = async (req, res) => {
+// [GET] /api/favorites/check/:userId/:contentId
+// Kiểm tra trạng thái yêu thích của 1 bài viết
+module.exports.checkStatus = async (req, res) => {
   try {
-    const userId = req.user.id;
-    const { contentId } = req.params;
+    const { userId, contentId } = req.params;
+    const existing = await FavoriteModel.checkFavorite(
+      parseInt(userId, 10),
+      parseInt(contentId, 10)
+    );
 
-    const result = await FavoriteModel.removeFavorite(userId, contentId);
-    res.status(200).json({ code: 200, message: result.message });
+    return res.json({
+      code: 200,
+      isFavorited: !!existing, // true nếu 'existing' có giá trị, false nếu là undefined
+    });
   } catch (error) {
-    console.error("Lỗi khi xóa ưa thích:", error);
-    res.status(500).json({ code: 500, message: "Lỗi server!" });
+    console.error("Lỗi khi kiểm tra trạng thái:", error);
+    return res.status(500).json({ code: 500, message: "Lỗi server" });
+  }
+};
+// [GET] /api/favorites/all (Dành cho Admin)
+module.exports.getAllFavorites = async (req, res) => {
+  try {
+    // TODO: Khi hoàn thiện, bạn nên thêm middleware checkRole("Admin") ở route
+    const allFavorites = await FavoriteModel.getAllFavoritesAdmin();
+    return res.json({
+      code: 200,
+      message: "Thành công",
+      data: allFavorites,
+    });
+  } catch (error) {
+    console.error("Lỗi khi lấy tất cả yêu thích:", error);
+    return res.status(500).json({ code: 500, message: "Lỗi server" });
   }
 };

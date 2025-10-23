@@ -1,18 +1,17 @@
 const express = require("express");
 const router = express.Router();
 const controller = require("../controllers/favorite.controller");
-const authMiddleware = require("../middleware/auth");
 
-// Yêu cầu tất cả các API trong file này phải được xác thực (đăng nhập)
-router.use(authMiddleware);
+// Route để Thêm/Xóa (toggle) một mục yêu thích
+// Gửi lên body: { "userId": 1, "contentId": 1 }
+router.post("/toggle", controller.toggleFavorite);
 
-// GET /api/favorites
-router.get("/", controller.index);
+// Route để lấy danh sách bài viết yêu thích của một user
+router.get("/my-list/:userId", controller.getFavorites);
 
-// POST /api/favorites
-router.post("/", controller.add);
+// Route để kiểm tra nhanh xem user đã yêu thích bài viết này chưa
+router.get("/check/:userId/:contentId", controller.checkStatus);
 
-// DELETE /api/favorites/:contentId
-router.delete("/:contentId", controller.remove);
+router.get("/all", controller.getAllFavorites);
 
 module.exports = router;

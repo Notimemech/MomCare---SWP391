@@ -103,7 +103,7 @@ module.exports.reportComment = async (commentId, userId, reason = null) => {
     .input("UserID", sql.Int, userId)
     .input("Reason", sql.NVarChar(sql.MAX), reason).query(`
       INSERT INTO CommentReport (CommentID, UserID, Reason, ReportDate, Status)
-      VALUES (@CommentID, @UserID, @Reason, GETDATE(), N'Pending')
+      VALUES (@CommentID, @UserID, @Reason, GETDATE(), N'Đang xem xét')
     `);
 
   return { success: true };

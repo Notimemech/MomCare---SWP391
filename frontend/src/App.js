@@ -19,9 +19,13 @@ import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
 import { ChatPage } from "./pages/Chat/ChatPage";
 
+import { FavoritePage } from "./components/Favorite/FavoritePage";
+
 import { EstimateDoB } from "./pages/Service/EstimatedDoB";
 import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
+
 import { FetalKick } from "./pages/Service/FetalKick";
+
 import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
@@ -38,6 +42,7 @@ function App() {
           <Route path="register" element={<RegisterPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
 
+          {/* Các route dùng LayoutDefault (có header/footer) */}
           <Route element={<LayoutDefault />}>
             <Route path="/" element={<HomePage />} />
             <Route path="category" element={<CategoryPage />} />
@@ -49,25 +54,28 @@ function App() {
             <Route path="/forum/:id" element={<ForumDetail />} />
             <Route path="services" element={<ServicePage />} />
 
+            {/* Các route CẦN ĐĂNG NHẬP và dùng LayoutDefault */}
             <Route element={<ProtectedRoute />}>
-              {/* Nhóm route cần đăng nhập */}
               <Route path="profile" element={<ProfilePage />} />
 
-              {/* Nhóm route cần Admin đăng nhập */}
+              <Route path="my-favorites" element={<FavoritePage />} />
+
+              {/* Route Dashboard (cho Admin, cũng dùng LayoutDefault) */}
               <Route element={<ProtectedAdminRoute />}>
                 <Route path="dashboard" element={<DashboardPage />} />
                 <Route path="vc" element={<VaccineScheduleList />} />
               </Route>
+
+              <Route path="ovulation" element={<OvulationCal />} />
+              <Route path="caldob" element={<EstimateDoB />} />
+              <Route path="calweight" element={<EstimatedWeight />} />
             </Route>
 
-            <Route path="ovulation" element={<OvulationCal />} />
-            <Route path="caldob" element={<EstimateDoB />} />
-            <Route path="calweight" element={<EstimatedWeight />} />
           </Route>
 
+          {/* Các route CẦN ĐĂNG NHẬP nhưng dùng LayoutDefaultChat */}
           <Route element={<ProtectedRoute />}>
             <Route element={<LayoutDefaultChat />}>
-              {/* Nhóm route cần đăng nhập nhưng không dùng header và footer*/}
               <Route path="chat">
                 <Route index element={<ChatPage />} />
                 <Route path=":id" element={<ChatPage />} />
@@ -79,10 +87,7 @@ function App() {
             </Route>
           </Route>
 
-          <Route path="ovulation" element={<OvulationCal />} />
-          <Route path="caldob" element={<EstimateDoB />} />
-          <Route path="calweight" element={<EstimatedWeight />} />
-          <Route path="kickcount" element={<FetalKick />} />
+          {/* Route lỗi 404 (luôn ở cuối cùng) */}
           <Route path="*" element={<Error404Page />} />
         </Routes>
       </BrowserRouter>
