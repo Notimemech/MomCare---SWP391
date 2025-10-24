@@ -1,15 +1,38 @@
 import { LuClipboardList, LuPen, LuTrash2 } from "react-icons/lu";
+import Swal from "sweetalert2";
+import api from "../../../../libs/api";
+import toast from "react-hot-toast";
 
-export const BabySchedule = ({ vaccines, schedules, setSchedules, setFormData, setIsEditing }) => {
-  const handleDelete = (id) => {
-    if (window.confirm("Xác nhận xóa lịch tiêm này?")) {
-      setSchedules(schedules.filter((s) => s.ScheduleID !== id));
+export const BabySchedule = ({ vaccines, schedules, setSchedules, setFormData, setIsEditing, setScheduleID, setMom }) => {
+  const handleDelete = async (id) => {
+    const result = await Swal.fire({
+      title: "Bạn có chắc muốn xóa không?",
+      text: "Hành động này không thể hoàn tác!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Có",
+      cancelButtonText: "Hủy",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await api.delete(`/schedule/${id}`);
+        toast.success("Xóa lịch tiêm thành công");
+        setSchedules((prev) => prev.filter((s) => s.ScheduleID !== id));
+      } catch (error) {
+        console.error(error);
+        toast.error("Xóa thất bại, vui lòng thử lại!");
+      }
     }
   };
 
-  const handleEdit = (schedule) => {
+  const handleEdit = (schedule, ScheduleID) => {
     setFormData(schedule);
     setIsEditing(true);
+    setScheduleID(ScheduleID);
+    setMom(false);
   };
 
   return (
@@ -71,7 +94,7 @@ export const BabySchedule = ({ vaccines, schedules, setSchedules, setFormData, s
                       <td style={{ display: "flex", justifyContent: "center" }}>
                         <button
                           className="btn btn-sm"
-                          onClick={() => handleEdit(s)}
+                          onClick={() => handleEdit(s, s.ScheduleID)}
                         >
                           <LuPen size={18} />
                         </button>

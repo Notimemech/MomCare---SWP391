@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 // import "bootstrap/dist/css/bootstrap.min.css";
 import { TbVaccine } from "react-icons/tb";
 import { LuPlus } from "react-icons/lu";
 import { CiBookmarkCheck } from "react-icons/ci";
+import { MdCancel } from "react-icons/md";
 import { MomSchedule } from "./Vaccine/MomSchedule";
 import { BabySchedule } from "./Vaccine/BabySchedule";
+import toast from "react-hot-toast";
 
 export const VaccineScheduleList = () => {
   // Fake Vaccine Data
@@ -17,52 +19,20 @@ export const VaccineScheduleList = () => {
   ]);
 
   // Fake Vaccine Schedule Data
-  const [schedules, setSchedules] = useState([
-    {
-      ScheduleID: 1,
-      VaccineID: 1,
-      TargetGroup: "Baby",
-      AgeInWeeks: null,
-      AgeInMonths: 2,
-      TotalDose: 1,
-      DoseNumber: 1,
-      SuggestedDateDays: 10,
-    },
-    {
-      ScheduleID: 2,
-      VaccineID: 2,
-      TargetGroup: "Baby",
-      AgeInWeeks: null,
-      AgeInMonths: 3,
-      TotalDose: 3,
-      DoseNumber: 2,
-      SuggestedDateDays: 30,
-    },
-    {
-      ScheduleID: 3,
-      VaccineID: 3,
-      TargetGroup: "Mom",
-      AgeInWeeks: 32,
-      AgeInMonths: null,
-      TotalDose: 2,
-      DoseNumber: 1,
-      SuggestedDateDays: 20,
-    },
-    {
-      ScheduleID: 4,
-      VaccineID: 4,
-      TargetGroup: "Mom",
-      AgeInWeeks: 39,
-      AgeInMonths: null,
-      TotalDose: 2,
-      DoseNumber: 1,
-      SuggestedDateDays: 50,
-    },
-  ]);
+  const [schedules, setSchedules] = useState([]);
 
   const [isMom, setMom] = useState(true);
   const [showBaby, setShowBaby] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [scheduleID, setScheduleID] = useState(0);
+
+  useEffect(() => {
+    fetch(`${process.env.REACT_APP_API_URL}/schedule`)
+      .then((res) => res.json())
+      .then((result) => {
+        setSchedules(result);
+      });
+  }, [schedules]);
 
   // Form input state
   const [formData, setFormData] = useState({
@@ -87,20 +57,44 @@ export const VaccineScheduleList = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleCancel = () => {
+    setIsEditing(false);
+
+    setFormData({
+      VaccineID: "",
+      TargetGroup: "",
+      AgeInWeeks: "",
+      AgeInMonths: "",
+      TotalDose: "",
+      DoseNumber: "",
+      SuggestedDateDays: "",
+    });
+  };
+
   const handleSubmit = async () => {
     // Kiểm tra hợp lệ
     if (!formData.VaccineID || !formData.TargetGroup || !formData.SuggestedDateDays) {
-      alert("Vui lòng điền đủ thông tin lịch tiêm!");
+      toast.error("Vui lòng điền đủ thông tin lịch tiêm!");
       return;
     }
 
     if (isMom && !formData.AgeInWeeks) {
-      alert("Vui lòng điền đủ thông tin lịch tiêm!");
+      toast.error("Vui lòng điền đủ thông tin lịch tiêm!");
       return;
     }
 
     if (!isMom && !formData.AgeInMonths) {
-      alert("Vui lòng điền đủ thông tin lịch tiêm!");
+      toast.error("Vui lòng điền đủ thông tin lịch tiêm!");
+      return;
+    }
+
+    if (formData.DoseNumber <= 0 || formData.TotalDose <= 0) {
+      toast.error("Không thể điền giá trị < 0");
+      return;
+    }
+
+    if (formData.DoseNumber > formData.TotalDose) {
+      toast.error("Số mũi tiêm không được lớn hơn tổng số mũi!");
       return;
     }
 
@@ -117,7 +111,7 @@ export const VaccineScheduleList = () => {
 
     try {
       if (isEditing) {
-        const res = await fetch(`http://localhost:5000/api/schedule/${schedulePayload.ScheduleID}`, {
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/schedule/${scheduleID}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(schedulePayload),
@@ -127,14 +121,14 @@ export const VaccineScheduleList = () => {
 
         // Cập nhật trong state
         setSchedules((prev) =>
-          prev.map((s) => (s.ScheduleID === schedulePayload.ScheduleID ? schedulePayload : s))
+          prev.map((s) => (s.ScheduleID === scheduleID ? schedulePayload : s))
         );
 
-        alert("Cập nhật lịch tiêm thành công!");
+        toast.success("Cập nhật lịch tiêm thành công!");
         setIsEditing(false);
 
       } else {
-        const res = await fetch("http://localhost:5000/api/schedule", {
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/schedule`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(schedulePayload),
@@ -147,7 +141,7 @@ export const VaccineScheduleList = () => {
         // Cập nhật state local
         setSchedules((prev) => [...prev, newSchedule]);
 
-        alert("Thêm lịch tiêm thành công!");
+        toast.success("Thêm lịch tiêm thành công!");
       }
 
       // Reset form
@@ -162,11 +156,9 @@ export const VaccineScheduleList = () => {
       });
 
     } catch (error) {
-      console.error(error);
-      alert(error.message || "Đã xảy ra lỗi khi lưu lịch tiêm!");
+      toast.success("Đã xảy ra lỗi khi lưu lịch tiêm!");
     }
   };
-
 
   return (
     <div className="table-responsive scrollbar mt-4">
@@ -253,7 +245,7 @@ export const VaccineScheduleList = () => {
                 name="TotalDose"
                 value={formData.TotalDose}
                 onChange={handleChange}
-                placeholder="1"
+                placeholder="VD : 1"
                 min={1}
               />
             </div>
@@ -266,7 +258,7 @@ export const VaccineScheduleList = () => {
                 name="DoseNumber"
                 value={formData.DoseNumber}
                 onChange={handleChange}
-                placeholder="1"
+                placeholder="VD : 1"
                 min={1}
               />
             </div>
@@ -301,9 +293,12 @@ export const VaccineScheduleList = () => {
 
             <div className="d-flex gap-2">
               {isEditing ? (
-                <button className="btn btn-primary d-flex align-items-center gap-2" onClick={handleSubmit}>
-                  <CiBookmarkCheck /> Lưu lịch tiêm
-                </button>
+                <>
+                  <button className="btn btn-primary d-flex align-items-center gap-2" onClick={handleSubmit}>
+                    <CiBookmarkCheck /> Lưu lịch tiêm
+                  </button>
+                  <div className="d-flex align-items-center gap-2" style={{ cursor: "pointer" }} onClick={handleCancel}><MdCancel /> Hủy</div>
+                </>
               ) : (
                 <button className="btn btn-primary d-flex align-items-center gap-2" onClick={handleSubmit}>
                   <LuPlus /> Thêm lịch tiêm
@@ -324,9 +319,25 @@ export const VaccineScheduleList = () => {
       </div>
 
       {showBaby ? (
-        <BabySchedule vaccines={vaccines} schedules={schedules} setSchedules={setSchedules} setFormData={setFormData} setIsEditing={setIsEditing} />
+        <BabySchedule
+          vaccines={vaccines}
+          schedules={schedules}
+          setSchedules={setSchedules}
+          setFormData={setFormData}
+          setIsEditing={setIsEditing}
+          setScheduleID={setScheduleID}
+          setMom={setMom}
+        />
       ) : (
-        <MomSchedule vaccines={vaccines} schedules={schedules} setSchedules={setSchedules} setFormData={setFormData} setIsEditing={setIsEditing} />
+        <MomSchedule
+          vaccines={vaccines}
+          schedules={schedules}
+          setSchedules={setSchedules}
+          setFormData={setFormData}
+          setIsEditing={setIsEditing}
+          setScheduleID={setScheduleID}
+          setMom={setMom}
+        />
       )}
 
     </div>
