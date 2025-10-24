@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 // import "bootstrap/dist/css/bootstrap.min.css";
 import { TbVaccine } from "react-icons/tb";
-import { LuClipboardList } from "react-icons/lu";
+import { LuPlus } from "react-icons/lu";
+import { CiBookmarkCheck } from "react-icons/ci";
+import { MomSchedule } from "./Vaccine/MomSchedule";
+import { BabySchedule } from "./Vaccine/BabySchedule";
 
 export const VaccineScheduleList = () => {
   // Fake Vaccine Data
@@ -20,17 +23,17 @@ export const VaccineScheduleList = () => {
       VaccineID: 1,
       TargetGroup: "Baby",
       AgeInWeeks: null,
-      AgeInMonths: 0,
+      AgeInMonths: 2,
       TotalDose: 1,
       DoseNumber: 1,
-      SuggestedDateDays: 0,
+      SuggestedDateDays: 10,
     },
     {
       ScheduleID: 2,
       VaccineID: 2,
       TargetGroup: "Baby",
       AgeInWeeks: null,
-      AgeInMonths: 1,
+      AgeInMonths: 3,
       TotalDose: 3,
       DoseNumber: 2,
       SuggestedDateDays: 30,
@@ -43,11 +46,23 @@ export const VaccineScheduleList = () => {
       AgeInMonths: null,
       TotalDose: 2,
       DoseNumber: 1,
-      SuggestedDateDays: null,
+      SuggestedDateDays: 20,
+    },
+    {
+      ScheduleID: 4,
+      VaccineID: 4,
+      TargetGroup: "Mom",
+      AgeInWeeks: 39,
+      AgeInMonths: null,
+      TotalDose: 2,
+      DoseNumber: 1,
+      SuggestedDateDays: 50,
     },
   ]);
 
   const [isMom, setMom] = useState(true);
+  const [showBaby, setShowBaby] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
 
   // Form input state
   const [formData, setFormData] = useState({
@@ -72,47 +87,89 @@ export const VaccineScheduleList = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Add new schedule
-  const handleAdd = () => {
-    if (!formData.VaccineID || !formData.TargetGroup) {
-      alert("Vui lòng chọn Vaccine và nhóm đối tượng!");
+  const handleSubmit = async () => {
+    // Kiểm tra hợp lệ
+    if (!formData.VaccineID || !formData.TargetGroup || !formData.SuggestedDateDays) {
+      alert("Vui lòng điền đủ thông tin lịch tiêm!");
       return;
     }
 
-    const newSchedule = {
-      ScheduleID: schedules.length + 1,
+    if (isMom && !formData.AgeInWeeks) {
+      alert("Vui lòng điền đủ thông tin lịch tiêm!");
+      return;
+    }
+
+    if (!isMom && !formData.AgeInMonths) {
+      alert("Vui lòng điền đủ thông tin lịch tiêm!");
+      return;
+    }
+
+    // Chuẩn hóa dữ liệu gửi đi
+    const schedulePayload = {
       VaccineID: parseInt(formData.VaccineID),
       TargetGroup: formData.TargetGroup,
       AgeInWeeks: formData.AgeInWeeks ? parseInt(formData.AgeInWeeks) : null,
       AgeInMonths: formData.AgeInMonths ? parseInt(formData.AgeInMonths) : null,
       TotalDose: formData.TotalDose ? parseInt(formData.TotalDose) : 1,
       DoseNumber: formData.DoseNumber ? parseInt(formData.DoseNumber) : 1,
-      SuggestedDateDays: formData.SuggestedDateDays
-        ? parseInt(formData.SuggestedDateDays)
-        : null,
+      SuggestedDateDays: formData.SuggestedDateDays ? parseInt(formData.SuggestedDateDays) : null,
     };
 
-    setSchedules([...schedules, newSchedule]);
-    setFormData({
-      VaccineID: "",
-      TargetGroup: "",
-      AgeInWeeks: "",
-      AgeInMonths: "",
-      TotalDose: "",
-      DoseNumber: "",
-      SuggestedDateDays: "",
-    });
-  };
+    try {
+      if (isEditing) {
+        const res = await fetch(`http://localhost:5000/api/schedule/${schedulePayload.ScheduleID}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(schedulePayload),
+        });
 
-  // Delete schedule
-  const handleDelete = (id) => {
-    if (window.confirm("Xác nhận xóa lịch tiêm này?")) {
-      setSchedules(schedules.filter((s) => s.ScheduleID !== id));
+        if (!res.ok) throw new Error("Cập nhật lịch tiêm thất bại!");
+
+        // Cập nhật trong state
+        setSchedules((prev) =>
+          prev.map((s) => (s.ScheduleID === schedulePayload.ScheduleID ? schedulePayload : s))
+        );
+
+        alert("Cập nhật lịch tiêm thành công!");
+        setIsEditing(false);
+
+      } else {
+        const res = await fetch("http://localhost:5000/api/schedule", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(schedulePayload),
+        });
+
+        if (!res.ok) throw new Error("Thêm lịch tiêm thất bại!");
+
+        const newSchedule = await res.json();
+
+        // Cập nhật state local
+        setSchedules((prev) => [...prev, newSchedule]);
+
+        alert("Thêm lịch tiêm thành công!");
+      }
+
+      // Reset form
+      setFormData({
+        VaccineID: "",
+        TargetGroup: "",
+        AgeInWeeks: "",
+        AgeInMonths: "",
+        TotalDose: "",
+        DoseNumber: "",
+        SuggestedDateDays: "",
+      });
+
+    } catch (error) {
+      console.error(error);
+      alert(error.message || "Đã xảy ra lỗi khi lưu lịch tiêm!");
     }
   };
 
+
   return (
-    <div className="container mt-4" style={{ paddingTop: "100px" }}>
+    <div className="table-responsive scrollbar mt-4">
       {/* --- Form thêm lịch --- */}
       <div className="card mb-4 shadow-sm">
         <div className="card-header bg-success text-white">
@@ -131,6 +188,7 @@ export const VaccineScheduleList = () => {
                 name="VaccineID"
                 value={formData.VaccineID}
                 onChange={handleChange}
+                required
               >
                 <option value="" className="text-center">-- Chọn Vaccine --</option>
                 {vaccines.map((v) => (
@@ -170,7 +228,6 @@ export const VaccineScheduleList = () => {
                   placeholder="VD : Tuần thai thứ 28"
                   min={1}
                   max={42}
-                  required
                 />
               </div>
             ) : (
@@ -184,7 +241,6 @@ export const VaccineScheduleList = () => {
                   onChange={handleChange}
                   placeholder="VD : Tháng thứ 6"
                   min={1}
-                  required
                 />
               </div>
             )}
@@ -199,7 +255,6 @@ export const VaccineScheduleList = () => {
                 onChange={handleChange}
                 placeholder="1"
                 min={1}
-                required
               />
             </div>
 
@@ -213,7 +268,6 @@ export const VaccineScheduleList = () => {
                 onChange={handleChange}
                 placeholder="1"
                 min={1}
-                required
               />
             </div>
 
@@ -228,7 +282,6 @@ export const VaccineScheduleList = () => {
                   onChange={handleChange}
                   placeholder="VD : 30 ngày kể từ ngày mang thai"
                   min={1}
-                  required
                 />
               </div>
             ) : (
@@ -242,95 +295,40 @@ export const VaccineScheduleList = () => {
                   onChange={handleChange}
                   placeholder="VD : 30 ngày ngày kể từ ngày sinh"
                   min={1}
-                  required
                 />
               </div>
             )}
 
-
-            <div className="col-md-1 text-end">
-              <button className="btn btn-primary w-100" onClick={handleAdd}>
-                Thêm
-              </button>
+            <div className="d-flex gap-2">
+              {isEditing ? (
+                <button className="btn btn-primary d-flex align-items-center gap-2" onClick={handleSubmit}>
+                  <CiBookmarkCheck /> Lưu lịch tiêm
+                </button>
+              ) : (
+                <button className="btn btn-primary d-flex align-items-center gap-2" onClick={handleSubmit}>
+                  <LuPlus /> Thêm lịch tiêm
+                </button>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* --- Danh sách lịch tiêm --- */}
-      <div className="card shadow-sm">
-        <div className="card-header bg-info text-white">
-          <div style={{ display: "flex", gap: "10px", alignItems: "center", justifyContent: "center" }}>
-            <LuClipboardList />
-            <span>Danh sách lịch tiêm</span>
-          </div>
-        </div>
-        <div className="card-body p-0">
-          <table className="table mb-0">
-            <thead className="table-info">
-              <tr>
-                <th>ID</th>
-                <th>Vaccine</th>
-                <th>Đối tượng</th>
-                <th>Tuần thai</th>
-                <th>Tháng tuổi</th>
-                <th>Tổng mũi</th>
-                <th>Mũi số</th>
-                <th>Ngày đề xuất</th>
-                <th>Hành động</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...schedules]
-                .sort((a, b) => a.SuggestedDateDays - b.SuggestedDateDays)
-                .map((s, index) => {
-                  const vaccine = vaccines.find((v) => v.VaccineID === s.VaccineID);
-
-                  function addDays(daysToAdd) {
-                    const result = new Date();
-                    result.setDate(result.getDate() + daysToAdd);
-
-                    const day = String(result.getDate()).padStart(2, '0');
-                    const month = String(result.getMonth() + 1).padStart(2, '0');
-                    const year = result.getFullYear();
-
-                    return `${day}/${month}/${year}`;
-                  }
-
-
-                  return (
-                    <tr key={s.ScheduleID}>
-                      <td>{index + 1}</td>
-                      <td>{vaccine?.VaccineName}</td>
-                      <td>{s.TargetGroup === "Mom" ? "Mẹ bầu" : "Bé sau sinh"}</td>
-                      <td>{s.AgeInWeeks || "-"}</td>
-                      <td>{s.AgeInMonths || "-"}</td>
-                      <td>{s.TotalDose}</td>
-                      <td>{s.DoseNumber}</td>
-                      {/* <td>{s.SuggestedDateDays || "-"}</td> */}
-                      <td>{addDays(s.SuggestedDateDays) || "-"}</td>
-                      <td>
-                        <button
-                          className="btn btn-sm btn-danger text-white"
-                          onClick={() => handleDelete(s.ScheduleID)}
-                        >
-                          Xóa
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              {schedules.length === 0 && (
-                <tr>
-                  <td colSpan="9" className="text-center text-muted py-3">
-                    Chưa có lịch tiêm nào.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+      <div className="d-flex gap-2" style={{ marginBottom: "30px" }}>
+        <button
+          className="btn btn-outline-secondary"
+          onClick={() => setShowBaby(!showBaby)}
+        >
+          {showBaby ? "Xem lịch tiêm của mẹ" : "Xem lịch tiêm của bé"}
+        </button>
       </div>
+
+      {showBaby ? (
+        <BabySchedule vaccines={vaccines} schedules={schedules} setSchedules={setSchedules} setFormData={setFormData} setIsEditing={setIsEditing} />
+      ) : (
+        <MomSchedule vaccines={vaccines} schedules={schedules} setSchedules={setSchedules} setFormData={setFormData} setIsEditing={setIsEditing} />
+      )}
+
     </div>
   );
 };

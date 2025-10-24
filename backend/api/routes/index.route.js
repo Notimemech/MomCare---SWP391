@@ -12,8 +12,11 @@ const profile = require("./profile.route");
 const favoriteRoutes = require("./favorite.route");
 const commentRoutes = require("./comment.route");
 
+const vaccineScheduleRoutes = require("./schedule.route");
+
 module.exports = (app) => {
   const version = "/api";
+
   app.use(version + "/qa", qaRoute);
   
   app.use(version + "/blog", blogRoutes);
@@ -37,5 +40,7 @@ module.exports = (app) => {
   app.use(version + "/comments", commentRoutes);
 
   app.use(version + "/profile", profile);
+
+  app.use(version + "/schedule", vaccineScheduleRoutes);
 
 };

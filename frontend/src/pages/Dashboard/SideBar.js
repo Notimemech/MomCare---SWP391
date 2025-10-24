@@ -1,6 +1,6 @@
 import React from "react";
 
-import { LuLogOut, LuSettings, LuPen, LuUser, LuFolder, LuMessagesSquare, LuHeart } from "react-icons/lu";
+import { LuLogOut, LuSettings, LuPen, LuUser, LuFolder, LuMessagesSquare, LuHeart, LuCalendar } from "react-icons/lu";
 
 const SideBar = ({ onSelectedType, selectedType }) => {
   const handleClick = (type) => {
@@ -64,6 +64,15 @@ const SideBar = ({ onSelectedType, selectedType }) => {
         >
           <LuHeart className="me-2" />
           Favorite
+        </button>
+        <button
+          onClick={() => handleClick("VaccineSchedule")}
+          className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
+            selectedType === "VaccineSchedule" ? "active bg-primary-50" : ""
+          }`}
+        >
+          <LuCalendar className="me-2" />
+          VaccineSchedule
         </button>
         <button
           onClick={() => {

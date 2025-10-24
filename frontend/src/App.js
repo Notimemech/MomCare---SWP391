@@ -24,13 +24,10 @@ import { FavoritePage } from "./components/Favorite/FavoritePage";
 import { EstimateDoB } from "./pages/Service/EstimatedDoB";
 import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
 
-import { FetalKick } from "./pages/Service/FetalKick";
-
 import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
-import { VaccineScheduleList } from "./pages/Dashboard/components/VaccineScheduleList";
 
 function App() {
   return (
@@ -63,7 +60,6 @@ function App() {
               {/* Route Dashboard (cho Admin, cũng dùng LayoutDefault) */}
               <Route element={<ProtectedAdminRoute />}>
                 <Route path="dashboard" element={<DashboardPage />} />
-                <Route path="vc" element={<VaccineScheduleList />} />
               </Route>
 
               <Route path="ovulation" element={<OvulationCal />} />
