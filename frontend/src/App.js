@@ -7,8 +7,6 @@ import { Error404Page } from "./pages/Error/Error404";
 import { CategoryPage } from "./pages/Category/Category";
 import { UserPage } from "./pages/User/User";
 import { ProfilePage } from "./pages/User/Profile";
-
-
 import ForumList from "./pages/Forum/ForumList";
 import ForumDetail from "./pages/Forum/ForumDetail";
 import { BlogGrid } from "./pages/Blog/BlogGrid";
@@ -19,23 +17,23 @@ import { DashboardPage } from "./pages/Dashboard/DashboardPage";
 import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
 import { ChatPage } from "./pages/Chat/ChatPage";
-
 import { FavoritePage } from "./components/Favorite/FavoritePage";
-
 import { EstimateDoB } from "./pages/Service/EstimatedDoB";
 import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
-
 import { FetalKick } from "./pages/Service/FetalKick";
-
 import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
+
+
+import { SearchResultsPage } from "./pages/Blog/SearchResults";
 import { TermOfUse } from "./pages/Policy/TermOfUse";
 import { Policy } from "./pages/Policy/Policy";
 import { EditorialPolicy } from "./pages/Policy/EditorialPolicy";
 import { QA } from "./pages/Policy/QA";
 import { Standard } from "./pages/Policy/Standard";
+
 
 function App() {
   return (
@@ -58,25 +56,27 @@ function App() {
             <Route path="/forum" element={<ForumList />} />
             <Route path="/forum/:id" element={<ForumDetail />} />
             <Route path="services" element={<ServicePage />} />
+
+            {/* --- PHẦN ROUTE ĐÃ GỘP TỪ 2 NHÁNH --- */}
+            {/* Route từ nhánh dev */}
             <Route path="/term" element={<TermOfUse />} />
             <Route path="/policy" element={<Policy />} />
             <Route path="/editorial" element={<EditorialPolicy />} />
             <Route path="/qa" element={<QA />} />
             <Route path="/standard" element={<Standard />} />
+            {/* Route từ nhánh của bạn */}
+            <Route path="search" element={<SearchResultsPage />} />
+            {/* --- KẾT THÚC PHẦN GỘP --- */}
 
             {/* Các route CẦN ĐĂNG NHẬP và dùng LayoutDefault */}
             <Route element={<ProtectedRoute />}>
               <Route path="profile" element={<ProfilePage />} />
-
-              
               <Route path="my-favorites" element={<FavoritePage />} />
-
               {/* Route Dashboard (cho Admin, cũng dùng LayoutDefault) */}
               <Route element={<ProtectedAdminRoute />}>
                 <Route path="dashboard" element={<DashboardPage />} />
               </Route>
             </Route>
-            
           </Route>
 
           {/* Các route CẦN ĐĂNG NHẬP nhưng dùng LayoutDefaultChat */}
@@ -93,7 +93,7 @@ function App() {
             </Route>
           </Route>
 
-          {/*  FetalKick (kickcount) */}
+          {/* FetalKick (kickcount) */}
           <Route path="ovulation" element={<OvulationCal />} />
           <Route path="caldob" element={<EstimateDoB />} />
           <Route path="calweight" element={<EstimatedWeight />} />

@@ -4,7 +4,11 @@ const database = require("../config/database");
 /**
  * Lấy danh sách blog có thể lọc và sắp xếp
  */
-module.exports.getBlogsFiltered = async (category = "all", sort = "desc") => {
+module.exports.getBlogsFiltered = async (
+  category = "all",
+  sort = "desc",
+  keyword = ""
+) => {
   const pool = await database.connect();
   const request = pool.request();
 
@@ -27,6 +31,12 @@ module.exports.getBlogsFiltered = async (category = "all", sort = "desc") => {
   if (category && category !== "all") {
     query += ` AND c.CategoryID = @category `;
     request.input("category", sql.Int, parseInt(category, 10));
+  }
+
+  // Thêm logic tìm kiếm
+  if (keyword && keyword.trim() !== "") {
+    query += ` AND c.Title LIKE @keyword `; // Tìm kiếm theo Tiêu đề
+    request.input("keyword", sql.NVarChar, `%${keyword}%`); // %keyword%
   }
 
   // Sắp xếp theo tham số sort
