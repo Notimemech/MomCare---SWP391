@@ -30,7 +30,7 @@ import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
-
+import { SearchResultsPage } from "./pages/Blog/SearchResults";
 function App() {
   return (
     <>
@@ -49,6 +49,13 @@ function App() {
             <Route path="users" element={<UserPage />} />
             <Route path="blog" element={<BlogGrid />} />
             <Route path="blog/:id" element={<BlogDetails />} />
+            <Route path="/forum" element={<ForumList />} />
+            <Route path="/forum/:id" element={<ForumDetail />} />
+            <Route path="services" element={<ServicePage />} />
+
+            {/* Thêm route cho trang tìm kiếm */}
+            <Route path="search" element={<SearchResultsPage />} />
+
             <Route path="/forum" element={<ForumList />} />
             <Route path="/forum/:id" element={<ForumDetail />} />
             <Route path="services" element={<ServicePage />} />
