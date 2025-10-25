@@ -17,6 +17,11 @@ export const ServicePage = () => {
       link: "caldob", 
       image: "https://cdn.marrybaby.vn/wp-content/uploads/2021/10/Due-Date.png",
       title: "Công cụ tính ngày dự sinh" 
+    },
+    { 
+      link: "schedule", 
+      image: "https://cdn.marrybaby.vn/wp-content/uploads/2024/11/Health-Tools-bbvacine-4x.png",
+      title: "Công cụ theo dõi lịch tiêm chủng cho bé" 
     }
   ];
 

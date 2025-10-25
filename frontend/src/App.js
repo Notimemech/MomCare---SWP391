@@ -28,6 +28,7 @@ import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
+import { VaccineScheduleCal } from "./pages/Service/VaccineScheduleCal";
 
 function App() {
   return (
@@ -65,6 +66,7 @@ function App() {
               <Route path="ovulation" element={<OvulationCal />} />
               <Route path="caldob" element={<EstimateDoB />} />
               <Route path="calweight" element={<EstimatedWeight />} />
+              <Route path="schedule" element={<VaccineScheduleCal />} />
             </Route>
 
           </Route>

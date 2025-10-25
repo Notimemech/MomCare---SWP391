@@ -23359,7 +23359,8 @@ button.button-logingg {
   margin-bottom: 3px;
 }
 
-.form-section input {
+.form-section input,
+.form-section select {
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 8px;
@@ -23367,7 +23368,8 @@ button.button-logingg {
   transition: all 0.3s ease;
 }
 
-.form-section input:focus {
+.form-section input:focus,
+.form-section select:focus {
   border-color: #ff8eb5;
   box-shadow: 0 0 0 3px rgba(255, 182, 203, 0.3);
 }
@@ -24161,4 +24163,26 @@ button.button-logingg {
 .kick-info span {
   color: #1a237e;
   font-weight: bold;
+}
+
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  background-color: #888;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.timeline-line {
+  flex-grow: 1;
+  height: 2px;
+  background-color: #ddd;
+}
+
+.timeline-dot-small {
+  width: 6px;
+  height: 6px;
+  background-color: #aaa;
+  border-radius: 50%;
+  display: inline-block;
 }
