@@ -9,7 +9,9 @@ export const EstimateDoB = () => {
   const [pregnancyWeeks, setPregnancyWeeks] = useState(null);
   const [openInfo, setOpenInfo] = useState([]);
   const [embryoAge, setEmbryoAge] = useState(3);
-  const {infoUser} = useAuth();
+  const { infoUser } = useAuth();
+  const [conceptionDate, setConceptionDate] = useState(null);
+
   // Cho phép mở nhiều phần accordion
   const toggleInfo = (id) => {
     setOpenInfo((prev) =>
@@ -22,11 +24,14 @@ export const EstimateDoB = () => {
     if (!inputDate) return;
     const date = parseISO(inputDate);
     let dueDate;
+    let conceptionDate;
 
     switch (method) {
       case "period":
         // Ngày dự sinh = ngày đầu kỳ kinh cuối + 280 ngày
         dueDate = addDays(date, 280 - (28 - cycleLength));
+        // Ngày thụ thai ước tính
+        conceptionDate = addDays(date, cycleLength - 14);
         break;
       case "conception":
         // Ngày dự sinh = ngày thụ thai + 266 ngày
@@ -42,6 +47,7 @@ export const EstimateDoB = () => {
 
     // Định dạng kết quả để hiển thị
     const formattedDueDate = format(dueDate, "dd/MM/yyyy");
+    const formattedConceptionDate = format(conceptionDate, "dd/MM/yyyy");
     setResult(formattedDueDate);
 
     // Tính số tuần thai hiện tại
@@ -50,19 +56,19 @@ export const EstimateDoB = () => {
     if (weeks < 0) weeks = 0;
     setPregnancyWeeks(weeks);
 
+    setConceptionDate(formattedConceptionDate);
     //  Gửi dữ liệu lên backend để lưu
     try {
       const response = await fetch("http://localhost:5000/api/profile/save", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-    UserID: infoUser?.UserID,
-    PregnancyStartDate: format(date, "yyyy-MM-dd"),
-    DueDate: format(dueDate, "yyyy-MM-dd"),
-    CurrentStage: `Tuần thứ ${weeks}`,
-  }),
-});
-
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          UserID: infoUser?.UserID,
+          PregnancyStartDate: format(date, "yyyy-MM-dd"),
+          DueDate: format(dueDate, "yyyy-MM-dd"),
+          CurrentStage: `Tuần thứ ${weeks}`,
+        }),
+      });
 
       const data = await response.json();
       console.log(" Lưu profile:", data);
@@ -78,9 +84,9 @@ export const EstimateDoB = () => {
       <div className="header-section">
         <h2>Công cụ tính ngày dự sinh</h2>
         <p>
-          Hãy sử dụng công cụ này để ước tính ngày dự sinh của bạn.
-          Kết quả chỉ mang tính chất tham khảo — hầu hết mẹ bầu sinh trong vòng
-          một tuần trước hoặc sau ngày này.
+          Hãy sử dụng công cụ này để ước tính ngày dự sinh của bạn. Kết quả chỉ
+          mang tính chất tham khảo — hầu hết mẹ bầu sinh trong vòng một tuần
+          trước hoặc sau ngày này.
         </p>
       </div>
 
@@ -142,7 +148,7 @@ export const EstimateDoB = () => {
                   checked={embryoAge === 5}
                   onChange={() => setEmbryoAge(5)}
                 />
-                5 - Ngày chuyển phôi  
+                5 - Ngày chuyển phôi
               </label>
             </div>
           )}
@@ -174,6 +180,8 @@ export const EstimateDoB = () => {
                   {pregnancyWeeks ? `${pregnancyWeeks} tuần` : "1 tuần"}
                 </span>
               </p>
+              <p>Ngày bắt đầu mang thai ước tính:</p>
+              <h4 className="due-date-text">{conceptionDate}</h4>
               <p>Ngày dự sinh của bạn là</p>
               <h4 className="due-date-text">{result}</h4>
             </div>
@@ -194,8 +202,19 @@ export const EstimateDoB = () => {
           {openInfo.includes("period") && (
             <div className="info-body open">
               <p>
-                Hầu hết các trường hợp mang thai kéo dài khoảng 40 tuần...
-                (phần mô tả giữ nguyên như bạn đã có)
+                Hầu hết các trường hợp mang thai kéo dài khoảng 40 tuần (hoặc 38
+                tuần kể từ khi thụ thai). Vì vậy, cách tốt nhất để ước tính ngày
+                dự sinh là đếm 40 tuần hoặc 280 ngày, kể từ ngày đầu tiên của kỳ
+                kinh nguyệt cuối. Một cách khác là lấy ngày đầu tiên của kỳ kinh
+                nguyệt cuối cùng, trừ đi ba tháng và cộng 7 ngày. Điều kiện để
+                áp dụng tính ngày dự sanh theo kỳ kinh nguyệt cuối đó là chu kỳ
+                kinh nguyệt phải đều, chu kỳ 28 ngày và nhớ rõ ngày kinh cuối.
+                Vì vậy, nếu kỳ kinh cuối của bạn bắt đầu vào ngày 11-4-2020, bạn
+                sẽ trừ ngược lại ba tháng là ngày 11-1-2020, sau đó cộng thêm 7
+                ngày, có nghĩa là ngày dự sinh của bạn sẽ là ngày 18-1-2021. Đây
+                là cách bác sĩ sẽ ước tính ngày dự sinh cho các mẹ bầu. Nhưng
+                hãy nhớ rằng sẽ rất bình thường nếu bạn sinh sớm hay trễ một
+                tuần so với ngày dự kiến.
               </p>
             </div>
           )}
@@ -209,7 +228,16 @@ export const EstimateDoB = () => {
           </div>
           {openInfo.includes("conception") && (
             <div className="info-body open">
-              <p>Phần mô tả về cách tính ngày thụ thai...</p>
+              <p>
+                Cách tính tuổi thai theo ngày quan hệ áp dụng cho các cặp đôi
+                nhớ chính xác ngày quan hệ, người nữ có chu kỳ kinh nguyệt đều
+                và xác định được ngày rụng trứng. Nguyên do là tinh trùng có thể
+                sống trong cơ thể nữ giới 5 ngày nhưng trứng sau khi rụng chỉ
+                sống được 1 ngày. Tinh trùng chỉ có thể thụ tinh cho trứng trong
+                khoảng thời gian này. Theo cách tính này thì ngày đầu tiên của
+                tuổi thai sẽ được tính bắt đầu vào ngày quan hệ có rụng trứng
+                rồi cộng thêm 38 tuần (tức là 266 ngày).
+              </p>
             </div>
           )}
         </div>
@@ -222,7 +250,17 @@ export const EstimateDoB = () => {
           </div>
           {openInfo.includes("ivf") && (
             <div className="info-body open">
-              <p>Phần mô tả về cách tính IVF...</p>
+              <p>
+                Việc tính tuần thai và ngày dự sinh khi thụ tinh nhân tạo sẽ
+                chính xác hơn so với thụ thai bình thường. Điều này là do đã xác
+                định được chính xác ngày cấy phôi hoặc ngày rụng trứng. Ngày dự
+                sinh khi thụ tinh trong ống nghiệm sẽ được tính bằng cách cộng
+                thêm 38 tuần (tức là 266 ngày) kể từ khi trứng được thụ tinh.
+                Một cách tính khác là vẫn cộng thêm 38 tuần nhưng sẽ trừ đi số
+                ngày mà phôi được cấy vào (được thụ tinh, tức tại thời điểm đưa
+                phôi vào buồng tử cung). Nếu phôi đã được 3 ngày tuổi thì trừ đi
+                3 ngày, và 5 ngày tuổi thì trừ đi 5 ngày.
+              </p>
             </div>
           )}
         </div>
@@ -247,7 +285,9 @@ export const EstimateDoB = () => {
         </div>
 
         <div className="note">
-          Kết quả chỉ mang tính tham khảo. Hãy tham khảo ý kiến bác sĩ để có tư vấn chính xác nhất.
+          Công cụ tính ngày dự sinh chỉ mang tính chất tham khảo, không thay thế
+          cho việc cung cấp lời khuyên, chẩn đoán hoặc điều trị y khoa. Hãy tham
+          khảo ý kiến bác sĩ để có tư vấn chính xác nhất.
         </div>
       </div>
     </div>
