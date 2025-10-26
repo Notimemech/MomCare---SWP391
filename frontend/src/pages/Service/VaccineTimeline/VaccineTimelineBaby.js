@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect } from "react";
 import { Container, Row, Col, Card, Badge, Form } from "react-bootstrap";
 import { FaExclamationCircle, FaClock, FaCheck } from "react-icons/fa";
 import api from "../../../libs/api";
-import { useAuth } from "../../../hooks/useAuth";
 import { Link } from "react-router-dom";
 
 export default function VaccineTimelineBaby({ schedules, babyInfo }) {
@@ -53,9 +52,8 @@ export default function VaccineTimelineBaby({ schedules, babyInfo }) {
   const [records, setRecords] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [showExpert, setShowExpert] = useState(false);
-  const [selectedVaccine, setSelectedVaccine] = useState(null);
+  const [selectedVaccine, setSelectedVaccine] = useState({});
   const [injectedDate, setInjectedDate] = useState("");
-  const { infoUser } = useAuth();
 
   const fetchRecords = async () => {
     try {
@@ -65,11 +63,12 @@ export default function VaccineTimelineBaby({ schedules, babyInfo }) {
       alert("Không thể tải lịch sử tiêm!");
     }
   };
+
   useEffect(() => {
     if (babyInfo.BabyID) {
       fetchRecords();
     }
-  }, [infoUser]);
+  }, [babyInfo.BabyID]);
 
   // Gộp thông tin vaccine
   let timeline = schedules.map((schedule) => {
@@ -98,11 +97,11 @@ export default function VaccineTimelineBaby({ schedules, babyInfo }) {
     const groups = {};
 
     injectedList.forEach((item) => {
-      const week = item.AgeInWeeks;
-      if (!groups[week]) {
-        groups[week] = [];
+      const month = item.AgeInMonths;
+      if (!groups[month]) {
+        groups[month] = [];
       }
-      groups[week].push(item);
+      groups[month].push(item);
     });
 
     // Chuyển object thành mảng
@@ -132,7 +131,7 @@ export default function VaccineTimelineBaby({ schedules, babyInfo }) {
     try {
       await api.post("/record", {
         ScheduleID: selectedVaccine.ScheduleID,
-        UserID: infoUser?.UserID,
+        BabyID: babyInfo.BabyID,
         Status: "Đã tiêm",
         InjectedDate: injectedDate,
       });
@@ -156,9 +155,16 @@ export default function VaccineTimelineBaby({ schedules, babyInfo }) {
   };
 
   // Chuyển dd/mm/yyyy về chuẩn yyyy-mm-dd
-  const parseDateDMY = (str) => {
-    const [day, month, year] = str.split("/").map(Number);
-    return new Date(year, month - 1, day);
+  const parseDateDMY = (dateString) => {
+    if (!dateString || typeof dateString !== "string" || !dateString.includes("/")) {
+      return null;
+    }
+
+    const [day, month, year] = dateString.split("/").map(Number);
+    const date = new Date(year, month - 1, day);
+
+    if (isNaN(date)) return null;
+    return date;
   };
 
   // Hàm kiểm tra trạng thái (so sánh với ngày hiện tại)
@@ -182,7 +188,7 @@ export default function VaccineTimelineBaby({ schedules, babyInfo }) {
         <Row key={index} className="mb-4">
           {/* Cột trái */}
           <Col md={2} className="d-flex align-items-start">
-            <h5 className="fw-bold">Tuần {group.age}</h5>
+            <h5 className="fw-bold">{group.age} tháng</h5>
           </Col>
 
           {/* Cột phải */}
