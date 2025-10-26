@@ -61,11 +61,10 @@ export default function VaccineTimelineMom({ schedules, inputDate }) {
 
   const fetchRecords = async () => {
     try {
-      const res = await api.get(`/record/${infoUser?.UserID}`);
+      const res = await api.get(`/record/mom/${infoUser?.UserID}`);
       setRecords(res);
     } catch (error) {
-      console.error("❌ Lỗi khi tải danh mục:", error);
-      alert("Không thể tải danh mục!");
+      alert("Không thể tải lịch sử tiêm!");
     }
   };
   useEffect(() => {

@@ -1,8 +1,8 @@
 const sql = require("mssql");
 const database = require("../config/database");
 
-// Lấy tất cả lịch sử tiêm theo ID
-module.exports.getRecordsById = async (id) => {
+// Lấy tất cả lịch sử tiêm theo ID của mẹ
+module.exports.getRecordsByMomId = async (id) => {
   const pool = await database.connect();
   const query = `
     WITH Ranked AS (
@@ -22,6 +22,31 @@ module.exports.getRecordsById = async (id) => {
   `;
   const result = await pool.request()
     .input("UserID", sql.Int, id)
+    .query(query);
+  return result.recordset;
+};
+
+// Lấy tất cả lịch sử tiêm theo ID của bé
+module.exports.getRecordsByBabyId = async (id) => {
+  const pool = await database.connect();
+  const query = `
+    WITH Ranked AS (
+        SELECT 
+            vr.*,
+            ROW_NUMBER() OVER (
+                PARTITION BY vr.ScheduleID 
+                ORDER BY vr.RecordID DESC
+            ) AS rn
+        FROM VaccinationRecord vr
+        WHERE vr.BabyID = @BabyID
+    )
+    SELECT *
+    FROM Ranked
+    WHERE rn = 1
+    ORDER BY ScheduleID DESC;
+  `;
+  const result = await pool.request()
+    .input("BabyID", sql.Int, id)
     .query(query);
   return result.recordset;
 };

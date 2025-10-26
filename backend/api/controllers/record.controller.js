@@ -1,12 +1,24 @@
 const RecordModel = require("../models/recordModel")
 
-// [GET] /api/record/:id
-module.exports.getById = async (req, res) => {
+// [GET] /api/record/mom/:id
+module.exports.getByMomId = async (req, res) => {
   try {
-    const schedule = await RecordModel.getRecordsById(req.params.id);
-    if (!schedule) return res.status(404).json({ message: "Không tìm thấy lịch sử tiêm" });
+    const record = await RecordModel.getRecordsByMomId(req.params.id);
+    if (!record) return res.status(404).json({ message: "Không tìm thấy lịch sử tiêm của mẹ" });
 
-    return res.json(schedule);
+    return res.json(record);
+  } catch (err) {
+    return res.json({ code: 400, message: "Thất bại!" });
+  }
+};
+
+// [GET] /api/record/baby/:id
+module.exports.getByBabyId = async (req, res) => {
+  try {
+    const record = await RecordModel.getRecordsByBabyId(req.params.id);
+    if (!record) return res.status(404).json({ message: "Không tìm thấy lịch sử tiêm của bé" });
+
+    return res.json(record);
   } catch (err) {
     return res.json({ code: 400, message: "Thất bại!" });
   }
@@ -16,7 +28,7 @@ module.exports.getById = async (req, res) => {
 module.exports.create = async (req, res) => {
   try {
     const newId = await RecordModel.createRecord(req.body);
-    
+
     const newRecord = await RecordModel.getRecordsById(newId.ScheduleID);
 
     return res.json(newRecord);

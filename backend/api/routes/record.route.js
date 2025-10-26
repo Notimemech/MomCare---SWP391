@@ -2,7 +2,9 @@ const express = require("express");
 const router = express.Router();
 const recordController = require("../controllers/record.controller");
 
-router.get("/:id", recordController.getById);
+router.get("/mom/:id", recordController.getByMomId);
+
+router.get("/baby/:id", recordController.getByBabyId);
 
 router.post("/", recordController.create);
 

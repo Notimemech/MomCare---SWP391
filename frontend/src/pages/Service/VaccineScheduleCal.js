@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import api from "../../libs/api";
 import VaccineTimelineMom from "./VaccineTimeline/VaccineTimelineMom";
+import VaccineTimelineBaby from "./VaccineTimeline/VaccineTimelineBaby";
 
 export const VaccineScheduleCal = () => {
   const [method, setMethod] = useState("Mom");
@@ -136,6 +137,10 @@ export const VaccineScheduleCal = () => {
 
       {timeline && method === "Mom" && (
         <VaccineTimelineMom schedules={schedules} inputDate={inputDate} />
+      )}
+
+      {timeline && method === "Baby" && (
+        <VaccineTimelineBaby schedules={schedules} babyInfo={babyInfo} />
       )}
     </div>
   )
