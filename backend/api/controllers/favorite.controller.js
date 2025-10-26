@@ -90,3 +90,27 @@ module.exports.getAllFavorites = async (req, res) => {
     return res.status(500).json({ code: 500, message: "Lỗi server" });
   }
 };
+
+// [GET] /api/favorites/analytics/top-articles
+// Lấy dữ liệu thống kê cho biểu đồ
+module.exports.getTopArticlesAnalytics = async (req, res) => {
+  try {
+    const stats = await FavoriteModel.getTopFavoriteArticles();
+
+    // Xử lý dữ liệu để Chart.js dễ dàng đọc
+    const labels = stats.map((item) => item.ArticleTitle);
+    const data = stats.map((item) => item.FavoriteCount);
+
+    return res.json({
+      code: 200,
+      message: "Thành công",
+      data: {
+        labels,
+        data,
+      },
+    });
+  } catch (error) {
+    console.error("Lỗi khi lấy dữ liệu analytics:", error);
+    return res.status(500).json({ code: 500, message: "Lỗi server" });
+  }
+};
