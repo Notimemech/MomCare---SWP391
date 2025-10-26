@@ -1,6 +1,9 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Container, Row, Col, Card, Badge, Form } from "react-bootstrap";
 import { FaExclamationCircle, FaClock, FaCheck } from "react-icons/fa";
+import api from "../../../libs/api";
+import { useAuth } from "../../../hooks/useAuth";
+import { Link } from "react-router-dom";
 
 export default function VaccineTimelineMom({ schedules, inputDate }) {
   // Fake Vaccine Data
@@ -48,24 +51,28 @@ export default function VaccineTimelineMom({ schedules, inputDate }) {
   ]);
 
   // Fake Record Data
-  const [records] = useState([
-    {
-      RecordID: 1,
-      ScheduleID: 8,
-      BabyID: 1,
-      UserID: 1,
-      Status: "Đã tiêm",
-      InjectedDate: "08/10/2025"
-    },
-    // {
-    //   RecordID: 2,
-    //   ScheduleID: 1,
-    //   BabyID: 1,
-    //   UserID: 1,
-    //   Status: "Đã tiêm",
-    //   InjectedDate: "15/10/2025"
-    // },
-  ]);
+
+  const [records, setRecords] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [showExpert, setShowExpert] = useState(false);
+  const [selectedVaccine, setSelectedVaccine] = useState(null);
+  const [injectedDate, setInjectedDate] = useState("");
+  const { infoUser } = useAuth();
+
+  const fetchRecords = async () => {
+    try {
+      const res = await api.get(`/record/${infoUser?.UserID}`);
+      setRecords(res);
+    } catch (error) {
+      console.error("❌ Lỗi khi tải danh mục:", error);
+      alert("Không thể tải danh mục!");
+    }
+  };
+  useEffect(() => {
+    if (infoUser?.UserID) {
+      fetchRecords();
+    }
+  }, [infoUser]);
 
   // Gộp thông tin vaccine
   let timeline = schedules.map((schedule) => {
@@ -107,7 +114,41 @@ export default function VaccineTimelineMom({ schedules, inputDate }) {
       total: items.length,
       items,
     }));
-  }, [timeline, injectedList]);
+  }, [injectedList]);
+
+  const handleDelete = async (recordId) => {
+    await api.delete(`/record/${recordId}`);
+    fetchRecords();
+  }
+
+  const handleShowForm = (data) => {
+    setSelectedVaccine(data);
+    setShowModal(true);
+  };
+
+  const handleSaveInjected = async () => {
+    if (!selectedVaccine || !injectedDate) {
+      alert("Vui lòng chọn ngày tiêm!");
+      return;
+    }
+
+    try {
+      await api.post("/record", {
+        ScheduleID: selectedVaccine.ScheduleID,
+        UserID: infoUser?.UserID,
+        Status: "Đã tiêm",
+        InjectedDate: injectedDate,
+      });
+
+      setShowModal(false);
+      setShowExpert(true);
+      setInjectedDate("");
+      setSelectedVaccine(null);
+      fetchRecords();
+    } catch (err) {
+      alert("Không thể lưu ngày tiêm!");
+    }
+  };
 
   // Hàm tính ngày tiêm
   const calculateDate = (daysToAdd) => {
@@ -133,7 +174,6 @@ export default function VaccineTimelineMom({ schedules, inputDate }) {
 
     if (suggestedDate.setHours(0, 0, 0, 0) > today.setHours(0, 0, 0, 0)) {
       return { label: "Sắp tới", color: "info", icon: <FaClock className="me-1" /> };
-      // return { label: "Đã tiêm", color: "success", icon: <FaCheck className="me-1" /> };
     } else {
       return { label: "Bỏ lỡ", color: "warning", icon: <FaExclamationCircle className="me-1" /> };
     }
@@ -200,7 +240,7 @@ export default function VaccineTimelineMom({ schedules, inputDate }) {
                         {v.Status === "Đã tiêm" && (
                           <>
                             <span className="mx-2 timeline-dot-small"></span>
-                            Ngày tiêm thực tế : {v.InjectedDate}
+                            Ngày tiêm thực tế : {new Date(v.InjectedDate).toLocaleDateString("vi-VN")}
                           </>
                         )}
                       </div>
@@ -212,17 +252,19 @@ export default function VaccineTimelineMom({ schedules, inputDate }) {
                         id={`switch-${index}-${i}`}
                         label="Đã tiêm"
                         className="ms-3"
-                        disabled
                         checked
+                        style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: "10px" }}
+                        onChange={() => handleDelete(v.RecordID)}
                       />
                     ) : (
                       <>
-                        {status.color === "info" || v.Status === "Đã tiêm" ? (
+                        {status.color === "info" ? (
                           <Form.Check
                             type="switch"
                             id={`switch-${index}-${i}`}
                             label="Đã tiêm"
                             className="ms-3"
+                            style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: "10px" }}
                             disabled
                           />
                         ) : (
@@ -231,6 +273,9 @@ export default function VaccineTimelineMom({ schedules, inputDate }) {
                             id={`switch-${index}-${i}`}
                             label="Đã tiêm"
                             className="ms-3"
+                            style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: "10px" }}
+                            onChange={() => handleShowForm(v)}
+                            checked={false}
                           />
                         )}
                       </>
@@ -242,6 +287,93 @@ export default function VaccineTimelineMom({ schedules, inputDate }) {
           </Col>
         </Row>
       ))}
+
+      {showModal && (
+        <div
+          className="modal fade show"
+          style={{
+            display: "block",
+            backgroundColor: "rgba(0,0,0,0.5)",
+          }}
+        >
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Chỉnh sửa ngày tiêm</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setShowModal(false)}
+                ></button>
+              </div>
+              <div className="modal-body">
+                <div className="mb-3">
+                  <label className="form-label">Ngày tiêm thực tế</label>
+                  <input
+                    type="date"
+                    className="form-control"
+                    placeholder="Ngày tiêm thực tế"
+                    defaultValue={inputDate ? new Date(inputDate).toISOString().split("T")[0] : ""}
+                    onChange={(e) => setInjectedDate(e.target.value)}
+                    min={inputDate ? new Date(inputDate).toISOString().split("T")[0] : ""}
+                    max={new Date().toISOString().split("T")[0]}
+                  />
+                </div>
+
+              </div>
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleSaveInjected}
+                >
+                  Lưu
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showExpert && (
+        <div
+          className="modal fade show"
+          style={{
+            display: "block",
+            backgroundColor: "rgba(0,0,0,0.5)",
+          }}
+        >
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Cảnh báo</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setShowExpert(false)}
+                ></button>
+              </div>
+              <div className="modal-body">
+                <div className="mb-3">
+                  <label className="form-label">Ngày tiêm thực tế lệch so với ngày tiêm dự kiến</label>
+                  <div>Tham khảo {<Link to="/chat">Tư vấn của chuyên gia</Link>}</div>
+                </div>
+
+              </div>
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setShowExpert(false)}
+                >
+                  Hủy
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
     </Container>
   );
 }
