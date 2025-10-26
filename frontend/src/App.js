@@ -33,6 +33,7 @@ import { Policy } from "./pages/Policy/Policy";
 import { EditorialPolicy } from "./pages/Policy/EditorialPolicy";
 import { QA } from "./pages/Policy/QA";
 import { Standard } from "./pages/Policy/Standard";
+import CommentManagement from "./pages/Dashboard/components/CommentManagement";
 
 
 function App() {
@@ -75,6 +76,9 @@ function App() {
               {/* Route Dashboard (cho Admin, cũng dùng LayoutDefault) */}
               <Route element={<ProtectedAdminRoute />}>
                 <Route path="dashboard" element={<DashboardPage />} />
+
+                {/* 🟢 Thêm route cho trang Comment Management */}
+                <Route path="dashboard/comment" element={<CommentManagement />} />
               </Route>
             </Route>
           </Route>
