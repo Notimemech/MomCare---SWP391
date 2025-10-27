@@ -7,7 +7,7 @@ module.exports.getBabiesByUserID = async (userId) => {
   const result = await pool
     .request()
     .input("UserID", sql.Int, userId)
-    .query("SELECT * FROM Baby WHERE UserID = @UserID ORDER BY CreatedAt DESC");
+    .query("SELECT * FROM Baby WHERE UserID = @UserID AND IsDelete = 0 ORDER BY CreatedAt DESC");
   return result.recordset;
 };
 
@@ -33,5 +33,9 @@ module.exports.deleteBaby = async (babyId) => {
   const pool = await database.connect();
   await pool.request()
     .input("BabyID", sql.Int, babyId)
-    .query("DELETE FROM Baby WHERE BabyID = @BabyID");
+    .query(`
+      UPDATE Baby 
+      SET IsDelete = 1 
+      WHERE BabyID = @BabyID
+    `);
 };

@@ -118,7 +118,16 @@ export default function VaccineTimelineBaby({ schedules, babyInfo }) {
   }
 
   const handleShowForm = (data) => {
+    setInjectedDate(""); // đảm bảo input controlled
     setSelectedVaccine(data);
+
+    // sau khi set vaccine, tự động gán ngày gợi ý
+    if (data?.SuggestedDateDays != null && babyInfo?.BirthDate) {
+      const calc = calculateDate(data.SuggestedDateDays);
+      const iso = convertToISO(calc);
+      setInjectedDate(iso);
+    }
+
     setShowModal(true);
   };
 
@@ -166,6 +175,14 @@ export default function VaccineTimelineBaby({ schedules, babyInfo }) {
     if (isNaN(date)) return null;
     return date;
   };
+
+  function convertToISO(dateString) {
+    if (!dateString || typeof dateString !== "string" || !dateString.includes("/")) {
+      return "";
+    }
+    const [day, month, year] = dateString.split("/");
+    return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+  }
 
   // Hàm kiểm tra trạng thái (so sánh với ngày hiện tại)
   const getStatus = (suggestedDate) => {
@@ -316,7 +333,7 @@ export default function VaccineTimelineBaby({ schedules, babyInfo }) {
                     type="date"
                     className="form-control"
                     placeholder="Ngày tiêm thực tế"
-                    defaultValue={babyInfo.BirthDate ? new Date(babyInfo.BirthDate).toISOString().split("T")[0] : ""}
+                    value={injectedDate ?? ""}
                     onChange={(e) => setInjectedDate(e.target.value)}
                     min={babyInfo.BirthDate ? new Date(babyInfo.BirthDate).toISOString().split("T")[0] : ""}
                     max={new Date().toISOString().split("T")[0]}

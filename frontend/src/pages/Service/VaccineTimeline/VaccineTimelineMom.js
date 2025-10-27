@@ -120,8 +120,21 @@ export default function VaccineTimelineMom({ schedules, inputDate }) {
     fetchRecords();
   }
 
+  function convertToISO(dateString) {
+    if (!dateString || typeof dateString !== "string" || !dateString.includes("/")) {
+      return "";
+    }
+    const [day, month, year] = dateString.split("/");
+    return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+  }
+
   const handleShowForm = (data) => {
     setSelectedVaccine(data);
+    if (data?.SuggestedDateDays != null && inputDate) {
+      const calc = calculateDate(data.SuggestedDateDays);
+      const iso = convertToISO(calc);
+      setInjectedDate(iso);
+    }
     setShowModal(true);
   };
 
@@ -312,7 +325,7 @@ export default function VaccineTimelineMom({ schedules, inputDate }) {
                     type="date"
                     className="form-control"
                     placeholder="Ngày tiêm thực tế"
-                    defaultValue={inputDate ? new Date(inputDate).toISOString().split("T")[0] : ""}
+                    value={injectedDate ?? ""}
                     onChange={(e) => setInjectedDate(e.target.value)}
                     min={inputDate ? new Date(inputDate).toISOString().split("T")[0] : ""}
                     max={new Date().toISOString().split("T")[0]}

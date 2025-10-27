@@ -4,8 +4,9 @@ import { Link } from "react-router-dom";
 import api from "../../libs/api";
 import VaccineTimelineMom from "./VaccineTimeline/VaccineTimelineMom";
 import VaccineTimelineBaby from "./VaccineTimeline/VaccineTimelineBaby";
-import { Button } from "react-bootstrap";
 import { useAuth } from "../../hooks/useAuth";
+import { LuTrash2 } from "react-icons/lu";
+import { GrView } from "react-icons/gr";
 
 export const VaccineScheduleCal = () => {
   const [method, setMethod] = useState("Mom");
@@ -15,6 +16,7 @@ export const VaccineScheduleCal = () => {
   const [timelineBaby, setTimelineBaby] = useState(false);
   const [babyInfo, setBabyInfo] = useState({
     UserID: "",
+    BabyID: "",
     FullName: "",
     Gender: "",
     BirthDate: "",
@@ -37,7 +39,13 @@ export const VaccineScheduleCal = () => {
     try {
       if (infoUser?.UserID) {
         const res = await api.get(`/baby/${infoUser?.UserID}`);
-        setListBaby(res);
+        console.log(res);
+
+        if (res.length !== 0) {
+          setListBaby(res);
+        } else {
+          setListBaby([]);
+        }
       }
     } catch (error) {
       alert("Không thể tải danh sách các bé!");
@@ -151,7 +159,7 @@ export const VaccineScheduleCal = () => {
                   <input
                     type="date"
                     className="form-control"
-                    value={inputDate ? inputDate : ""}
+                    value={inputDate ?? ""}
                     onChange={(e) => setInputDate(e.target.value)}
                   />
                 </div>
@@ -171,7 +179,7 @@ export const VaccineScheduleCal = () => {
                     type="text"
                     className="form-control"
                     placeholder="Nhập họ tên của bé"
-                    value={babyInfo.FullName ? babyInfo.FullName : ""}
+                    value={babyInfo?.FullName ?? ""}
                     onChange={(e) => setBabyInfo({ ...babyInfo, FullName: e.target.value })}
                   />
                 </div>
@@ -180,7 +188,7 @@ export const VaccineScheduleCal = () => {
                   <label className="form-label">Giới tính của bé</label>
                   <select
                     className="form-control"
-                    value={babyInfo.Gender ? babyInfo.Gender : ""}
+                    value={babyInfo?.Gender ?? ""}
                     onChange={(e) => setBabyInfo({ ...babyInfo, Gender: e.target.value })}
                   >
                     <option value="">-- Chọn giới tính --</option>
@@ -194,7 +202,7 @@ export const VaccineScheduleCal = () => {
                   <input
                     type="date"
                     className="form-control"
-                    value={babyInfo.BirthDate ? formatDate(babyInfo.BirthDate) : ""}
+                    value={babyInfo?.BirthDate ? formatDate(babyInfo.BirthDate) : ""}
                     onChange={(e) => setBabyInfo({ ...babyInfo, BirthDate: e.target.value })}
                   />
                 </div>
@@ -211,14 +219,15 @@ export const VaccineScheduleCal = () => {
       {method === "Baby" && (
         <>
           {listBaby.length === 0 ? (
-            <p className="text-center text-muted">Chưa có thông tin em bé nào.</p>
+            <p className="text-center text-muted" style={{ paddingTop: "50px" }}>Chưa có thông tin em bé nào.</p>
           ) : (
-            <div className="list-group shadow-sm">
+            <div className="list-group">
+              <h3 className="text-center" style={{ paddingTop: "50px" }}>Lịch sử tra cứu</h3>
               {listBaby.map((baby) => (
                 <div
                   key={baby.BabyID}
                   className="list-group-item d-flex align-items-center"
-                  style={{ gap: "10px" }}
+                  style={{ gap: "10px", borderRadius: "10px" }}
                 >
                   <div style={{ width: "400px" }}>
                     <h6 className="mb-1 fw-bold">{baby.FullName}</h6>
@@ -226,32 +235,46 @@ export const VaccineScheduleCal = () => {
                       Giới tính: {baby.Gender} • Ngày sinh: {formatDateToDMY(baby.BirthDate)}
                     </small>
                   </div>
-                  <Button
-                    variant="outline-danger"
-                    size="sm"
-                    onClick={() => {setBabyInfo(baby); setTimelineBaby(true);}}
+                  <button
+                    className="btn btn-sm"
+                    onClick={() => {
+                      setBabyInfo({
+                        UserID: baby.UserID ?? "",
+                        BabyID: baby.BabyID ?? "",
+                        FullName: baby.FullName ?? "",
+                        Gender: baby.Gender ?? "",
+                        BirthDate: baby.BirthDate ?? "",
+                      });
+                      setTimelineBaby(true);
+                    }}
                   >
-                    Xem
-                  </Button>
-                  <Button
-                    variant="outline-danger"
-                    size="sm"
+                    <GrView size={18} />
+                  </button>
+                  <button
+                    className="btn btn-sm"
                     onClick={async () => {
                       if (window.confirm("Bạn có chắc muốn xóa em bé này không?")) {
                         await api.delete(`/baby/${baby.BabyID}`);
+                        setBabyInfo({
+                          UserID: "",
+                          BabyID: "",
+                          FullName: "",
+                          Gender: "",
+                          BirthDate: "",
+                        });
+                        setTimelineBaby(false);
                         fetchBabys();
                       }
                     }}
                   >
-                    Xóa
-                  </Button>
+                    <LuTrash2 size={18} />
+                  </button>
                 </div>
               ))}
             </div>
           )}
         </>
       )}
-
 
       {timelineMom && method === "Mom" && (
         <VaccineTimelineMom schedules={schedules} inputDate={inputDate} />
