@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "@google/genai": "^1.25.0",
-    "feather-icons": "^4.29.2"
-  }
-}
