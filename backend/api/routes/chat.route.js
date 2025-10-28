@@ -14,6 +14,10 @@ router.get("/group", controller.getAllGroup);
 
 router.get("/group/:groupId", controller.getGroupDetail);
 
+router.put("/group/:groupId", controller.updateGroup);
+
+router.delete("/group/:groupId", controller.deleteGroup);
+
 router.post("/group", controller.createGroup);
 
 router.post("/members", controller.addMember);
