@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
+import "./ChatBot.css";
 import ChatbotIcon from "./components/ChatbotIcon";
 import ChatForm from "./components/ChatForm";
 import ChatMessage from "./components/ChatMessage";
-import { LuBot, LuChevronDown, LuX } from "react-icons/lu";
+import { LuBot, LuX } from "react-icons/lu";
 import { GoogleGenAI } from "@google/genai";
 
 const apiKey = process.env.REACT_APP_GEMINI_API_KEY;
@@ -36,7 +37,7 @@ export const Chatbot = () => {
 
     try {
       const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
+        model: "gemini-2.5-pro",
         contents: history,
       });
 
@@ -64,7 +65,7 @@ export const Chatbot = () => {
   }, [chatHistory]);
 
   return (
-    <div className={`container ${showChat ? "show-chatbot" : ""}`}>
+    <div className={`container ${showChat ? "show-chatbot" : ""} chatbot-windows`}>
       <button
         onClick={() => {
           setShowChat((prev) => !prev);

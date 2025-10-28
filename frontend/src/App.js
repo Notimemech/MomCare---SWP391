@@ -34,6 +34,7 @@ import { EditorialPolicy } from "./pages/Policy/EditorialPolicy";
 import { QA } from "./pages/Policy/QA";
 import { Standard } from "./pages/Policy/Standard";
 import CommentManagement from "./pages/Dashboard/components/CommentManagement";
+import ChatbotPage from "./pages/ChatbotPage/ChatbotPage";
 
 
 function App() {
@@ -95,6 +96,7 @@ function App() {
                 <Route path=":id" element={<GroupChat />} />
               </Route>
             </Route>
+            <Route path="chatbot" element={<ChatbotPage />} />
           </Route>
 
           {/* FetalKick (kickcount) */}
