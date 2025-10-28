@@ -117,16 +117,31 @@ module.exports.updateGroup = async (req, res) => {
   }
 };
 
-// Lấy thông tin chi tiết trong 1 đoạn chat
+// Xóa chat
 // [DELETE] /api/chat/group/:groupId
 module.exports.deleteGroup = async (req, res) => {
   try {
     const { groupId } = req.params;
     await memberModel.deleteGroup(groupId);
 
-    return res.json({ code: 200, message: "Đã xóa bài viết!" });
+    return res.json({ code: 200, message: "Đã xóa nhóm!" });
   } catch (error) {
     return res.status(500).json({ code: 500, message: error.message });
+  }
+};
+
+// Xóa tin nhắn
+// [DELETE] /api/chat/messages/:messagesId
+module.exports.deleteMessage = async (req, res) => {
+  try {
+    const { messagesId } = req.params;
+    console.log(messagesId);
+    
+    await messageModel.deleteMessage(messagesId);
+
+    return res.json({ code: "success", message: "Đã xóa tin nhắn!" });
+  } catch (error) {
+    return res.status(500).json({ code: "error", message: error.message });
   }
 };
 

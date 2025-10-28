@@ -31,4 +31,6 @@ router.post("/private/messages", controller.sendPrivateMessage);
 
 router.post("/group/messages", controller.sendGroupMessage);
 
+router.delete("/messages/:messagesId", controller.deleteMessage);
+
 module.exports = router;

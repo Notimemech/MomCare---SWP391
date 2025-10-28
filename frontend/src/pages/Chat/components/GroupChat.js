@@ -15,7 +15,7 @@ export const GroupChat = () => {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
 
-  const socket = useRef(null); 
+  const socket = useRef(null);
 
   // Xử lý upload ảnh
   const handleUploadImage = (e) => {
@@ -85,8 +85,13 @@ export const GroupChat = () => {
       setChat((prev) => [...prev, msg]);
     });
 
+    socket.current.on("messageDeleted", ({ messageId }) => {
+      setChat((prev) => prev.filter((msg) => msg.MessageID !== messageId));
+    });
+
     return () => {
       socket.current.off("newMessage");
+      socket.current.off("messageDeleted");
       socket.current.disconnect(); // đóng kết nối thật sự
     };
   }, [groupId]);
@@ -112,7 +117,6 @@ export const GroupChat = () => {
     }
 
     let newMessage = {
-      MessageID: Date.now(),
       UserID: userId,
       Content: input || null,
       CreatedAt: new Date().toISOString(),
@@ -120,6 +124,19 @@ export const GroupChat = () => {
       Image: imageUrl,
       ConversationID: group.ConversationID[0]
     };
+
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/chat/group/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newMessage),
+    });
+
+    const result = await res.json();
+
+    newMessage = {
+      ...newMessage,
+      MessageID: result.data.MessageID
+    }
 
     // Gửi socket trước để hiển thị real-time
     socket.current.emit("sendMessage", newMessage, groupId);
@@ -133,13 +150,36 @@ export const GroupChat = () => {
     setFile(null);
     setPreview(null);
     setShowEmoji(false);
-
-    await fetch(`${process.env.REACT_APP_API_URL}/chat/group/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newMessage),
-    });
   };
+
+  const handleDelete = async (messageId) => {
+    const confirmDelete = window.confirm("Bạn có chắc muốn xóa tin nhắn này?");
+
+    if (!confirmDelete) return;
+
+    try {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/chat/messages/${messageId}`, {
+        method: "DELETE",
+      });
+
+      const result = await res.json();
+
+      if (result.code === "success") {
+        // Cập nhật lại giao diện: xóa tin nhắn tại client
+        setChat((prev) => prev.filter((msg) => msg.MessageID !== messageId));
+
+        // Gửi sự kiện xóa đến socket để client khác cũng xóa
+        const conversationId = groupId;
+        
+        socket.current.emit("deleteMessage", { messageId, conversationId, userId });
+
+      } else {
+        alert("Xóa thất bại!");
+      }
+    } catch (error) {
+      console.error("Lỗi khi xóa tin nhắn:", error);
+    }
+  }
 
   return (
     <>
@@ -230,6 +270,28 @@ export const GroupChat = () => {
                                   })}
                                 </span>
                               </p>
+                              {isCurrentUser && (
+                                <div className="dropdown align-self-start" style={{ position: "absolute", top: "5px", left: "-20px" }}>
+                                  <a
+                                    className="btn btn-link text-dark p-0 border-0"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false"
+                                  >
+                                    <i className="ri-more-2-fill"></i>
+                                  </a>
+
+                                  <ul className="dropdown-menu">
+                                    <li>
+                                      <button
+                                        className="dropdown-item text-danger"
+                                        onClick={() => handleDelete(msg.MessageID)}
+                                      >
+                                        Delete <i className="ri-delete-bin-line float-end text-muted"></i>
+                                      </button>
+                                    </li>
+                                  </ul>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>

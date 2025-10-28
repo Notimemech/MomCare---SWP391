@@ -298,16 +298,18 @@ export const GroupPage = () => {
         {groups.map((group) => (
           <div key={group.ConversationID} className="col-md-4 mb-4">
             <div className="card h-100 border-0 shadow-sm rounded-3 group-card hover-shadow">
-              <CiSettings
-                style={{ position: "absolute", top: "10px", right: "10px", cursor: "pointer", color: "black" }}
-                size={18}
-                onClick={() => {
-                  setIsEdit(true);
-                  setEditGroup(group);
-                  setFile(null);
-                  setPreview(null);
-                }}
-              />
+              {isExpertOrAdmin && (
+                <CiSettings
+                  style={{ position: "absolute", top: "10px", right: "10px", cursor: "pointer", color: "black" }}
+                  size={18}
+                  onClick={() => {
+                    setIsEdit(true);
+                    setEditGroup(group);
+                    setFile(null);
+                    setPreview(null);
+                  }}
+                />
+              )}
               <img
                 src={group.Image}
                 className="card-img-top rounded-top"
