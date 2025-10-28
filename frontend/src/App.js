@@ -33,6 +33,7 @@ import { Policy } from "./pages/Policy/Policy";
 import { EditorialPolicy } from "./pages/Policy/EditorialPolicy";
 import { QA } from "./pages/Policy/QA";
 import { Standard } from "./pages/Policy/Standard";
+import { GrowthLog } from "./pages/Service/GrowthLog";
 
 
 function App() {
@@ -98,6 +99,7 @@ function App() {
           <Route path="caldob" element={<EstimateDoB />} />
           <Route path="calweight" element={<EstimatedWeight />} />
           <Route path="kickcount" element={<FetalKick />} />
+          <Route path="growthlog" element={<GrowthLog />} />
 
           {/* Route lỗi 404 (luôn ở cuối cùng) */}
           <Route path="*" element={<Error404Page />} />
