@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { LuCheck, LuX } from "react-icons/lu";
-import api from "../../../libs/api"; // Giả định bạn dùng chung file api
+import api from "../../../libs/api";
 import toast from "react-hot-toast";
 
 const CommentManagement = () => {
@@ -9,26 +9,26 @@ const CommentManagement = () => {
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("Đang xem xét");
 
-  // 1. Tải danh sách báo cáo từ API
+  // 🟢 1. Tải danh sách báo cáo (fix cache)
   const fetchReports = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/comments/reports");
-      setReports(res.data?.data || []);
+      const res = await api.get(`/comments/reports?t=${Date.now()}`);
+      setReports(Array.isArray(res.data) ? res.data : res.data?.data || []);
     } catch (error) {
-      console.error("Lỗi khi tải báo cáo:", error);
+      console.error("❌ Lỗi khi tải báo cáo:", error);
       toast.error("Không thể tải danh sách báo cáo!");
     } finally {
       setLoading(false);
     }
   };
 
-  // 2. Tải dữ liệu khi component được gắn vào
+  // 🟢 2. Gọi API khi component mount
   useEffect(() => {
     fetchReports();
   }, []);
 
-  // 3. Xử lý khi Admin "Chấp nhận" báo cáo (Xóa bình luận vi phạm)
+  // 🟢 3. Duyệt & Xóa bình luận
   const handleApproveReport = async (report) => {
     if (
       !window.confirm(
@@ -42,20 +42,19 @@ const CommentManagement = () => {
         `/comments/${report.ContentID}/comments/${report.CommentID}`
       );
 
-      // SỬA: Cập nhật trạng thái thành "Đã xử lý"
       await api.patch(`/comments/reports/${report.ReportID}`, {
         status: "Đã xử lý",
       });
 
-      toast.success("Đã xóa bình luận và duyệt báo cáo!");
+      toast.success("✅ Đã xóa bình luận và duyệt báo cáo!");
       fetchReports();
     } catch (error) {
-      console.error("Lỗi khi duyệt báo cáo:", error);
+      console.error("❌ Lỗi khi duyệt báo cáo:", error);
       toast.error("Lỗi khi xóa bình luận!");
     }
   };
 
-  // 4. Xử lý khi Admin "Từ chối" báo cáo
+  // 🟢 4. Từ chối báo cáo
   const handleRejectReport = async (reportId) => {
     if (
       !window.confirm(
@@ -65,24 +64,23 @@ const CommentManagement = () => {
       return;
 
     try {
-      // SỬA: Cập nhật trạng thái thành "Đã từ chối"
       await api.patch(`/comments/reports/${reportId}`, { status: "Đã từ chối" });
-      toast.success("Đã từ chối báo cáo!");
+      toast.success("🚫 Đã từ chối báo cáo!");
       fetchReports();
     } catch (error) {
-      console.error("Lỗi khi từ chối báo cáo:", error);
+      console.error("❌ Lỗi khi từ chối báo cáo:", error);
       toast.error("Lỗi khi cập nhật trạng thái!");
     }
   };
 
-  // 5. Lọc danh sách báo cáo
+  // 🟢 5. Lọc danh sách theo trạng thái
   const filteredReports = reports.filter(
     (report) => filterStatus === "All" || report.Status === filterStatus
   );
 
   return (
     <div className="table-responsive scrollbar mt-4">
-      {/* Thanh Filter (bộ lọc) */}
+      {/* Bộ lọc trạng thái */}
       <div className="d-flex justify-content-start mb-3 px-2">
         <div className="btn-group">
           <button
@@ -95,7 +93,6 @@ const CommentManagement = () => {
           >
             Đang xem xét
           </button>
-          {/* SỬA: Cập nhật logic và text cho nút "Đã xử lý" */}
           <button
             className={`btn btn-sm ${
               filterStatus === "Đã xử lý"
@@ -106,7 +103,6 @@ const CommentManagement = () => {
           >
             Đã xử lý
           </button>
-          {/* SỬA: Cập nhật logic và text cho nút "Đã từ chối" */}
           <button
             className={`btn btn-sm ${
               filterStatus === "Đã từ chối"
@@ -128,7 +124,7 @@ const CommentManagement = () => {
         </div>
       </div>
 
-      {/* Bảng danh sách báo cáo */}
+      {/* Bảng danh sách */}
       <table className="table table-hover align-middle">
         <thead className="table-light">
           <tr>
@@ -169,7 +165,6 @@ const CommentManagement = () => {
                 </td>
                 <td className="align-middle">{report.Reason || "N/A"}</td>
                 <td className="align-middle">
-                  {/* SỬA: Cập nhật logic màu sắc cho badge */}
                   <span
                     className={`badge ${
                       report.Status === "Đang xem xét"
@@ -183,27 +178,45 @@ const CommentManagement = () => {
                   </span>
                 </td>
                 <td className="text-end align-middle">
-                  {report.Status === "Đang xem xét" ? (
-                    <>
-                      <button
-                        className="btn btn-sm btn-outline-success me-2"
-                        title="Duyệt (Xóa bình luận)"
-                        onClick={() => handleApproveReport(report)}
-                      >
-                        <LuCheck size={18} /> Duyệt & Xóa
-                      </button>
-                      <button
-                        className="btn btn-sm btn-outline-danger"
-                        title="Từ chối báo cáo"
-                        onClick={() => handleRejectReport(report.ReportID)}
-                      >
-                        <LuX size={18} /> Từ chối
-                      </button>
-                    </>
-                  ) : (
-                    <span className="text-muted fst-italic">Đã xử lý</span>
-                  )}
-                </td>
+  {report.Status === "Đang xem xét" ? (
+    <div className="d-flex gap-2 justify-content-end">
+      {/* Nút Duyệt: icon tích xanh, chữ/icon màu xanh lá, nền trắng */}
+      <button
+        className="btn d-flex align-items-center justify-content-center p-1"
+        style={{
+          width: "36px",
+          height: "36px",
+          border: "1px solid green",
+          backgroundColor: "white",
+          color: "green",
+        }}
+        title="Duyệt báo cáo"
+        onClick={() => handleApproveReport(report)}
+      >
+        <LuCheck size={18} color="green" />
+      </button>
+
+      {/* Nút Từ chối: icon X đỏ, chữ/icon màu đỏ, nền trắng */}
+      <button
+        className="btn d-flex align-items-center justify-content-center p-1"
+        style={{
+          width: "36px",
+          height: "36px",
+          border: "1px solid red",
+          backgroundColor: "white",
+          color: "red",
+        }}
+        title="Từ chối báo cáo"
+        onClick={() => handleRejectReport(report.ReportID)}
+      >
+        <LuX size={18} color="red" />
+      </button>
+    </div>
+  ) : (
+    <span className="text-muted fst-italic">Đã xử lý</span>
+  )}
+</td>
+
               </tr>
             ))}
         </tbody>

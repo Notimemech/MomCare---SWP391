@@ -63,3 +63,13 @@ module.exports.getPrivateMessagesByUser = async (userId) => {
 
   return result.recordset;
 };
+
+// Xóa message
+module.exports.deleteMessage = async (messagesId) => {
+  const pool = await database.connect();
+  await pool.request()
+    .input("MessageID", sql.Int, messagesId)
+    .query(`UPDATE Message SET IsDelete = 1 WHERE MessageID = @MessageID`);
+
+  return { success: true };
+};

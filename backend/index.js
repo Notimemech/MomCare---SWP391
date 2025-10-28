@@ -62,6 +62,19 @@ io.on("connection", (socket) => {
     });
   });
 
+  socket.on("deleteMessage", ({ messageId, conversationId, userId  }) => {
+    // Phát đến các client khác trong cùng phòng (trừ người gửi)
+    socket.broadcast.to(conversationId).emit("messageDeleted", { messageId });
+
+    io.emit("updateUserList", {
+      conversationId,
+      userId,
+      latestMessage: "Tin nhắn đã bị xóa",
+      createdAt: new Date().toISOString(),
+    });
+  });
+
+
   // Khi user rời khỏi
   socket.on("disconnect", () => {
     console.log("User disconnected:", socket.id);

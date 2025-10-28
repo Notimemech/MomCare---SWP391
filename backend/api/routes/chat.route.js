@@ -14,6 +14,10 @@ router.get("/group", controller.getAllGroup);
 
 router.get("/group/:groupId", controller.getGroupDetail);
 
+router.put("/group/:groupId", controller.updateGroup);
+
+router.delete("/group/:groupId", controller.deleteGroup);
+
 router.post("/group", controller.createGroup);
 
 router.post("/members", controller.addMember);
@@ -26,5 +30,7 @@ router.get("/messages/private/:userId", controller.getMessagesPrivate);
 router.post("/private/messages", controller.sendPrivateMessage);
 
 router.post("/group/messages", controller.sendGroupMessage);
+
+router.delete("/messages/:messagesId", controller.deleteMessage);
 
 module.exports = router;

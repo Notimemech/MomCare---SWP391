@@ -116,21 +116,23 @@ module.exports.getCommentReports = async () => {
   const pool = await database.connect();
 
   const result = await pool.request().query(`
-    SELECT 
-      r.ReportID, 
-      r.CommentID, 
-      r.UserID AS ReporterID,
-      u.Username AS Reporter,
-      r.Reason, 
-      r.Status,
-      r.ReportDate,
-      c.Content AS CommentContent,
-      c.ContentID
-    FROM CommentReport r
-    INNER JOIN [User] u ON r.UserID = u.UserID
-    INNER JOIN Comment c ON r.CommentID = c.CommentID
-    ORDER BY r.ReportDate DESC
-  `);
+  SELECT 
+    r.ReportID, 
+    r.CommentID, 
+    r.UserID AS ReporterID,
+    u.Username AS Reporter,
+    r.Reason, 
+    r.Status,
+    r.ReportDate,
+    c.Content AS CommentContent,
+    c.ContentID,
+    c.IsDelete
+  FROM CommentReport r
+  INNER JOIN [User] u ON r.UserID = u.UserID
+  LEFT JOIN Comment c ON r.CommentID = c.CommentID
+  ORDER BY r.ReportDate DESC
+`);
+
 
   return result.recordset;
 };
