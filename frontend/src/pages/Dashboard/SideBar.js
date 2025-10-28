@@ -1,8 +1,10 @@
 import React from "react";
-import { LuLogOut, LuSettings, LuUser } from "react-icons/lu";
+
+import { LuLogOut, LuSettings, LuPen, LuUser, LuFolder, LuMessagesSquare, LuHeart } from "react-icons/lu";
 
 const SideBar = ({ onSelectedType, selectedType }) => {
   const handleClick = (type) => {
+    console.log("Sidebar clicked:", type);
     // Scroll to top
     window.scrollTo({
       top: 0,
@@ -25,7 +27,43 @@ const SideBar = ({ onSelectedType, selectedType }) => {
           }`}
         >
           <LuUser className="me-2" />
-          User Management
+          User
+        </button>
+        <button
+          onClick={() => handleClick("Blog")}
+          className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
+            selectedType === "Blog" ? "active bg-primary-50" : ""
+          }`}
+        >
+          <LuPen className="me-2" />
+          Blog
+        </button>
+        <button
+          onClick={() => handleClick("Comment")}
+          className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
+            selectedType === "Comment" ? "active bg-primary-50" : ""
+          }`}
+        >
+          <LuMessagesSquare className="me-2" />
+          Comment
+        </button>
+        <button
+          onClick={() => handleClick("Category")}
+          className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
+            selectedType === "Category" ? "active bg-primary-50" : ""
+          }`}
+        >
+          <LuFolder className="me-2" />
+          Category
+        </button>
+        <button
+          onClick={() => handleClick("Favorite")}
+          className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
+            selectedType === "Favorite" ? "active bg-primary-50" : ""
+          }`}
+        >
+          <LuHeart className="me-2" />
+          Favorite
         </button>
         <button
           onClick={() => {

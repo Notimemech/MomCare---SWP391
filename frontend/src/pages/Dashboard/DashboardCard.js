@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from "react";
 import UserManagement from "./components/UserManagement";
+import BlogManagement from "./components/BlogManagement";
+import CategoryManagement from "./components/CategoryManagement";
 import { LuDot, LuLaptopMinimalCheck, LuCircleX } from "react-icons/lu";
 import api from "../../libs/api.js";
 import toast from "react-hot-toast";
+import CommentManagement from "./components/CommentManagement.js";
+import FavoriteManagement from "./components/FavoriteManagement.js";
 
 const DashboardCard = ({ type }) => {
   const [userBuffer, setUserBuffer] = useState([]);
@@ -43,9 +47,24 @@ const DashboardCard = ({ type }) => {
   };
 
   const renderCard = (type) => {
+    console.log("DashboardCard rendering for:", type);
     switch (type) {
+      case "Dashboard":
+        return (
+          <UserManagement userList={userBuffer} handleUpdateList={getUser} />
+        );
+      case "Blog":
+        return <BlogManagement />;
+      case "Comment":
+        return <CommentManagement />;
+      case "Category":
+        return <CategoryManagement />;
+      case "Favorite":
+        return <FavoriteManagement />;
       case "User Management":
-        return <UserManagement userList={userBuffer} handleUpdateList={getUser} />;
+        return (
+          <UserManagement userList={userBuffer} handleUpdateList={getUser} />
+        );
       case "Setting":
         return <h1>Waiting...</h1>;
       case "Log Out":

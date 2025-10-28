@@ -69,13 +69,26 @@ export const EstimatedWeight = () => {
   };
 
   return (
-    <div className="weight-tool">
+    <div className="weight-tool" style={{paddingTop: "100px"}}>
       <div className="header-section">
         <h2>Công cụ tính cân nặng trong thai kỳ</h2>
         <p>
           Ước tính cân nặng lý tưởng theo từng tuần thai, dựa vào BMI của mẹ.
         </p>
-      </div>
+        <p>Chỉ số <a href="https://vi.wikipedia.org/wiki/Ch%E1%BB%89_s%E1%BB%91_kh%E1%BB%91i_c%C6%A1_th%E1%BB%83" 
+        target="_blank">BMI</a> là gì?</p>
+
+        <p>BMI là viết tắt của Body Mass Index hay còn được biết đến là chỉ số
+           khối cơ thể. Chỉ số này thường được sử dụng để đo lường và đánh giá 
+           lượng mỡ có trong cơ thể. Chỉ số BMI được tính dựa trên hai yếu tố 
+           là chiều cao và cân nặng, áp dụng cho cả nam và nữ ở độ tuổi trưởng 
+           thành. Từ đó, sẽ xác định xem người đó có đang bị suy dinh dưỡng hay 
+           thừa cân béo phì không.</p>
+           <p>Công thức tính chỉ số BMI như sau:</p>
+           <strong>MI = W/(H)²</strong>
+           <p>Trong đó: W là cân nặng tính bằng kg, H là chiều cao tính bằng mét.</p>
+       </div>
+       
 
       {/* Form nhập liệu */}
       <div className="form-box">
@@ -254,6 +267,8 @@ export const EstimatedWeight = () => {
             <p>
               <b>Tăng cân khi mang thai</b><br />
               https://www.nhs.uk/pregnancy/related-conditions/common-symptoms/weight-gain/<br />
+              https://pmc.ncbi.nlm.nih.gov/articles/PMC2847829/<br />
+              https://vi.wikipedia.org/wiki/BMI<br/>
               
             </p>
           </div>
@@ -264,3 +279,4 @@ export const EstimatedWeight = () => {
     </div>
   );
 };
+  

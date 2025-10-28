@@ -1,10 +1,26 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { HeaderAccount } from "./HeaderAccount";
 import { useAuth } from "../../hooks/useAuth";
+import { useState } from "react";
 
 export const Header = () => {
   const { infoUser } = useAuth();
   const isAdmin = "Admin" === infoUser?.RoleName;
+
+  // Thêm state cho search
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
+
+  // Thêm hàm xử lý submit search
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) {
+      return;
+    }
+    // Điều hướng đến trang kết quả tìm kiếm
+    navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+    setSearchQuery(""); // (Tùy chọn) Xóa ô input sau khi tìm
+  };
 
   return (
     <>
@@ -14,7 +30,7 @@ export const Header = () => {
             <div className="container-fluid clearfix bg-white">
               <div className="menu-logo logo-dark">
                 <a href="/">
-                  <img src="images/logo.png" alt="" />
+                  <img src="/images/logo.png" alt="" />
                 </a>
               </div>
               <button
@@ -39,7 +55,7 @@ export const Header = () => {
                   </li>
                   <li className="search-btn">
                     <form
-                      action="#"
+                      onSubmit={handleSearchSubmit}
                       style={{
                         display: "flex",
                         gap: "10px",
@@ -49,11 +65,12 @@ export const Header = () => {
                     >
                       <input
                         name="search"
-                        defaultValue=""
                         type="text"
                         className="form-control"
                         placeholder="Type to search"
                         style={{ paddingLeft: "40px" }}
+                        value={searchQuery} // SỬA
+                        onChange={(e) => setSearchQuery(e.target.value)}
                       />
                       <i
                         className="ti-search"
@@ -63,6 +80,8 @@ export const Header = () => {
                           left: "15px",
                         }}
                       ></i>
+                      {/* (Tùy chọn) Thêm nút submit ẩn hoặc dùng icon làm nút */}
+                      <button type="submit" style={{ display: "none" }}>Search</button>
                     </form>
                   </li>
                   <HeaderAccount />
@@ -87,7 +106,7 @@ export const Header = () => {
                   </li>
 
                   <li>
-                    <NavLink to="/faq">FAQs</NavLink>
+                    <NavLink to="/forum">FAQs</NavLink>
                   </li>
 
                   <li>

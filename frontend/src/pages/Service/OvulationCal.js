@@ -12,6 +12,15 @@ export const OvulationCal = () => {
   const [ovulationInput, setOvulationInput] = useState("");
   const [chanceCalendar, setChanceCalendar] = useState([]);
   const [avoidCalendar, setAvoidCalendar] = useState([]);
+const [openInfo, setOpenInfo] = useState([]);
+
+const toggleInfo = (key) => {
+  if (openInfo.includes(key)) {
+    setOpenInfo(openInfo.filter((item) => item !== key));
+  } else {
+    setOpenInfo([...openInfo, key]);
+  }
+};
 
   // 🔹 Tính ngày rụng trứng từ kỳ kinh
   const calculateOvulation = () => {
@@ -21,6 +30,7 @@ export const OvulationCal = () => {
     const fertileStart = addDays(ovulationDate, -5);
     const fertileEnd = addDays(ovulationDate, 1);
     const nextPeriod = addDays(lmpDate, cycleLength);
+    
 
     setResult({
       ovulation: format(ovulationDate, "dd/MM/yyyy"),
@@ -30,7 +40,7 @@ export const OvulationCal = () => {
     });
   };
 
-  // 🔹 Sinh dữ liệu gom nhóm
+  //  Sinh dữ liệu gom nhóm
   const generateCalendar = (ovulationDate, mode = "chance") => {
     const temp = [];
     for (let i = -5; i <= 10; i++) {
@@ -88,7 +98,7 @@ export const OvulationCal = () => {
       temp.push({ date: formatted, status, chance });
     }
 
-    // 🔹 Gom nhóm liên tiếp cùng trạng thái
+    //  Gom nhóm liên tiếp cùng trạng thái
     const merged = [];
     let groupStart = temp[0];
     for (let i = 1; i <= temp.length; i++) {
@@ -109,14 +119,14 @@ export const OvulationCal = () => {
     else setAvoidCalendar(merged);
   };
 
-  // 🔹 Tính cơ hội thụ thai
+  //  Tính cơ hội thụ thai
   const calculateChance = () => {
     if (!ovulationInput) return;
     const ovulationDate = parseISO(ovulationInput);
     generateCalendar(ovulationDate, "chance");
   };
 
-  // 🔹 Tính cơ hội tránh thai
+  //  Tính cơ hội tránh thai
   const calculateAvoid = () => {
     if (!ovulationInput) return;
     const ovulationDate = parseISO(ovulationInput);
@@ -124,9 +134,12 @@ export const OvulationCal = () => {
   };
 
   return (
-    <div className="ovulation-page">
+    <div className="ovulation-page" style={{paddingTop: "100px"}}>
       <div className="header-section">
+        <h1></h1>
         <h2>Tính ngày rụng trứng • Thụ thai • Tránh thai</h2>
+        <p>Theo dõi chu kỳ kinh nguyệt của bạn, xác định những 
+          ngày dễ thụ thai nhất để tăng cơ hội thụ thai hoặc áp dụng biện pháp tránh thai.</p>
       </div>
 
       <div className="ovulation-box">
@@ -268,6 +281,97 @@ export const OvulationCal = () => {
             )}
           </div>
         )}
+{/*  Miễn trừ trách nhiệm */}
+<div className="disclaimer">
+  <div className="disclaimer-icon">ℹ️</div>
+  <div className="disclaimer-content">
+    <h4>Miễn trừ trách nhiệm</h4>
+    <p>
+      Công cụ này không cung cấp lời khuyên y tế mà chỉ dành cho mục đích cung cấp thông tin tham khảo.
+      Đừng bao giờ bỏ qua lời khuyên y tế chuyên nghiệp trong quá trình tìm kiếm phương pháp điều trị
+      vì những thông tin bạn đã đọc trên website. Hãy nhớ rằng mỗi cơ thể đều khác nhau.
+    </p>
+  </div>
+</div>
+
+{/*  Accordion thông tin chi tiết */}
+<div className="info-section">
+  {/* mục 1 */}
+  <div className="info-item">
+    <div className="info-header" onClick={() => toggleInfo("method")}>
+      <h4>Cách tính ngày rụng trứng</h4>
+      <span>{openInfo.includes("method") ? "−" : "+"}</span>
+    </div>
+    <div className={`info-body ${openInfo.includes("method") ? "open" : ""}`}>
+      <p>
+        Ngày rụng trứng thường xảy ra khoảng <b>14 ngày trước kỳ kinh tiếp theo</b>.
+        Nếu chu kỳ của bạn là 28 ngày, rụng trứng thường rơi vào ngày thứ 14 kể từ
+        ngày bắt đầu kỳ kinh gần nhất.
+      </p>
+    </div>
+  </div>
+
+  {/* mục 2 */}
+  <div className="info-item">
+    <div className="info-header" onClick={() => toggleInfo("signs")}>
+      <h4>Dấu hiệu nhận biết rụng trứng</h4>
+      <span>{openInfo.includes("signs") ? "−" : "+"}</span>
+    </div>
+    <div className={`info-body ${openInfo.includes("signs") ? "open" : ""}`}>
+      <ul>
+        <li>Dịch nhầy cổ tử cung trở nên trong và dai như lòng trắng trứng.</li>
+        <li>Nhiệt độ cơ thể tăng nhẹ.</li>
+        <li>Cảm giác căng tức vùng bụng dưới hoặc một bên buồng trứng.</li>
+        <li>Tăng ham muốn tình dục.</li>
+        <li>Một số người có thể thấy ra dịch hồng nhạt nhẹ.</li>
+      </ul>
+    </div>
+  </div>
+
+  {/* mục 3 */}
+  <div className="info-item">
+    <div className="info-header" onClick={() => toggleInfo("increase")}>
+      <h4>Làm thế nào để tăng cơ hội thụ thai?</h4>
+      <span>{openInfo.includes("increase") ? "−" : "+"}</span>
+    </div>
+    <div className={`info-body ${openInfo.includes("increase") ? "open" : ""}`}>
+      <p>
+        Quan hệ trong khoảng <b>2 ngày trước và sau ngày rụng trứng</b> giúp tăng khả năng thụ thai cao nhất.
+        Ngoài ra, nên duy trì lối sống lành mạnh, tránh căng thẳng và giữ cân nặng ổn định.
+      </p>
+    </div>
+  </div>
+
+  {/* mục 4 */}
+  <div className="info-item">
+    <div className="info-header" onClick={() => toggleInfo("safe")}>
+      <h4>Khoảng thời gian an toàn là khi nào?</h4>
+      <span>{openInfo.includes("safe") ? "−" : "+"}</span>
+    </div>
+    <div className={`info-body ${openInfo.includes("safe") ? "open" : ""}`}>
+      <p>
+        Thông thường, <b>5–7 ngày sau kỳ kinh</b> và <b>3–5 ngày trước kỳ kinh tiếp theo</b>
+        là khoảng thời gian tương đối an toàn để tránh thai tự nhiên.
+      </p>
+    </div>
+  </div>
+
+  {/* mục 5 */}
+  <div className="info-item">
+    <div className="info-header" onClick={() => toggleInfo("sources")}>
+      <h4>Nguồn tham khảo</h4>
+      <span>{openInfo.includes("sources") ? "−" : "+"}</span>
+    </div>
+    <div className={`info-body ${openInfo.includes("sources") ? "open" : ""}`}>
+      <p>
+        <b>Tham khảo từ:</b><br />
+        https://medlatec.vn/tin-tuc/cach-tinh-chu-ky-kinh-nguyet-de-co-thai-va-tranh-thai-an-toan-s195-n20367<br/>
+        https://www.vinmec.com/vie/bai-viet/thoi-diem-de-thu-thai-trong-chu-ky-kinh-nguyet-vi
+      </p>
+    </div>
+  </div>
+</div>
+
       </div>
     </div>
   );
