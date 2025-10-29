@@ -1,7 +1,22 @@
-import React from "react";
+import React, { useState } from "react";
 import { LuArrowUp, LuBot } from "react-icons/lu";
+import { ChatForm } from "./ChatForm";
+import { ChatMessage } from "./ChatMessage";
 
 export const ChatPage = () => {
+  const [chatHistory, setChatHistory] = useState([]);
+
+  const generateResponse = async (history) => {
+    const updateHistory = (text) => {
+      setChatHistory((prev) => [
+        ...prev.filter((msg) => msg.text !== "Thinking..."),
+        { role: "model", text },
+      ]);
+    };
+
+    console.log(history);
+  };
+
   return (
     <div className="chatpage">
       <div className="chatbot-main">
@@ -11,22 +26,20 @@ export const ChatPage = () => {
             style={{ width: "30px", height: "30px" }}
           />
           <p>
-            asdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbvasdfhdashkfasjdjbvjcxzyoeuwhifuasbdljkasbbv
+            Chào mừng bạn đến với hệ thống MomCare 🤱
+            <br /> Mình có thể giúp gì cho bạn?
           </p>
         </div>
-        <div className="message user-message">
-          <p className="bg-primary text-white">Hello there</p>
-        </div>
+        {chatHistory.map((chat) => (
+          <ChatMessage chat={chat} />
+        ))}
       </div>
       <div className="chatbot-form">
-        <div>
-          <form action="#">
-            <input type="textarea" required/>
-            <button>
-              <LuArrowUp />
-            </button>
-          </form>
-        </div>
+        <ChatForm
+          chatHistory={chatHistory}
+          setChatHistory={setChatHistory}
+          generateResponse={generateResponse}
+        />
       </div>
     </div>
   );

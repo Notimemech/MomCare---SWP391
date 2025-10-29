@@ -44,6 +44,8 @@
   overflow-wrap: break-word;
   word-break: break-word;
   white-space: normal;
+  background-color: #6e59c6;
+  color: white;
   max-width: 80vw;
   border: 1px solid rgb(0, 0, 0, 0.5);
   margin: 10px 0px;
@@ -71,7 +73,7 @@
   outline: 2px solid #6e59c6;
 }
 
-.chatbot-form input {
+.chat-form input {
   border: none;
   padding: 0px 15px;
   outline: none;
@@ -80,9 +82,10 @@
   width: 100%;
 }
 
-.chatbot-form button {
+.chat-form button {
   height: 35px;
   width: 35px;
+  display: none;
   border: none;
   outline: none;
   cursor: pointer;
@@ -93,4 +96,8 @@
   background: #6e59c6;
   margin-right: 6px;
   transition: 0.2 ease;
+}
+
+.chat-form input:valid ~ button {
+  display: block;
 }
