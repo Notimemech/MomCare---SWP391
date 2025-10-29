@@ -86,7 +86,7 @@ const CommentManagement = () => {
           <button
             className={`btn btn-sm ${
               filterStatus === "Đang xem xét"
-                ? "btn-primary"
+                ? "btn-info"
                 : "btn-outline-secondary"
             }`}
             onClick={() => setFilterStatus("Đang xem xét")}

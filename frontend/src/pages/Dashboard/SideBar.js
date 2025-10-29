@@ -1,6 +1,6 @@
 import React from "react";
 
-import { LuLogOut, LuSettings, LuPen, LuUser, LuFolder, LuMessagesSquare, LuHeart } from "react-icons/lu";
+import { LuSettings, LuPen, LuUser, LuFolder, LuMessagesSquare, LuHeart } from "react-icons/lu";
 
 const SideBar = ({ onSelectedType, selectedType }) => {
   const handleClick = (type) => {
@@ -27,7 +27,7 @@ const SideBar = ({ onSelectedType, selectedType }) => {
           }`}
         >
           <LuUser className="me-2" />
-          User
+          Người dùng
         </button>
         <button
           onClick={() => handleClick("Blog")}
@@ -36,7 +36,7 @@ const SideBar = ({ onSelectedType, selectedType }) => {
           }`}
         >
           <LuPen className="me-2" />
-          Blog
+          Bài viết
         </button>
         <button
           onClick={() => handleClick("Comment")}
@@ -45,7 +45,7 @@ const SideBar = ({ onSelectedType, selectedType }) => {
           }`}
         >
           <LuMessagesSquare className="me-2" />
-          Comment
+          Bình luận
         </button>
         <button
           onClick={() => handleClick("Category")}
@@ -54,7 +54,7 @@ const SideBar = ({ onSelectedType, selectedType }) => {
           }`}
         >
           <LuFolder className="me-2" />
-          Category
+          Danh mục
         </button>
         <button
           onClick={() => handleClick("Favorite")}
@@ -63,7 +63,7 @@ const SideBar = ({ onSelectedType, selectedType }) => {
           }`}
         >
           <LuHeart className="me-2" />
-          Favorite
+          Phân tích
         </button>
         <button
           onClick={() => {
@@ -74,18 +74,7 @@ const SideBar = ({ onSelectedType, selectedType }) => {
           }`}
         >
           <LuSettings className="me-2" />
-          Settings
-        </button>
-        <button
-          onClick={() => {
-            handleClick("Log Out");
-          }}
-          className={`sidebar-item d-flex align-items-center py-2 px-3 rounded-pill hover-bg mt-3 ${
-            selectedType === "Log Out" ? "active bg-primary-50" : ""
-          }`}
-        >
-          <LuLogOut className="me-2" />
-          Logout
+          Cài đặt
         </button>
       </div>
     </div>

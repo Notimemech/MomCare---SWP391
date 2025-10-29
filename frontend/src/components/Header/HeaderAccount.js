@@ -33,21 +33,21 @@ export const HeaderAccount = () => {
                     style={{
                       position: "absolute",
                       top: "35px",
-                      left: "-88px",
-                      width: "auto",
+                      left: "-180px",
+                      width: "200px",
                     }}
                   >
                     <li>
                       {/* SỬA: Dùng <Link> thay vì <a> để điều hướng SPA */}
                       <Link to="/profile">
-                        <span>Profile</span>
+                        <span>Hồ sơ</span>
                       </Link>
                     </li>
 
                     {/* THÊM MỚI: Liên kết đến trang yêu thích */}
                     <li>
                       <Link to="/my-favorites">
-                        <span>My Favorites</span>
+                        <span>Bài viết ưa thích</span>
                       </Link>
                     </li>
                     {/* KẾT THÚC THÊM MỚI */}
@@ -55,7 +55,7 @@ export const HeaderAccount = () => {
                     <li onClick={handleLogout}>
                       {/* Giữ nguyên thẻ <a> vì nó kích hoạt hàm, không điều hướng */}
                       <a href="#">
-                        <span>Logout</span>
+                        <span>Đăng xuất</span>
                       </a>
                     </li>
                   </ul>
@@ -67,20 +67,20 @@ export const HeaderAccount = () => {
                     style={{
                       position: "absolute",
                       top: "35px",
-                      left: "-88px",
-                      width: "auto",
+                      left: "-180px",
+                      width: "200px",
                     }}
                   >
                     <li>
                       {/* SỬA: Dùng <Link> thay vì <a> */}
                       <Link to="/login">
-                        <span>Login</span>
+                        <span>Đăng nhập</span>
                       </Link>
                     </li>
                     <li>
                       {/* SỬA: Dùng <Link> thay vì <a> */}
                       <Link to="/register">
-                        <span>Register</span>
+                        <span>Đăng ký</span>
                       </Link>
                     </li>
                   </ul>
