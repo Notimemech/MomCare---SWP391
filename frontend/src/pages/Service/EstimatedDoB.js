@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { format, addDays, parseISO, differenceInWeeks } from "date-fns";
 import { useAuth } from "../../hooks/useAuth";
+import { Footer } from "../../components/Footer/Footer";
 export const EstimateDoB = () => {
   const [method, setMethod] = useState("period"); // period | conception | ivf
   const [inputDate, setInputDate] = useState("");
@@ -21,8 +22,28 @@ export const EstimateDoB = () => {
 
   //  Hàm tính ngày dự sinh + lưu DB
   const calculateDueDate = async () => {
-    if (!inputDate) return;
+     if (!inputDate) {
+    alert(" Vui lòng chọn ngày phù hợp trước khi tính!");
+    return;
+  }
+
+  if (method === "period" && (!cycleLength || cycleLength < 20 || cycleLength > 40)) {
+    alert(" Vui lòng nhập độ dài chu kỳ kinh nguyệt hợp lệ (20–40 ngày)!");
+    return;
+  }
+
+  if (method === "ivf" && !embryoAge) {
+    alert(" Vui lòng chọn tuổi phôi (3 hoặc 5 ngày)!");
+    return;
+  }
     const date = parseISO(inputDate);
+    const today = new Date();
+
+//  Kiểm tra nếu người dùng chọn ngày trong tương lai
+if (date > today) {
+  alert(" Ngày bạn chọn không hợp lệ!");
+  return;
+}
     let dueDate;
     let conceptionDate;
 
@@ -36,10 +57,12 @@ export const EstimateDoB = () => {
       case "conception":
         // Ngày dự sinh = ngày thụ thai + 266 ngày
         dueDate = addDays(date, 266);
+        conceptionDate = date;
         break;
       case "ivf":
         // IVF = ngày chuyển phôi + (266 - tuổi phôi)
         dueDate = addDays(date, 266 - embryoAge);
+         conceptionDate = date;
         break;
       default:
         return;
@@ -47,7 +70,11 @@ export const EstimateDoB = () => {
 
     // Định dạng kết quả để hiển thị
     const formattedDueDate = format(dueDate, "dd/MM/yyyy");
-    const formattedConceptionDate = format(conceptionDate, "dd/MM/yyyy");
+
+//  Kiểm tra nếu có conceptionDate thì mới format
+const formattedConceptionDate = conceptionDate
+  ? format(conceptionDate, "dd/MM/yyyy")
+  : "Không xác định";
     setResult(formattedDueDate);
 
     // Tính số tuần thai hiện tại
@@ -80,6 +107,7 @@ export const EstimateDoB = () => {
   };
 
   return (
+    <>
     <div className="due-date-page" style={{ paddingTop: "100px" }}>
       <div className="header-section">
         <h2>Công cụ tính ngày dự sinh</h2>
@@ -289,7 +317,9 @@ export const EstimateDoB = () => {
           cho việc cung cấp lời khuyên, chẩn đoán hoặc điều trị y khoa. Hãy tham
           khảo ý kiến bác sĩ để có tư vấn chính xác nhất.
         </div>
-      </div>
+      </div>   
     </div>
+    <Footer />
+    </>
   );
 };

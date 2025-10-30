@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { format, addDays, parseISO } from "date-fns";
+import { Footer } from "../../components/Footer/Footer";
 
 
 export const OvulationCal = () => {
@@ -22,9 +23,22 @@ const toggleInfo = (key) => {
   }
 };
 
-  // 🔹 Tính ngày rụng trứng từ kỳ kinh
+  // Tính ngày rụng trứng từ kỳ kinh
   const calculateOvulation = () => {
-    if (!lmp) return;
+    if (!lmp) {
+    alert(" Vui lòng nhập ngày đầu tiên của kỳ kinh gần nhất!");
+    return;
+  }
+
+  if (cycleLength < 20 || cycleLength > 40) {
+    alert(" Chu kỳ kinh nguyệt phải nằm trong khoảng 20 - 40 ngày!");
+    return;
+  }
+
+  if (periodLength < 3 || periodLength > 10) {
+    alert(" Số ngày hành kinh phải nằm trong khoảng 3 - 10 ngày!");
+    return;
+  }
     const lmpDate = parseISO(lmp);
     const ovulationDate = addDays(lmpDate, cycleLength - 14);
     const fertileStart = addDays(ovulationDate, -5);
@@ -121,19 +135,26 @@ const toggleInfo = (key) => {
 
   //  Tính cơ hội thụ thai
   const calculateChance = () => {
-    if (!ovulationInput) return;
+    if (!ovulationInput) {
+    alert(" Vui lòng chọn ngày rụng trứng dự kiến!");
+    return;
+  }
     const ovulationDate = parseISO(ovulationInput);
     generateCalendar(ovulationDate, "chance");
   };
 
   //  Tính cơ hội tránh thai
   const calculateAvoid = () => {
-    if (!ovulationInput) return;
+    if (!ovulationInput) {
+    alert(" Vui lòng chọn ngày rụng trứng dự kiến!");
+    return;
+  }
     const ovulationDate = parseISO(ovulationInput);
     generateCalendar(ovulationDate, "avoid");
   };
 
   return (
+    <>
     <div className="ovulation-page" style={{paddingTop: "100px"}}>
       <div className="header-section">
         <h1></h1>
@@ -374,5 +395,7 @@ const toggleInfo = (key) => {
 
       </div>
     </div>
+    <Footer />
+    </>
   );
 };

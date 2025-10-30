@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { PregnancySlider } from "../Home/PregnancySlider";
+import { Footer } from "../../components/Footer/Footer";
 
 export const EstimatedWeight = () => {
   const [week, setWeek] = useState(28);
@@ -8,7 +9,7 @@ export const EstimatedWeight = () => {
   const [currentWeight, setCurrentWeight] = useState("");
   const [result, setResult] = useState(null);
   const [openInfo, setOpenInfo] = useState([]);
-
+  const [bmiValue, setBmiValue] = useState(null); 
   // Toggle accordion sections
   const toggleInfo = (key) => {
     setOpenInfo((prev) =>
@@ -17,6 +18,16 @@ export const EstimatedWeight = () => {
         : [...prev, key]
     );
   };
+
+   //  Tính BMI theo thời gian thực khi người dùng nhập cân nặng & chiều cao
+  useEffect(() => {
+    if (preWeight && height && height > 0) {
+      const bmi = parseFloat(preWeight) / Math.pow(parseFloat(height) / 100, 2);
+      setBmiValue(bmi.toFixed(1));
+    } else {
+      setBmiValue(null);
+    }
+  }, [preWeight, height]);
 
   // Hàm tính toán
   const handleCalculate = () => {
@@ -38,7 +49,7 @@ export const EstimatedWeight = () => {
     } else if (bmi < 25) {
       category = "Bình thường";
       totalGain = { min: 11.5, max: 16 };
-    } else if (bmi < 30) {
+    } else if (bmi < 30) {  
       category = "Thừa cân";
       totalGain = { min: 7, max: 11.5 };
     } else {
@@ -69,6 +80,7 @@ export const EstimatedWeight = () => {
   };
 
   return (
+    <>
     <div className="weight-tool" style={{paddingTop: "100px"}}>
       <div className="header-section">
         <h2>Công cụ tính cân nặng trong thai kỳ</h2>
@@ -114,6 +126,13 @@ export const EstimatedWeight = () => {
           value={height}
           onChange={(e) => setHeight(e.target.value)}
         />
+
+        {/* ✅ Hiển thị BMI động */}
+        {bmiValue && (
+          <p style={{ marginTop: "5px", fontWeight: "bold", color: "#2b6cb0" }}>
+            Chỉ số BMI hiện tại của bạn: <b>{bmiValue}</b>
+          </p>
+        )}
 
         <label>Cân nặng hiện tại (kg)</label>
         <input
@@ -217,10 +236,10 @@ export const EstimatedWeight = () => {
             <p>Để biết bạn nên tăng bao nhiêu cân khi mang thai, điều quan trọng
                  là phải bắt đầu với chỉ số BMI (chỉ số khối cơ thể) của bạn.</p>
             <ul>
-              <li>Béo phì: 12–18kg</li>
-              <li>Thừa cân: 11–12kg</li>
-              <li>Bình thường: 7–12kg</li>
-              <li>Thiếu cân: 6–10kg</li>
+              <li>Béo phì:  6–10kg</li>
+              <li>Thừa cân: 7–12kg</li>
+              <li>Bình thường: 11–12kg</li>
+              <li>Thiếu cân:12–18kg</li>
             </ul>
           </div>
         </div>
@@ -277,6 +296,8 @@ export const EstimatedWeight = () => {
 
       
     </div>
+    <Footer />
+    </>
   );
 };
   

@@ -17,7 +17,12 @@ export const ServicePage = () => {
       link: "caldob", 
       image: "https://cdn.marrybaby.vn/wp-content/uploads/2021/10/Due-Date.png",
       title: "Công cụ tính ngày dự sinh" 
-    }
+    },
+      { 
+    link: "growthlog", 
+    image: "https://cdn.marrybaby.vn/wp-content/uploads/2023/01/Baby-Growth-Chart.png",
+    title: "Biểu đồ tăng trưởng của trẻ em: Chiều cao, cân nặng"
+  }
   ];
 
   return (
