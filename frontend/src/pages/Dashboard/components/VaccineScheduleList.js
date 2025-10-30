@@ -83,8 +83,23 @@ export const VaccineScheduleList = () => {
       return;
     }
 
+    if (isMom && (formData.AgeInWeeks < 1 || formData.AgeInWeeks > 42)) {
+      toast.error("Tuần thai không hợp lệ");
+      return;
+    }
+
     if (!isMom && !formData.AgeInMonths) {
       toast.error("Vui lòng điền đủ thông tin lịch tiêm!");
+      return;
+    }
+
+    if (!isMom && formData.AgeInMonths < 1) {
+      toast.error("Tháng tuổi không hợp lệ");
+      return;
+    }
+
+    if (formData.SuggestedDateDays < 1) {
+      toast.error("Ngày tiêm đề xuất không hợp lệ");
       return;
     }
 
