@@ -337,7 +337,7 @@ sup {
 
 a {
   color: #565acf;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 a:hover {

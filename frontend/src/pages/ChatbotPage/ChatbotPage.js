@@ -1,12 +1,12 @@
 import React from "react";
-import "./ChatbotPage.css";
+
 import { SideMenu } from "./components/SideMenu";
 import { ChatPage } from "./components/ChatPage";
 
 const ChatbotPage = () => {
   return (
     <div className="d-flex bg-gray-5">
-      <div className="bg-white" style={{ paddingRight: "75px" }}>
+      <div className="bg-white">
         <SideMenu />
       </div>
       <div style={{flex: "1"}}>

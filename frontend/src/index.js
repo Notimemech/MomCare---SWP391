@@ -2,7 +2,9 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import App from "./App";
-import "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+import "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js";
+import "./components/Chatbot/ChatBot.css";
+import "./pages/ChatbotPage/ChatbotPage.css";
 
 const clientId = process.env.REACT_APP_GG_CLIENT_ID;
 

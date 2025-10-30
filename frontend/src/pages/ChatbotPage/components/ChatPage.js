@@ -22,8 +22,8 @@ export const ChatPage = () => {
       <div className="chatbot-main">
         <div className="message model-message">
           <LuBot
-            className="bg-primary p-1 border border-0 rounded-circle text-black"
-            style={{ width: "30px", height: "30px" }}
+            className= "p-1 border border-0 rounded-circle text-black"
+            style={{ width: "30px", height: "30px", backgroundColor: "#565acf" }}
           />
           <p>
             Chào mừng bạn đến với hệ thống MomCare 🤱

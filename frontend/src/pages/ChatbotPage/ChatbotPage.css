@@ -1,3 +1,4 @@
+
 .chatpage {
   display: flex;
   flex-direction: column;
@@ -100,4 +101,34 @@
 
 .chat-form input:valid ~ button {
   display: block;
+}
+
+.collapsed-btn{
+  background: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  transition: 0.2s ease;
+}
+
+.collapsed-btn:hover{
+  background-color: #6e59c6;
+  color: white;
+}
+
+.newchat-btn{
+  background-color: white;
+  border: none;
+  border-radius: 7px;
+  height: 40px;
+  transition: 0.2s ease;
+  padding: 0px 7px;
+  min-width: 30px;
+  min-height: 30px;
+
+}
+
+.newchat-btn:hover{
+  background-color: #6e59c6;
+  color:white;
 }
