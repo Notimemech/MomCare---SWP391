@@ -7,6 +7,7 @@ import api from "../../libs/api.js";
 import toast from "react-hot-toast";
 import CommentManagement from "./components/CommentManagement.js";
 import FavoriteManagement from "./components/FavoriteManagement.js";
+import VaccineManagement from "./components/VaccineManagement.js";
 
 const DashboardCard = ({ type }) => {
   const [userBuffer, setUserBuffer] = useState([]);
@@ -59,6 +60,8 @@ const DashboardCard = ({ type }) => {
         return <CommentManagement />;
       case "Category":
         return <CategoryManagement />;
+      case "Vaccine":
+        return <VaccineManagement />;
       case "Favorite":
         return <FavoriteManagement />;
       case "User Management":
