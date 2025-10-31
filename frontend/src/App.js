@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Toaster } from "react-hot-toast"; // <-- 1. ĐÃ THÊM IMPORT
 import { LayoutDefault } from "./layouts/LayoutDefault";
 import { HomePage } from "./pages/Home/Home";
 import { LoginPage } from "./pages/Auth/Login";
@@ -13,11 +14,11 @@ import { BlogGrid } from "./pages/Blog/BlogGrid";
 import { BlogDetails } from "./pages/Blog/BlogDetails";
 import { ProtectedRoute } from "./components/Route/ProtectedRoute";
 import { ForgotPasswordPage } from "./pages/Auth/ForgotPassword";
-import { DashboardPage } from "./pages/Dashboard/DashboardPage";
+import { DashboardPage } from "./pages/Dashboard/DashboardPage"; //
 import { ProtectedAdminRoute } from "./components/Route/ProtectedAdminRoute";
 import { OvulationCal } from "./pages/Service/OvulationCal";
 import { ChatPage } from "./pages/Chat/ChatPage";
-import { FavoritePage } from "./components/Favorite/FavoritePage";
+import { FavoritePage } from "./components/Favorite/FavoritePage"; //
 import { EstimateDoB } from "./pages/Service/EstimatedDoB";
 import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
 import { FetalKick } from "./pages/Service/FetalKick";
@@ -39,6 +40,9 @@ import CommentManagement from "./pages/Dashboard/components/CommentManagement";
 function App() {
   return (
     <>
+      {/* 2. ĐÃ THÊM TOASTER VÀO ĐÂY */}
+      <Toaster position="bottom-right" reverseOrder={false} />
+
       <BrowserRouter>
         <Routes>
           {/* Nhóm route công khai */}
@@ -72,10 +76,10 @@ function App() {
             {/* Các route CẦN ĐĂNG NHẬP và dùng LayoutDefault */}
             <Route element={<ProtectedRoute />}>
               <Route path="profile" element={<ProfilePage />} />
-              <Route path="my-favorites" element={<FavoritePage />} />
+              <Route path="my-favorites" element={<FavoritePage />} /> {/* */}
               {/* Route Dashboard (cho Admin, cũng dùng LayoutDefault) */}
               <Route element={<ProtectedAdminRoute />}>
-                <Route path="dashboard" element={<DashboardPage />} />
+                <Route path="dashboard" element={<DashboardPage />} /> {/* */}
 
                 {/* 🟢 Thêm route cho trang Comment Management */}
                 <Route path="dashboard/comment" element={<CommentManagement />} />

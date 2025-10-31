@@ -24318,4 +24318,188 @@ section {
     box-shadow: 0 4px 8px rgba(108, 99, 255, 0.15);
   }
 }
+/* Container bọc ngoài */
+.pagination-bx .pagination {
+  gap: 10px; /* Tạo khoảng cách giữa các nút */
+}
 
+/* Kiểu chung cho các nút (page-link) */
+.pagination-bx .page-item .page-link {
+  border: 1px solid #e9ecef;   /* Viền xám nhạt */
+  border-radius: 8px !important; /* Bo góc vuông vắn như ảnh */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08); /* Đổ bóng nhẹ */
+  color: #555;                 /* Màu chữ xám đậm */
+  font-weight: 600;
+  
+  /* Căn chỉnh kích thước cho vuông */
+  min-width: 44px; 
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  background-color: #ffffff; /* Nền trắng */
+  transition: all 0.2s ease-in-out;
+}
+
+/* Khi di chuột vào nút (không phải nút active) */
+.pagination-bx .page-item:not(.active) .page-link:hover {
+  background-color: #f8f9fa; /* Hơi xám đi một chút */
+  border-color: #dee2e6;
+}
+
+/* Nút được chọn (active) */
+.pagination-bx .page-item.active .page-link {
+  background-color: #7B61FF; /* Màu tím (bạn có thể đổi mã màu này) */
+  border-color: #7B61FF;
+  color: #ffffff; /* Chữ trắng */
+  box-shadow: 0 4px 10px rgba(123, 97, 255, 0.4); /* Đổ bóng màu tím */
+}
+
+/* Nút bị vô hiệu hóa (disabled) */
+.pagination-bx .page-item.disabled .page-link {
+  background-color: #f1f1f1;
+  border-color: #e0e0e0;
+  color: #aaa;
+  box-shadow: none;
+}
+
+/* ==================
+   Share Modal Styles
+   =================== */
+
+/* Lớp phủ nền mờ */
+.share-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99998; /* Dưới header 1 chút nhưng trên mọi thứ khác */
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+/* Nội dung Modal */
+.share-modal-content {
+  background: #ffffff;
+  padding: 20px 25px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 450px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+  position: relative;
+  transform: scale(1);
+  transition: transform 0.3s ease;
+}
+
+/* Header Modal */
+.share-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e9ecef;
+  padding-bottom: 12px;
+  margin-bottom: 15px;
+}
+
+.share-modal-header h4 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2278; /* Màu dark */
+  margin: 0;
+}
+
+.share-modal-close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #6c757d; /* Màu gray */
+  padding: 5px;
+  line-height: 1;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+
+.share-modal-close-btn:hover {
+  background-color: #f8f9fa; /* Màu gray-100 */
+}
+
+/* Body Modal */
+.share-modal-body p {
+  font-size: 14px;
+  color: #495057; /* Màu gray-700 */
+  font-weight: 500;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+/* Khối các icon */
+.share-modal-icons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.share-modal-icon-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 8px;
+  width: 80px; /* Đặt chiều rộng cố định */
+  transition: background-color 0.2s ease;
+}
+
+.share-modal-icon-button:hover {
+  background-color: #f8f9fa;
+}
+
+.share-icon-wrapper {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f1f3f5; /* Nền xám nhạt cho icon */
+  overflow: hidden;
+}
+
+.share-modal-icon-button span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #343a40;
+}
+
+/* Nút sao chép */
+.share-modal-copy-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2278; /* Màu dark */
+  background-color: #f8f9fa; /* Màu gray-100 */
+  border: 1px solid #dee2e6; /* Màu gray-300 */
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.share-modal-copy-link:hover {
+  background-color: #e9ecef; /* Màu gray-200 */
+}
