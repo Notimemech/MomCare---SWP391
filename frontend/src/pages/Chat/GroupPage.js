@@ -106,6 +106,8 @@ export const GroupPage = () => {
     setGroupName("");
     setGroupDesc("");
     setIsEdit(false);
+    setFile(null);
+    setPreview(null);
     fetchGroup();
   };
 

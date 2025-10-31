@@ -71,17 +71,6 @@ export const MomSchedule = ({ vaccines, schedules, setSchedules, setFormData, se
                 .map((s, index) => {
                   const vaccine = vaccines.find((v) => v.VaccineID === s.VaccineID);
 
-                  function addDays(daysToAdd) {
-                    const result = new Date();
-                    result.setDate(result.getDate() + daysToAdd);
-
-                    const day = String(result.getDate()).padStart(2, '0');
-                    const month = String(result.getMonth() + 1).padStart(2, '0');
-                    const year = result.getFullYear();
-
-                    return `${day}/${month}/${year}`;
-                  }
-
                   return (
                     <tr key={s.ScheduleID} className="text-center" style={{ verticalAlign: "middle" }}>
                       <td>{index + 1}</td>
@@ -89,7 +78,6 @@ export const MomSchedule = ({ vaccines, schedules, setSchedules, setFormData, se
                       <td className="text-center">{s.AgeInWeeks || "-"}</td>
                       <td>{s.TotalDose}</td>
                       <td>{s.DoseNumber}</td>
-                      {/* <td>{addDays(s.SuggestedDateDays) || "-"}</td> */}
                       <td>{s.SuggestedDateDays || "-"}</td>
                       <td style={{ display: "flex", justifyContent: "center" }}>
                         <button
