@@ -127,6 +127,7 @@ module.exports.getCommentReports = async () => {
     r.Status,
     r.ReportDate,
     c.Content AS CommentContent,
+    c.Image AS CommentImage,
     c.ContentID,
     c.IsDelete
   FROM CommentReport r

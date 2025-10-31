@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { LuCheck, LuX, LuSearch, LuRefreshCw } from "react-icons/lu"; 
+import { LuCheck, LuX, LuSearch, LuRefreshCw } from "react-icons/lu";
 import api from "../../../libs/api";
 import toast from "react-hot-toast";
 
@@ -11,7 +11,7 @@ const CommentManagement = () => {
   // State cho tìm kiếm và phân trang
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const postsPerPage = 10; 
+  const postsPerPage = 10;
 
   // 🟢 1. Tải danh sách báo cáo
   const fetchReports = async () => {
@@ -19,7 +19,7 @@ const CommentManagement = () => {
     try {
       const res = await api.get(`/comments/reports?t=${Date.now()}`);
       setReports(Array.isArray(res.data) ? res.data : res.data?.data || []);
-      setCurrentPage(1); 
+      setCurrentPage(1);
     } catch (error) {
       console.error("❌ Lỗi khi tải báo cáo:", error);
       toast.error("Không thể tải danh sách báo cáo!");
@@ -50,7 +50,7 @@ const CommentManagement = () => {
         status: "Đã xử lý",
       });
       toast.success("✅ Đã xóa bình luận và duyệt báo cáo!");
-      fetchReports(); 
+      fetchReports();
     } catch (error) {
       console.error("❌ Lỗi khi duyệt báo cáo:", error);
       toast.error("Lỗi khi xóa bình luận!");
@@ -69,7 +69,7 @@ const CommentManagement = () => {
     try {
       await api.patch(`/comments/reports/${reportId}`, { status: "Đã từ chối" });
       toast.success("🚫 Đã từ chối báo cáo!");
-      fetchReports(); 
+      fetchReports();
     } catch (error) {
       console.error("❌ Lỗi khi từ chối báo cáo:", error);
       toast.error("Lỗi khi cập nhật trạng thái!");
@@ -94,26 +94,29 @@ const CommentManagement = () => {
     if (page < 1) page = 1;
 
     if (page > totalPages && totalPages > 0) page = totalPages;
-    
+
     if (page >= 1 && (page <= totalPages || totalPages === 0)) {
-        setCurrentPage(page);
+      setCurrentPage(page);
     }
   };
 
   // 🟢 7. Hàm handler cho Filter và Search (để reset trang)
   const handleFilterChange = (status) => {
     setFilterStatus(status);
-    setCurrentPage(1); 
+    setCurrentPage(1);
   };
 
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
-    setCurrentPage(1); 
+    setCurrentPage(1);
   };
+
+  console.log(currentPosts);
+
 
   return (
     <div className="table-responsive scrollbar mt-4">
-      
+
       {/* Thanh tìm kiếm + Bộ lọc */}
       <div className="d-flex justify-content-between align-items-center mb-3 px-2 flex-wrap gap-2">
         {/* Search Input */}
@@ -127,7 +130,7 @@ const CommentManagement = () => {
             className="form-control ps-5 py-2 rounded-pill"
             placeholder="Tìm theo người báo cáo, nội dung..."
             value={search}
-            onChange={handleSearchChange} 
+            onChange={handleSearchChange}
           />
         </div>
 
@@ -135,40 +138,36 @@ const CommentManagement = () => {
         <div className="d-flex gap-2">
           <div className="btn-group">
             <button
-              className={`btn btn-sm ${
-                filterStatus === "Đang xem xét"
+              className={`btn btn-sm ${filterStatus === "Đang xem xét"
                   ? "btn-info"
                   : "btn-outline-secondary"
-              }`}
-              onClick={() => handleFilterChange("Đang xem xét")} 
+                }`}
+              onClick={() => handleFilterChange("Đang xem xét")}
             >
               Đang xem xét
             </button>
             <button
-              className={`btn btn-sm ${
-                filterStatus === "Đã xử lý"
+              className={`btn btn-sm ${filterStatus === "Đã xử lý"
                   ? "btn-success"
                   : "btn-outline-secondary"
-              }`}
-              onClick={() => handleFilterChange("Đã xử lý")} 
+                }`}
+              onClick={() => handleFilterChange("Đã xử lý")}
             >
               Đã xử lý
             </button>
             <button
-              className={`btn btn-sm ${
-                filterStatus === "Đã từ chối"
+              className={`btn btn-sm ${filterStatus === "Đã từ chối"
                   ? "btn-danger"
                   : "btn-outline-secondary"
-              }`}
-              onClick={() => handleFilterChange("Đã từ chối")} 
+                }`}
+              onClick={() => handleFilterChange("Đã từ chối")}
             >
               Đã từ chối
             </button>
             <button
-              className={`btn btn-sm ${
-                filterStatus === "All" ? "btn-dark" : "btn-outline-secondary"
-              }`}
-              onClick={() => handleFilterChange("All")} 
+              className={`btn btn-sm ${filterStatus === "All" ? "btn-dark" : "btn-outline-secondary"
+                }`}
+              onClick={() => handleFilterChange("All")}
             >
               Tất cả
             </button>
@@ -189,8 +188,8 @@ const CommentManagement = () => {
         <thead className="table-light">
           <tr>
             <th>Người báo cáo</th>
-            <th>Bình luận bị báo cáo</th>
-            <th>Lý do</th>
+            <th className="text-center">Bình luận bị báo cáo</th>
+            <th className="text-center">Lý do</th>
             <th>Trạng thái</th>
             <th className="text-end">Hành động</th>
           </tr>
@@ -222,19 +221,25 @@ const CommentManagement = () => {
                   <br />
                   <small className="text-muted">ID: {report.ReporterID}</small>
                 </td>
-                <td className="align-middle" style={{ maxWidth: "300px" }}>
-                  <em className="text-muted">"{report.CommentContent}"</em>
+                <td className="align-middle text-center" style={{ maxWidth: "300px" }}>
+                  {report.CommentImage && (
+                    <img src={report.CommentImage} style={{width: "100px", height: "100px", objectFit: "contain"}}/>
+                  )}
+
+                  {report.CommentContent && (
+                    <em className="text-muted">"{report.CommentContent}"</em>
+                  )}
+
                 </td>
                 <td className="align-middle">{report.Reason || "N/A"}</td>
                 <td className="align-middle">
                   <span
-                    className={`badge ${
-                      report.Status === "Đang xem xét"
+                    className={`badge ${report.Status === "Đang xem xét"
                         ? "bg-warning text-dark"
                         : report.Status === "Đã xử lý"
-                        ? "bg-success"
-                        : "bg-danger"
-                    }`}
+                          ? "bg-success"
+                          : "bg-danger"
+                      }`}
                   >
                     {report.Status}
                   </span>
@@ -286,20 +291,18 @@ const CommentManagement = () => {
         <div className="pagination-bx text-center mt-4">
           <ul className="pagination justify-content-end">
             <li
-              className={`page-item ${
-                currentPage === 1 ? "disabled" : ""
-              }`}
+              className={`page-item ${currentPage === 1 ? "disabled" : ""
+                }`}
               onClick={() => handlePageChange(currentPage - 1)}
             >
               <span className="page-link">«</span>
             </li>
-            
+
             {totalPages > 0 && Array.from({ length: totalPages }, (_, index) => (
               <li
                 key={index}
-                className={`page-item ${
-                  currentPage === index + 1 ? "active" : ""
-                }`}
+                className={`page-item ${currentPage === index + 1 ? "active" : ""
+                  }`}
                 onClick={() => handlePageChange(index + 1)}
               >
                 <span className="page-link">{index + 1}</span>
@@ -307,9 +310,8 @@ const CommentManagement = () => {
             ))}
 
             <li
-              className={`page-item ${
-                currentPage === totalPages || totalPages === 0 ? "disabled" : "" 
-              }`}
+              className={`page-item ${currentPage === totalPages || totalPages === 0 ? "disabled" : ""
+                }`}
               onClick={() => handlePageChange(currentPage + 1)}
             >
               <span className="page-link">»</span>
