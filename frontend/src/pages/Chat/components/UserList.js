@@ -5,6 +5,7 @@ import { io } from "socket.io-client";
 
 export const UserListPage = ({ onSelectUser }) => {
   const [moms, setMom] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const socket = useRef(null);
 
@@ -23,6 +24,15 @@ export const UserListPage = ({ onSelectUser }) => {
         setMom([]); // fallback để tránh undefined
       });
   }, []);
+
+  // Lọc danh sách theo từ khóa tìm kiếm
+  const filteredMoms = moms.filter((mom) => {
+    const keyword = searchTerm.toLowerCase();
+    return (
+      mom.Username?.toLowerCase().includes(keyword) ||
+      mom.latestMessage?.toLowerCase().includes(keyword)
+    );
+  });
 
 
   // Khởi tạo socket
@@ -69,14 +79,14 @@ export const UserListPage = ({ onSelectUser }) => {
 
             <div>
               <div className="px-4 pt-4">
-                <h4 className="mb-4">Chats</h4>
+                <h4 className="mb-4">Tư vấn</h4>
                 <div className="search-box chat-search-box">
                   <div className="input-group mb-3 rounded-3" style={{ display: "flex", alignItems: "center", position: "relative" }}>
                     <span className="" id="basic-addon1" style={{ position: "absolute", top: "5px", left: "10px", zIndex: "999" }}>
                       <i className="ri-search-line search-icon font-size-18"></i>
                     </span>
-                    <input type="text" className="form-control bg-light" placeholder="Search users"
-                      aria-label="Search users" aria-describedby="basic-addon1" style={{ paddingLeft: "40px" }} />
+                    <input type="text" className="form-control bg-light" placeholder="Tìm kiếm"
+                      aria-label="Search users" aria-describedby="basic-addon1" style={{ paddingLeft: "40px" }} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                   </div>
                 </div>
               </div>
@@ -92,9 +102,9 @@ export const UserListPage = ({ onSelectUser }) => {
                         style={{ height: "100%", overflow: "hidden scroll" }}>
                         <div className="simplebar-content" style={{ padding: "0px 8px" }}>
 
-                          {moms.length > 0 ? (
+                          {filteredMoms.length > 0 ? (
                             <ul className="list-unstyled chat-list chat-user-list">
-                              {moms.map((mom) => (
+                              {filteredMoms.map((mom) => (
                                 <li key={mom.UserID} onClick={() => onSelectUser(true)}>
                                   <Link to={`/chat/${mom.UserID}`}>
                                     <div className="d-flex">
@@ -120,7 +130,11 @@ export const UserListPage = ({ onSelectUser }) => {
 
                             </ul>
                           ) : (
-                            <div className="text-center">Chưa có tin nhắn nào</div>
+                            <div className="text-center">
+                              {searchTerm
+                                ? "Không tìm thấy người dùng phù hợp"
+                                : "Chưa có tin nhắn nào"}
+                            </div>
                           )}
                         </div>
                       </div>
@@ -129,7 +143,6 @@ export const UserListPage = ({ onSelectUser }) => {
                   <div className="simplebar-placeholder" style={{ width: "380px", height: "890px" }}></div>
                 </div>
               </div>
-
             </div>
           </div>
         </div>

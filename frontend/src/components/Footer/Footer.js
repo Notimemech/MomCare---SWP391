@@ -166,13 +166,9 @@ export const Footer = () => {
             <div className="row">
               <div className="col-12 text-center">
                 <p className="copyright-text">
-                  Copyright © 2022 Design & Developed by{" "}
-                  <a
-                    href="https://themeforest.net/user/themetrades"
-                    target="_blank"
-                    className="text-secondary"
-                  >
-                    ThemeTrades
+                  Copyright © 2025 Thiết kế & Phát triển bởi{" "}
+                  <a className="text-secondary">
+                    G6-SE1961
                   </a>
                 </p>
               </div>

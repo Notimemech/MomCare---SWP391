@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 
 export const ServicePage = () => {
@@ -17,6 +16,11 @@ export const ServicePage = () => {
       link: "caldob", 
       image: "https://cdn.marrybaby.vn/wp-content/uploads/2021/10/Due-Date.png",
       title: "Công cụ tính ngày dự sinh" 
+    },
+    { 
+      link: "schedule", 
+      image: "https://cdn.marrybaby.vn/wp-content/uploads/2024/11/Health-Tools-bbvacine-4x.png",
+      title: "Công cụ theo dõi lịch tiêm chủng" 
     }
   ];
 
@@ -46,7 +50,6 @@ export const ServicePage = () => {
                       padding: "5px",
                       objectFit: "contain",
                       borderRadius: "50%",
-                      objectFit: "contain",
                     }}
                   />
                   <p style={{ fontSize: "18px", color: "black" }}>

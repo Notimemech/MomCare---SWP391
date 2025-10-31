@@ -9,6 +9,8 @@ const CategoryManagement = () => {
   const [showDeleted, setShowDeleted] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingCat, setEditingCat] = useState(null);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
   const [newCat, setNewCat] = useState({
     Title: "",
     Description: "",
@@ -18,12 +20,9 @@ const CategoryManagement = () => {
   const fetchCategories = async () => {
     try {
       const res = await api.get("/category");
-      console.log("📦 Dữ liệu backend trả về:", res);
 
-      // Backend trả về { code, message, data: [...] }
       const list = res.data || [];
 
-      console.log("✅ Danh mục sau khi lấy:", list);
       setCategories(list.sort((a, b) => a.CategoryID - b.CategoryID));
     } catch (error) {
       console.error("❌ Lỗi khi tải danh mục:", error);
@@ -34,15 +33,39 @@ const CategoryManagement = () => {
     fetchCategories();
   }, []);
 
+  // Xử lý upload ảnh
+  const handleUploadImage = (e) => {
+    const selectedFile = e.target.files[0];
+    setFile(selectedFile);
+    setPreview(URL.createObjectURL(selectedFile));
+  }
+
   const handleSave = async () => {
     if (!newCat.Title.trim()) return toast.error("Vui lòng nhập tên danh mục!");
+
+    let imageUrl = newCat.Image; // giữ ảnh cũ mặc định
+
+    // Nếu có chọn ảnh mới thì upload
+    if (file) {
+      const uploadData = new FormData();
+      uploadData.append("file", file);
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
+        method: "POST",
+        body: uploadData,
+      });
+
+      const data = await response.json();
+      imageUrl = data.location; // dùng ảnh mới
+    }
 
     const payload = {
       Title: newCat.Title.trim(),
       Description: newCat.Description.trim(),
-      Image: newCat.Image.trim(),
+      Image: imageUrl
     };
 
+    console.log(payload);
+    
     try {
       if (editingCat) {
         await api.put(`/category/${editingCat.CategoryID}`, payload);
@@ -54,6 +77,8 @@ const CategoryManagement = () => {
       setShowForm(false);
       setEditingCat(null);
       setNewCat({ Title: "", Description: "", Image: "" });
+      setFile(null);
+      setPreview(null);
       fetchCategories();
     } catch {
       toast.error("Lỗi khi lưu danh mục!");
@@ -93,6 +118,7 @@ const CategoryManagement = () => {
     const isDeleted = c.IsDelete === 1; // DÙNG == để chấp nhận cả "1" hoặc 1
     return matchTitle && (showDeleted ? isDeleted : !isDeleted);
   });
+
   return (
     <div className="table-responsive scrollbar mt-4">
       <div className="d-flex justify-content-between align-items-center mb-3 px-2">
@@ -120,6 +146,8 @@ const CategoryManagement = () => {
               setEditingCat(null);
               setNewCat({ Title: "", Description: "", Image: "" });
               setShowForm(true);
+              setFile(null);
+              setPreview(null);
             }}
           >
             <LuPlus /> Thêm danh mục
@@ -136,12 +164,6 @@ const CategoryManagement = () => {
             value={newCat.Title}
             onChange={(e) => setNewCat({ ...newCat, Title: e.target.value })}
           />
-          <input
-            className="form-control mb-2"
-            placeholder="Ảnh (URL)..."
-            value={newCat.Image}
-            onChange={(e) => setNewCat({ ...newCat, Image: e.target.value })}
-          />
           <textarea
             rows="3"
             className="form-control mb-3"
@@ -151,7 +173,55 @@ const CategoryManagement = () => {
               setNewCat({ ...newCat, Description: e.target.value })
             }
           />
-          <div className="d-flex gap-2">
+          {/* Input ảnh */}
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleUploadImage}
+            className="block w-full text-sm text-gray-700 border rounded-md p-2"
+            style={{ margin: "40px 0" }}
+          />
+
+          {/* Preview */}
+          {preview ? (
+            <div className="text-left">
+              <img
+                src={preview}
+                alt="preview"
+                className="object-cover rounded-lg border"
+                style={{ width: "200px", height: "auto" }}
+              />
+            </div>
+          ) : (
+            <>
+              <div className="text-left">
+                {newCat.Image ? (
+                  <img
+                    src={newCat.Image}
+                    alt="preview"
+                    className="object-cover rounded-lg border"
+                    style={{ width: "200px", height: "auto" }}
+                  />
+                ) : (
+                  <>
+                    {/* Preview */}
+                    {preview && (
+                      <div className="text-left">
+                        <img
+                          src={preview}
+                          alt="preview"
+                          className="object-cover rounded-lg border"
+                          style={{ width: "200px", height: "auto" }}
+                        />
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </>
+          )}
+
+          <div className="d-flex gap-2" style={{ paddingTop: "50px" }}>
             <button className="btn btn-success" onClick={handleSave}>
               Lưu
             </button>
@@ -160,6 +230,8 @@ const CategoryManagement = () => {
               onClick={() => {
                 setShowForm(false);
                 setEditingCat(null);
+                setFile(null);
+                setPreview(null);
               }}
             >
               Hủy

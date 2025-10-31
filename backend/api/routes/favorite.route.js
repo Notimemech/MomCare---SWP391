@@ -1,3 +1,4 @@
+// routes/favorite.route.js
 const express = require("express");
 const router = express.Router();
 const controller = require("../controllers/favorite.controller");
@@ -19,5 +20,8 @@ router.get(
 );
 
 router.get("/all", controller.getAllFavorites);
+
+// THÊM MỚI: Route để xóa tất cả yêu thích
+router.delete("/clear/:userId", controller.clearFavorites);
 
 module.exports = router;

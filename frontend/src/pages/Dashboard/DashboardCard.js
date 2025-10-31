@@ -7,6 +7,8 @@ import api from "../../libs/api.js";
 import toast from "react-hot-toast";
 import CommentManagement from "./components/CommentManagement.js";
 import FavoriteManagement from "./components/FavoriteManagement.js";
+import { VaccineScheduleList } from "./components/VaccineScheduleList.js";
+import VaccineManagement from "./components/VaccineManagement.js";
 
 const DashboardCard = ({ type }) => {
   const [userBuffer, setUserBuffer] = useState([]);
@@ -47,7 +49,6 @@ const DashboardCard = ({ type }) => {
   };
 
   const renderCard = (type) => {
-    console.log("DashboardCard rendering for:", type);
     switch (type) {
       case "Dashboard":
         return (
@@ -59,8 +60,12 @@ const DashboardCard = ({ type }) => {
         return <CommentManagement />;
       case "Category":
         return <CategoryManagement />;
+      case "Vaccine":
+        return <VaccineManagement />;
       case "Favorite":
         return <FavoriteManagement />;
+      case "VaccineSchedule":
+        return <VaccineScheduleList />;
       case "User Management":
         return (
           <UserManagement userList={userBuffer} handleUpdateList={getUser} />
@@ -81,7 +86,6 @@ const DashboardCard = ({ type }) => {
     }
   };
 
-  console.log(userBuffer);
   return (
     <div>
       <div className="mb-5">
