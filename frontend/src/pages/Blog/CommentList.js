@@ -1,10 +1,10 @@
 // src/pages/Blog/CommentList.js
-import React, { useState, useCallback } from "react"; 
+import React, { useState, useCallback } from "react";
 import { useAuth } from "../../hooks/useAuth";
 
 // THÊM MỚI: Import
 import EmojiPicker from 'emoji-picker-react';
-import { RiEmotionHappyLine, RiAttachmentLine } from "react-icons/ri"; 
+import { RiEmotionHappyLine, RiAttachmentLine } from "react-icons/ri";
 import toast from 'react-hot-toast';
 
 export const CommentList = ({ comments, postId, reloadComments }) => {
@@ -41,7 +41,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
     if (file) {
       try {
         const uploadData = new FormData();
-        uploadData.append("file", file); 
+        uploadData.append("file", file);
 
         const res = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
           method: "POST",
@@ -70,7 +70,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
         body: JSON.stringify({
           content: replyText.trim() || null,
           parentId,
-          image: imageUrl, 
+          image: imageUrl,
         }),
       });
 
@@ -79,7 +79,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
       setPreview(null);
       setShowEmojiCommentId(null); // SỬA: Đổi tên state
       setReplyingTo(null);
-      memoizedReloadComments(); 
+      memoizedReloadComments();
     } catch (commentError) {
       console.error("Lỗi gửi reply:", commentError);
       toast.error("Lỗi khi gửi phản hồi.");
@@ -87,7 +87,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
       setIsUploading(false);
     }
   };
-  
+
   const toggleExpand = useCallback((commentId) => {
     setExpandedComments((prev) =>
       prev.includes(commentId)
@@ -95,7 +95,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
         : [...prev, commentId]
     );
   }, []);
-  
+
   const handleReportSubmit = useCallback(async (commentId) => {
     if (!reportReason.trim()) return alert("Vui lòng nhập lý do báo cáo!");
 
@@ -115,7 +115,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
     setReportReason("");
     setReportingComment(null);
   }, [postId, reportReason]);
-  
+
   const handleDelete = useCallback(async (commentId) => {
     if (!window.confirm("Bạn có chắc muốn xóa bình luận này không?")) {
       return;
@@ -136,7 +136,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
       }
 
       alert("Xóa bình luận thành công!");
-      memoizedReloadComments(); 
+      memoizedReloadComments();
     } catch (error) {
       console.error("Lỗi khi xóa bình luận:", error);
       alert(`Lỗi: ${error.message}`);
@@ -193,12 +193,12 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
               )}
 
               <div className="d-flex gap-2 flex-wrap mt-2">
-                {infoUser && ( 
+                {infoUser && (
                   <button
                     className="btn btn-link p-0 text-primary"
                     onClick={() =>
                       replyingTo === c.CommentID
-                        ? cancelReply() 
+                        ? cancelReply()
                         : setReplyingTo(c.CommentID)
                     }
                   >
@@ -216,7 +216,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                       : `Hiện ${c.replies.length} phản hồi`}
                   </button>
                 )}
-                
+
                 {infoUser && (
                   <button
                     className="btn btn-link p-0 text-danger"
@@ -243,41 +243,41 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
 
               {/* SỬA ĐỔI HOÀN TOÀN: Form trả lời */}
               {replyingTo === c.CommentID && (
-                <div 
-                  className="reply-form mt-3" 
+                <div
+                  className="reply-form mt-3"
                   style={{ position: 'relative' }}
                   onClick={() => showEmojiCommentId === c.CommentID && setShowEmojiCommentId(null)}
                 >
-                  
+
                   {/* Preview ảnh reply */}
                   {preview && (
-                      <div style={{ position: 'relative', marginBottom: '10px', width: '120px' }}>
-                        <img
-                          src={preview}
-                          alt="preview"
-                          style={{ width: '100%', height: 'auto', borderRadius: '8px', border: '1px solid #ddd' }}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => { setPreview(null); setFile(null); }}
-                          style={{
-                            position: 'absolute', top: '-5px', right: '-5px',
-                            background: 'white', border: '1px solid #aaa',
-                            borderRadius: '50%', width: '20px', height: '20px',
-                            lineHeight: '16px', fontSize: '12px', cursor: 'pointer', fontWeight: 'bold'
-                          }}
-                        >
-                          X
-                        </button>
-                      </div>
-                    )}
-                  
+                    <div style={{ position: 'relative', marginBottom: '10px', width: '120px' }}>
+                      <img
+                        src={preview}
+                        alt="preview"
+                        style={{ width: '100%', height: 'auto', borderRadius: '8px', border: '1px solid #ddd' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => { setPreview(null); setFile(null); }}
+                        style={{
+                          position: 'absolute', top: '-5px', right: '-5px',
+                          background: 'white', border: '1px solid #aaa',
+                          borderRadius: '50%', width: '20px', height: '20px',
+                          lineHeight: '16px', fontSize: '12px', cursor: 'pointer', fontWeight: 'bold'
+                        }}
+                      >
+                        X
+                      </button>
+                    </div>
+                  )}
+
                   {/* SỬA: Div wrapper cho textarea và icons */}
-                  <div 
-                    className="form-control" 
-                    style={{ 
-                      height: 'auto', 
-                      padding: '10px 15px', 
+                  <div
+                    className="form-control"
+                    style={{
+                      height: 'auto',
+                      padding: '10px 15px',
                       marginBottom: '10px',
                       backgroundColor: '#fff'
                     }}
@@ -288,7 +288,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                       placeholder="Nhập phản hồi của bạn..."
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
-                      style={{ 
+                      style={{
                         textTransform: "none",
                         border: 'none',
                         outline: 'none',
@@ -298,7 +298,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                         padding: 0
                       }}
                     />
-                    
+
                     {/* Nút Emoji và File đính kèm */}
                     <div className="d-flex justify-content-end gap-3" style={{ marginTop: '5px' }}>
                       <button
@@ -307,7 +307,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                         className="btn btn-link p-0"
                         onClick={() => document.getElementById(`reply-file-input-${c.CommentID}`).click()}
                       >
-                        <RiAttachmentLine size={20} color="#565acf" />
+                        <RiAttachmentLine size={20} color="#565acf" style={{ backgroundColor: "white" }} />
                       </button>
                       <input
                         type="file"
@@ -325,7 +325,7 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                           setShowEmojiCommentId(showEmojiCommentId === c.CommentID ? null : c.CommentID);
                         }}
                       >
-                        <RiEmotionHappyLine size={20} color="#565acf" />
+                        <RiEmotionHappyLine size={20} color="#565acf" style={{ backgroundColor: "white" }} />
                       </button>
                     </div>
                   </div>
@@ -338,19 +338,19 @@ export const CommentList = ({ comments, postId, reloadComments }) => {
                   >
                     {isUploading ? "Đang gửi..." : "Gửi phản hồi"}
                   </button>
-                  
-                  {/* Khung EmojiPicker */}
-                  {showEmojiCommentId === c.CommentID && (
-                      <div 
-                        style={{ position: 'absolute', bottom: '60px', right: '0px', zIndex: 10 }}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <EmojiPicker
-                          onEmojiClick={(emojiData) => setReplyText((prev) => prev + emojiData.emoji)}
-                        />
-                      </div>
-                  )}
 
+                </div>
+              )}
+
+              {/* Khung EmojiPicker */}
+              {showEmojiCommentId === c.CommentID && (
+                <div
+                  style={{ position: 'absolute', bottom: '60px', right: '0px', zIndex: 10 }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <EmojiPicker
+                    onEmojiClick={(emojiData) => setReplyText((prev) => prev + emojiData.emoji)}
+                  />
                 </div>
               )}
               {/* KẾT THÚC SỬA ĐỔI */}
