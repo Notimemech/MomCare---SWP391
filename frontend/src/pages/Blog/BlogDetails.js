@@ -108,14 +108,21 @@ export const BlogDetails = () => {
 
                   <div
                     className="ttr-post-title"
-                    style={{ 
+                    style={{
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "flex-start",
                     }}
                   >
                     <h2 className="post-title">{blog.Title}</h2>
-                    <div style={{ position: 'relative', top: '10px', right: '10px', flexShrink: 0 }}>
+                    <div
+                      style={{
+                        position: "relative",
+                        top: "10px",
+                        right: "10px",
+                        flexShrink: 0,
+                      }}
+                    >
                       <FavoriteButton contentId={blog.ContentID} />
                     </div>
                   </div>
@@ -153,8 +160,8 @@ export const BlogDetails = () => {
                           name="content"
                           placeholder="Nội dung bình luận"
                           value={newCommentContent} // SỬA
-                          onChange={(e) =>
-                            setNewCommentContent(e.target.value) // SỬA
+                          onChange={
+                            (e) => setNewCommentContent(e.target.value) // SỬA
                           }
                           required
                           style={{ textTransform: "none" }}

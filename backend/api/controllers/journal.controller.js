@@ -29,6 +29,46 @@ module.exports.getJournalByUser = async (req, res) => {
   }
 };
 
+module.exports.updateTodayJournal = async (req, res) => {
+  try {
+    const userId = parseInt(req.params.userId, 10);
+    const { Symptoms, Mood, Weight } = req.body;
+
+    if (isNaN(userId)) {
+      return res
+        .status(400)
+        .json({ code: 400, message: "UserID không hợp lệ!" });
+    }
+
+    const updated = await JournalModel.updateTodayJournal({
+      UserID: userId,
+      Symptoms,
+      Mood,
+      Weight,
+    });
+
+    if (!updated) {
+      return res.status(404).json({
+        code: 404,
+        message: "Không tìm thấy bản ghi hôm nay để cập nhật!",
+      });
+    }
+
+    res.status(200).json({
+      code: 200,
+      message: "Cập nhật nhật ký hôm nay thành công!",
+      data: updated,
+    });
+  } catch (error) {
+    console.error("Lỗi khi cập nhật journal:", error.message);
+    res.status(500).json({
+      code: 500,
+      message: "Lỗi server khi cập nhật journal!",
+      error: error.message,
+    });
+  }
+};
+
 //  API tăng KickCount mỗi khi người dùng bấm nút
 module.exports.increaseKickCount = async (req, res) => {
   try {
@@ -55,7 +95,7 @@ module.exports.increaseKickCount = async (req, res) => {
     });
 
     return res.status(200).json({
-      code: 200,  
+      code: 200,
       message: "Tăng KickCount thành công!",
       data: journal,
     });

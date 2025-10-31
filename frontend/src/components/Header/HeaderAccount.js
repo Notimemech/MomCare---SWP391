@@ -50,6 +50,11 @@ export const HeaderAccount = () => {
                         <span>Bài viết ưa thích</span>
                       </Link>
                     </li>
+                    <li>
+                      <Link to="/journal">
+                        <span>Nhật ký</span>
+                      </Link>
+                    </li>
                     {/* KẾT THÚC THÊM MỚI */}
 
                     <li onClick={handleLogout}>

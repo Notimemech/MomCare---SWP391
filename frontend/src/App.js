@@ -25,7 +25,7 @@ import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
-
+import { JournalPage } from "./pages/Journal/JournalPage";
 
 import { SearchResultsPage } from "./pages/Blog/SearchResults";
 import { TermOfUse } from "./pages/Policy/TermOfUse";
@@ -34,7 +34,6 @@ import { EditorialPolicy } from "./pages/Policy/EditorialPolicy";
 import { QA } from "./pages/Policy/QA";
 import { Standard } from "./pages/Policy/Standard";
 import CommentManagement from "./pages/Dashboard/components/CommentManagement";
-
 
 function App() {
   return (
@@ -73,12 +72,16 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="profile" element={<ProfilePage />} />
               <Route path="my-favorites" element={<FavoritePage />} />
+              <Route path="/journal" element={<JournalPage />} />
               {/* Route Dashboard (cho Admin, cũng dùng LayoutDefault) */}
               <Route element={<ProtectedAdminRoute />}>
                 <Route path="dashboard" element={<DashboardPage />} />
 
                 {/* 🟢 Thêm route cho trang Comment Management */}
-                <Route path="dashboard/comment" element={<CommentManagement />} />
+                <Route
+                  path="dashboard/comment"
+                  element={<CommentManagement />}
+                />
               </Route>
             </Route>
           </Route>
