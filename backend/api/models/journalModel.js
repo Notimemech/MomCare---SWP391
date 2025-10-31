@@ -31,7 +31,7 @@ module.exports.createJournal = async (data) => {
       OUTPUT INSERTED.*
       VALUES (@UserID, @Symptoms, @Mood, @Weight, @KickCount, GETDATE())
     `);
-    
+
   return result.recordset[0];
 };
 module.exports.deleteJournal = async (journalId) => {
@@ -52,7 +52,7 @@ module.exports.deleteJournal = async (journalId) => {
 //  Tạo mới hoặc cập nhật KickCount trong ngày
 module.exports.createOrUpdateJournal = async (data) => {
   const pool = await database.connect();
-  const { UserID,  KickCount } = data;
+  const { UserID, KickCount } = data;
 
   //  Kiểm tra xem đã có bản ghi hôm nay chưa
   const check = await pool
@@ -66,7 +66,7 @@ module.exports.createOrUpdateJournal = async (data) => {
   ORDER BY CreatedAt DESC
 `)
 
-    //AND CAST(CreatedAt AS DATE) = CAST(GETDATE() AS DATE) để kiểm tra theo ngày
+  //AND CAST(CreatedAt AS DATE) = CAST(GETDATE() AS DATE) để kiểm tra theo ngày
 
   //  Nếu có bản ghi hôm nay → tăng KickCount
   if (check.recordset.length > 0) {

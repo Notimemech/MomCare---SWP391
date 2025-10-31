@@ -84,6 +84,12 @@ export const RegisterPage = () => {
           errorMessage: 'Mật khẩu không trùng lặp',
         },
       ])
+      .addField('#agree', [
+        {
+          rule: 'required',
+          errorMessage: 'Bạn phải đồng ý với điều khoản và dịch vụ!',
+        },
+      ])
       .onSuccess((event) => {
         event.preventDefault();
 
@@ -146,11 +152,17 @@ export const RegisterPage = () => {
                       <div className="form-group">
                         <input type="password" className="form-control" placeholder="Confirm Password" name="Confirm-password" id="confirm-password" />
                       </div>
+                      <div className="form-group form-check text-start">
+                        <input type="checkbox" className="form-check-input" id="agree" name="agree" />
+                        <label className="form-check-label" htmlFor="agree">
+                          Tôi đồng ý với <a href="/term" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a>
+                        </label>
+                      </div>
                       <div className="form-group">
-                        <button type="submit" className="btn btn-lg btn-primary w-100 radius-xl">Submit</button>
+                        <button type="submit" className="btn btn-lg btn-primary w-100 radius-xl">Đăng ký</button>
                       </div>
                       <div className="text-center mt-30">
-                        <p className="mt-0">Already have an account?<a href="/login" data-toggle="tab" style={{ marginLeft: "10px" }}>Sign in</a></p>
+                        <p className="mt-0">Đã có tài khoản?<a href="/login" data-toggle="tab" style={{ marginLeft: "10px" }}>Đăng nhập ngay</a></p>
                       </div>
                     </form>
                   </div>

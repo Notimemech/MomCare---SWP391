@@ -67,7 +67,7 @@ export const Header = () => {
                         name="search"
                         type="text"
                         className="form-control"
-                        placeholder="Type to search"
+                        placeholder="Tìm kiếm"
                         style={{ paddingLeft: "40px" }}
                         value={searchQuery} // SỬA
                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -98,28 +98,28 @@ export const Header = () => {
                 </div>
                 <ul className="nav navbar-nav">
                   <li>
-                    <NavLink to="/services">Services</NavLink>
+                    <NavLink to="/services">Dịch vụ</NavLink>
                   </li>
 
                   <li>
-                    <NavLink to="/blog">Blogs</NavLink>
+                    <NavLink to="/blog">Bài viết</NavLink>
                   </li>
 
                   <li>
-                    <NavLink to="/forum">FAQs</NavLink>
+                    <NavLink to="/forum">FAQ</NavLink>
                   </li>
 
                   <li>
-                    <NavLink to="/about">About Us</NavLink>
+                    <NavLink to="/about">Giới thiệu</NavLink>
                   </li>
 
                   <li>
-                    <NavLink to="/chat">Contact</NavLink>
+                    <NavLink to="/chat">Tư vấn</NavLink>
                   </li>
                   {isAdmin ? (
                     <>
                       <li>
-                        <NavLink to="/dashboard">Dashboard</NavLink>
+                        <NavLink to="/dashboard">Quản lý</NavLink>
                       </li>
                     </>
                   ) : (

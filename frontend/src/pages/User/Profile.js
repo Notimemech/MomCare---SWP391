@@ -61,20 +61,27 @@ export const ProfilePage = () => {
   };
 
   const handleSave = async () => {
-    const uploadData = new FormData();
-    uploadData.append("file", file);
-    const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
-      method: "POST",
-      body: uploadData,
-    });
+    let imageUrl = formData.Avatar;
 
-    const data = await response.json();
+    if (file) {
+      const uploadData = new FormData();
+      uploadData.append("file", file);
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
+        method: "POST",
+        body: uploadData,
+      });
+
+      const data = await response.json();
+      imageUrl = data.location; // dùng ảnh mới
+    }
 
     const dataFinal = {
       ...user,
       ...formData,
-      Avatar: `${data.location}`
+      Avatar: imageUrl
     }
+
+    console.log(dataFinal);
 
     axios
       .put(`${process.env.REACT_APP_API_URL}/users/updateinfor/${userID}`, dataFinal)

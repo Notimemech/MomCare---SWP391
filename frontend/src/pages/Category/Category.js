@@ -5,7 +5,6 @@ export const CategoryPage = () => {
   const [category, setCategory] = useState([]);
   const [blogList, setBlogList] = useState([]);
   const categoryId = useParams().id;
-  console.log(categoryId);
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -39,9 +38,6 @@ export const CategoryPage = () => {
         setCategory(result.data);
       });
   }, []);
-
-  console.log(category);
-  
 
   return (
     <div className="container py-5">
@@ -81,7 +77,7 @@ export const CategoryPage = () => {
         ))}
       </div>
 
-      <div className="row">
+      <div className="row" style={{paddingTop: "100px"}}>
         {blogList.map((blog) => (
           <div key={blog.ContentID} className="col-lg-4 col-md-6 mb-4">
             <div className="blog-card">
@@ -120,6 +116,10 @@ export const CategoryPage = () => {
             </div>
           </div>
         ))}
+
+        {(blogList.length === 0 && categoryId) && (
+          <p className="text-center">Chưa có bài viết</p>
+        )}
       </div>
     </div>
   );
