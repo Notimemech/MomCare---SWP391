@@ -99,15 +99,61 @@ module.exports.getGroupDetail = async (req, res) => {
   }
 };
 
+// Sửa thông tin group
+// [PUT] /api/chat/group/:groupId
+module.exports.updateGroup = async (req, res) => {
+  try {
+    const { groupId } = req.params;
+    const { Name, Description, Image } = req.body;
+    if (!Name || !Description || !Image) {
+      return res.status(400).json({ code: "error", message: "Thiếu dữ liệu cập nhật nhóm!" });
+    }
+
+    await memberModel.updateGroup(groupId, Name, Description, Image);
+    res.json({ code: "success", message: "Cập nhật nhóm thành công!" });
+  } catch (error) {
+    console.error("sendMessage:", error);
+    res.status(500).json({ code: "error", message: "Lỗi cập nhật nhóm!" });
+  }
+};
+
+// Xóa chat
+// [DELETE] /api/chat/group/:groupId
+module.exports.deleteGroup = async (req, res) => {
+  try {
+    const { groupId } = req.params;
+    await memberModel.deleteGroup(groupId);
+
+    return res.json({ code: 200, message: "Đã xóa nhóm!" });
+  } catch (error) {
+    return res.status(500).json({ code: 500, message: error.message });
+  }
+};
+
+// Xóa tin nhắn
+// [DELETE] /api/chat/messages/:messagesId
+module.exports.deleteMessage = async (req, res) => {
+  try {
+    const { messagesId } = req.params;
+    console.log(messagesId);
+    
+    await messageModel.deleteMessage(messagesId);
+
+    return res.json({ code: "success", message: "Đã xóa tin nhắn!" });
+  } catch (error) {
+    return res.status(500).json({ code: "error", message: error.message });
+  }
+};
+
 // Thêm thành viên vào đoạn chat cộng đồng
 // [POST] /api/chat/members
 module.exports.addMember = async (req, res) => {
   try {
     const { groupId, userId } = req.body;
     const group = await memberModel.getGroupDetail(groupId);
-    
+
     let data = await conversationModel.getConversationByUserIdGroup(userId, groupId, "group");
-    
+
     if (data === undefined && userId) {
       const info = await memberModel.addMember(group[0].ConversationID, userId);
       data = await conversationModel.getConversationByUserIdGroup(info.UserID, groupId, "group");
@@ -118,7 +164,7 @@ module.exports.addMember = async (req, res) => {
         ConversationID: data.ConversationID,
       }
     }
-    
+
     res.json({ code: "success", data });
   } catch (error) {
     console.error("addMember:", error);

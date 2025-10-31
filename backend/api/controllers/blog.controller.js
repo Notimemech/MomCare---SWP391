@@ -3,9 +3,9 @@ const BlogModel = require("../models/blogModel");
 // [GET] /api/blog/
 module.exports.index = async (req, res) => {
   try {
-    const { category, sort } = req.query;
+    const { category, sort, q } = req.query;
     
-    const blogs = await BlogModel.getBlogsFiltered(category, sort);
+    const blogs = await BlogModel.getBlogsFiltered(category, sort, q );
 
     return res.json({
       code: 200,

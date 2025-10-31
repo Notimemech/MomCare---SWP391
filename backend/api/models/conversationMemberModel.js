@@ -51,13 +51,13 @@ module.exports.getAllGroup = async () => {
   const result = await pool.request().query(`
     SELECT *
     FROM Conversation c
-    WHERE c.Type = 'group'
+    WHERE c.Type = 'group' AND c.IsDelete = 0
   `);
 
   return result.recordset;
 };
 
-// Lấy danh sách tất cả group
+// Lấy chi tiết group
 module.exports.getGroupDetail = async (groupId) => {
   const pool = await database.connect();
   const result = await pool.request()
@@ -65,10 +65,33 @@ module.exports.getGroupDetail = async (groupId) => {
   .query(`
     SELECT *
     FROM Conversation c
-    WHERE c.Type = 'group' AND c.ConversationID = @ConversationID
+    WHERE c.Type = 'group' AND c.ConversationID = @ConversationID AND c.IsDelete = 0
   `);
 
   return result.recordset;
+};
+
+// Sửa group
+module.exports.updateGroup = async (groupId, name, desc, image) => {
+  const pool = await database.connect();
+  await pool.request()
+    .input("ConversationID", sql.Int, groupId)
+    .input("Name", sql.NVarChar(255), name || null)
+    .input("Description", sql.NVarChar(sql.MAX), desc || null)
+    .input("Image", sql.NVarChar(500), image || null)
+    .query(`UPDATE Conversation SET Name=@Name, Description=@Description, Image=@Image WHERE ConversationID = @ConversationID`);
+
+  return { success: true };
+};
+
+// Xóa group
+module.exports.deleteGroup = async (groupId) => {
+  const pool = await database.connect();
+  await pool.request()
+    .input("ConversationID", sql.Int, groupId)
+    .query(`UPDATE Conversation SET IsDelete = 1 WHERE ConversationID = @ConversationID`);
+
+  return { success: true };
 };
 
 // Lấy tin nhắn mới nhất

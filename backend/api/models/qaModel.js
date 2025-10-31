@@ -190,3 +190,27 @@ module.exports.restoreQuestion = async (questionId) => {
     .query(`UPDATE Question SET IsDelete = 0 WHERE QuestionID = @QuestionID`);
   return true;
 };
+module.exports.searchQuestionsByTitle = async (keyword) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("keyword", sql.NVarChar, `%${keyword}%`)
+    .query(`
+      SELECT 
+        q.QuestionID,
+        q.Title,
+        q.Content,
+        q.CreatedAt,
+        u.FullName AS Username,
+        u.Avatar,
+        COUNT(a.AnswerID) AS AnswerCount
+      FROM Question q
+      INNER JOIN [User] u ON q.UserID = u.UserID
+      LEFT JOIN Answer a ON a.QuestionID = q.QuestionID
+      WHERE q.Title LIKE @keyword AND q.IsDelete = 0
+      GROUP BY q.QuestionID, q.Title, q.Content, q.CreatedAt, u.FullName, u.Avatar
+      ORDER BY q.CreatedAt DESC;
+    `);
+
+  return result.recordset;
+};

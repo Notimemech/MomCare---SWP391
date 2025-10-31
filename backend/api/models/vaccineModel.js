@@ -1,122 +1,63 @@
 const sql = require("mssql");
 const database = require("../config/database");
 
-/**
- * Lấy danh sách vaccine (có thể lọc & sắp xếp)
- */
+/** Lấy danh sách vaccine (mặc định: all) */
 module.exports.getVaccinesFiltered = async (type = "all", sort = "desc") => {
   const pool = await database.connect();
-  const request = pool.request();
 
-  let query = `
-    SELECT 
-      v.VaccineID,
-      v.VaccineName,
-      v.Pathogen,
-      v.Description,
-      v.Benefit,
-      v.Contraindication,
-      v.Type,
-      v.TotalDose
-    FROM Vaccine v
-    WHERE 1 = 1
-  `;
-
-  // Lọc theo Type (nếu có)
-  if (type && type !== "all") {
-    query += ` AND v.Type = @type `;
-    request.input("type", sql.NVarChar(100), type);
+  let whereClause = "";
+  if (type === "active") {
+    whereClause = "WHERE IsDelete = 0";
+  } else if (type === "deleted") {
+    whereClause = "WHERE IsDelete = 1";
   }
 
-  // Sắp xếp
-  const order = sort === "asc" ? "ASC" : "DESC";
-  query += ` ORDER BY v.VaccineID ${order}`;
+  const order = (sort || "").toLowerCase() === "asc" ? "ASC" : "DESC";
 
-  const result = await request.query(query);
-  return result.recordset;
-};
-
-/**
- * Lấy toàn bộ vaccine (fallback cũ)
- */
-module.exports.getAllVaccines = async () => {
-  const pool = await database.connect();
   const result = await pool.request().query(`
     SELECT 
-      v.VaccineID,
-      v.VaccineName,
-      v.Pathogen,
-      v.Description,
-      v.Benefit,
-      v.Contraindication,
-      v.Type,
-      v.TotalDose
-    FROM Vaccine v
-    ORDER BY v.VaccineID DESC
+      VaccineID,
+      VaccineName,
+      Pathogen,
+      Description,
+      Benefit,
+      Contraindication,
+      IsDelete
+    FROM Vaccine
+    ${whereClause}
+    ORDER BY VaccineID ${order}
   `);
+
   return result.recordset;
 };
-
-/**
- * Lấy chi tiết 1 vaccine
- */
+/** Lấy vaccine theo ID */
 module.exports.getVaccineById = async (id) => {
   const pool = await database.connect();
-  const result = await pool
-    .request()
-    .input("VaccineID", sql.Int, id)
-    .query(`
+  const result = await pool.request().input("VaccineID", sql.Int, id).query(`
       SELECT 
-        v.VaccineID,
-        v.VaccineName,
-        v.Pathogen,
-        v.Description,
-        v.Benefit,
-        v.Contraindication,
-        v.Type,
-        v.TotalDose
-      FROM Vaccine v
-      WHERE v.VaccineID = @VaccineID
+        VaccineID,
+        VaccineName,
+        Pathogen,
+        Description,
+        Benefit,
+        Contraindication,
+        IsDelete
+      FROM Vaccine
+      WHERE VaccineID = @VaccineID
     `);
 
   return result.recordset[0];
 };
 
-/**
- * Thêm vaccine mới
- */
+/** Tạo mới vaccine */
 module.exports.createVaccine = async ({
   VaccineName,
   Pathogen,
   Description,
   Benefit,
   Contraindication,
-  Type,
-  TotalDose,
 }) => {
   const pool = await database.connect();
-
-  const query = `
-    INSERT INTO Vaccine (
-      VaccineName, 
-      Pathogen, 
-      Description, 
-      Benefit, 
-      Contraindication, 
-      Type, 
-      TotalDose
-    )
-    OUTPUT INSERTED.*
-    VALUES (
-      @VaccineName, 
-      @Pathogen, 
-      @Description, 
-      @Benefit, 
-      @Contraindication, 
-      @Type, 
-      @TotalDose
-    )
-  `;
 
   const result = await pool
     .request()
@@ -125,57 +66,63 @@ module.exports.createVaccine = async ({
     .input("Description", sql.NVarChar(sql.MAX), Description || "")
     .input("Benefit", sql.NVarChar(sql.MAX), Benefit || "")
     .input("Contraindication", sql.NVarChar(sql.MAX), Contraindication || "")
-    .input("Type", sql.NVarChar(100), Type || "Tùy chọn")
-    .input("TotalDose", sql.Int, TotalDose || 1)
-    .query(query);
+    .query(`
+      INSERT INTO Vaccine (
+        VaccineName, Pathogen, Description, Benefit, Contraindication, IsDelete
+      )
+      OUTPUT INSERTED.*
+      VALUES (
+        @VaccineName, @Pathogen, @Description, @Benefit, @Contraindication, 0
+      )
+    `);
 
   return result.recordset[0];
 };
 
-/**
- * Cập nhật vaccine
- */
+/** Cập nhật vaccine */
 module.exports.updateVaccine = async (
   id,
-  { VaccineName, Pathogen, Description, Benefit, Contraindication, Type, TotalDose }
+  { VaccineName, Pathogen, Description, Benefit, Contraindication }
 ) => {
   const pool = await database.connect();
-  const request = pool.request();
-
-  request.input("VaccineID", sql.Int, id);
-  request.input("VaccineName", sql.NVarChar(255), VaccineName);
-  request.input("Pathogen", sql.NVarChar(255), Pathogen);
-  request.input("Description", sql.NVarChar(sql.MAX), Description);
-  request.input("Benefit", sql.NVarChar(sql.MAX), Benefit);
-  request.input("Contraindication", sql.NVarChar(sql.MAX), Contraindication);
-  request.input("Type", sql.NVarChar(100), Type);
-  request.input("TotalDose", sql.Int, TotalDose);
-
-  const query = `
-    UPDATE Vaccine
-    SET 
-      VaccineName = @VaccineName,
-      Pathogen = @Pathogen,
-      Description = @Description,
-      Benefit = @Benefit,
-      Contraindication = @Contraindication,
-      Type = @Type,
-      TotalDose = @TotalDose
-    WHERE VaccineID = @VaccineID
-  `;
-
-  await request.query(query);
-  return { success: true };
-};
-
-/**
- * Xóa vaccine
- */
-module.exports.deleteVaccine = async (id) => {
-  const pool = await database.connect();
-  await pool
+  const result = await pool
     .request()
     .input("VaccineID", sql.Int, id)
-    .query(`DELETE FROM Vaccine WHERE VaccineID = @VaccineID`);
-  return { success: true };
+    .input("VaccineName", sql.NVarChar(255), VaccineName)
+    .input("Pathogen", sql.NVarChar(255), Pathogen)
+    .input("Description", sql.NVarChar(sql.MAX), Description)
+    .input("Benefit", sql.NVarChar(sql.MAX), Benefit)
+    .input("Contraindication", sql.NVarChar(sql.MAX), Contraindication).query(`
+      UPDATE Vaccine
+      SET 
+        VaccineName = @VaccineName,
+        Pathogen = @Pathogen,
+        Description = @Description,
+        Benefit = @Benefit,
+        Contraindication = @Contraindication
+      WHERE VaccineID = @VaccineID
+    `);
+
+  // Optionally return rowsAffected or updated record
+  return { success: true, rowsAffected: result.rowsAffected };
+};
+
+/** Xóa mềm vaccine (IsDelete = 1) */
+module.exports.deleteVaccine = async (id) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("VaccineID", sql.Int, id)
+    .query(`UPDATE Vaccine SET IsDelete = 1 WHERE VaccineID = @VaccineID`);
+  return { success: true, rowsAffected: result.rowsAffected };
+};
+
+/** Khôi phục vaccine bị xóa */
+module.exports.restoreVaccine = async (id) => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .input("VaccineID", sql.Int, id)
+    .query(`UPDATE Vaccine SET IsDelete = 0 WHERE VaccineID = @VaccineID`);
+  return { success: true, rowsAffected: result.rowsAffected };
 };

@@ -12,6 +12,12 @@ router.get("/my-list/:userId", controller.getFavorites);
 // Route để kiểm tra nhanh xem user đã yêu thích bài viết này chưa
 router.get("/check/:userId/:contentId", controller.checkStatus);
 
+// Route để lấy dữ liệu thống kê cho biểu đồ
+router.get(
+  "/analytics/top-articles",
+  controller.getTopArticlesAnalytics
+);
+
 router.get("/all", controller.getAllFavorites);
 
 module.exports = router;

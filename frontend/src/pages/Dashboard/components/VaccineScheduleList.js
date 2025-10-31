@@ -7,24 +7,32 @@ import { MdCancel } from "react-icons/md";
 import { MomSchedule } from "./Vaccine/MomSchedule";
 import { BabySchedule } from "./Vaccine/BabySchedule";
 import toast from "react-hot-toast";
+import api from "../../../libs/api";
 
 export const VaccineScheduleList = () => {
-  // Fake Vaccine Data
-  const [vaccines] = useState([
-    { VaccineID: 1, VaccineName: "BCG" },
-    { VaccineID: 2, VaccineName: "Viêm gan B" },
-    { VaccineID: 3, VaccineName: "Bạch hầu - Ho gà - Uốn ván (DPT)" },
-    { VaccineID: 4, VaccineName: "Bại liệt (OPV)" },
-    { VaccineID: 5, VaccineName: "MMR (Sởi - Quai bị - Rubella)" },
-  ]);
-
-  // Fake Vaccine Schedule Data
+  const [vaccines, setVaccines] = useState([]);
   const [schedules, setSchedules] = useState([]);
 
   const [isMom, setMom] = useState(true);
   const [showBaby, setShowBaby] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [scheduleID, setScheduleID] = useState(0);
+
+  const fetchVaccines = async () => {
+    try {
+      const res = await api.get("/vaccines?sort=asc");
+
+      if (res?.code === 200) {
+        setVaccines(res.data || []);
+      }
+    } catch (error) {
+      toast.error("Không thể tải dữ liệu vaccine!");
+    }
+  };
+
+  useEffect(() => {
+    fetchVaccines();
+  }, []);
 
   useEffect(() => {
     fetch(`${process.env.REACT_APP_API_URL}/schedule`)

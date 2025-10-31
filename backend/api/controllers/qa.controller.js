@@ -74,3 +74,20 @@ module.exports.createAnswer = async (req, res) => {
     res.status(500).json({ success: false, message: "Lỗi server" });
   }
 };
+
+// 🟢 Tìm kiếm câu hỏi theo tiêu đề
+module.exports.searchQuestions = async (req, res) => {
+  try {
+    const { q } = req.query;
+    if (!q || q.trim() === "") {
+      return res.json({ success: true, data: [] });
+    }
+
+    const results = await qaModel.searchQuestionsByTitle(q);
+    res.json({ success: true, data: results });
+  } catch (err) {
+    console.error("Lỗi searchQuestions:", err);
+    res.status(500).json({ success: false, message: "Lỗi server khi tìm kiếm câu hỏi" });
+  }
+};
+

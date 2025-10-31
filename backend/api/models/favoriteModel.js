@@ -88,3 +88,21 @@ module.exports.getAllFavoritesAdmin = async () => {
   return result.recordset;
 
 };
+
+/**
+ * Lấy thống kê Top 5 bài viết được yêu thích nhất (cho Admin Dashboard)
+ */
+module.exports.getTopFavoriteArticles = async () => {
+  const pool = await database.connect();
+  const result = await pool.request().query(`
+    SELECT TOP 5
+      c.Title AS ArticleTitle,
+      COUNT(f.FavoriteID) AS FavoriteCount
+    FROM FavoriteContent f
+    JOIN Content c ON f.ContentID = c.ContentID
+    WHERE c.IsDelete = 0
+    GROUP BY c.ContentID, c.Title
+    ORDER BY FavoriteCount DESC
+  `);
+  return result.recordset;
+};

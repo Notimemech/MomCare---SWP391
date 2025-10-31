@@ -3,6 +3,9 @@ const express = require("express");
 const router = express.Router();
 const qaController = require("../controllers/qa.controller");
 
+// Tìm kiếm câu hỏi theo tiêu đề (phải đặt trước route :id)
+router.get("/questions/search", qaController.searchQuestions);
+
 // Lấy danh sách câu hỏi (page, limit, sort=newest|mostAnswered)
 router.get("/questions", qaController.getAllQuestions);
 
