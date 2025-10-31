@@ -12,6 +12,7 @@ import {
   Legend,
 } from "chart.js";
 import { Footer } from "../../components/Footer/Footer";
+import { Header } from "../../components/Header/Header";
 
 ChartJS.register(
   LineElement,
@@ -23,7 +24,7 @@ ChartJS.register(
   Legend
 );
 
-// 🧩 AccordionItem khai báo ngay phía trên
+//  AccordionItem khai báo ngay phía trên
 const AccordionItem = ({ title, content }) => {
   const [open, setOpen] = useState(false);
   return (
@@ -77,7 +78,7 @@ export const GrowthLog = () => {
   });
   const [baby, setBaby] = useState(null);
 
-  // 📂 Load dữ liệu WHO CSV
+  //  Load dữ liệu WHO CSV
   const getFileName = () => {
     return `who_${tab}_${form.gender === "boy" ? "boys" : "girls"}.csv`;
   };
@@ -107,7 +108,7 @@ export const GrowthLog = () => {
     });
   }, [tab, form.gender]);
 
-  // 🧮 Khi bấm “Tính toán”
+  //  Khi bấm “Tính toán”
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!form.name || !form.month || !form.weight || !form.height || !form.head)
@@ -201,6 +202,7 @@ export const GrowthLog = () => {
 
   return (
     <>
+    <Header />
       <div
         style={{
           minHeight: "calc(100vh - 100px)",
