@@ -20,11 +20,11 @@ import { ChatPage } from "./pages/Chat/ChatPage";
 import { FavoritePage } from "./components/Favorite/FavoritePage";
 import { EstimateDoB } from "./pages/Service/EstimatedDoB";
 import { EstimatedWeight } from "./pages/Service/EstimatedWeight";
-import { FetalKick } from "./pages/Service/FetalKick";
 import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
+import { VaccineScheduleCal } from "./pages/Service/VaccineScheduleCal";
 
 
 import { SearchResultsPage } from "./pages/Blog/SearchResults";
@@ -77,9 +77,14 @@ function App() {
               <Route element={<ProtectedAdminRoute />}>
                 <Route path="dashboard" element={<DashboardPage />} />
 
-                {/* 🟢 Thêm route cho trang Comment Management */}
+                {/* Thêm route cho trang Comment Management */}
                 <Route path="dashboard/comment" element={<CommentManagement />} />
               </Route>
+
+              <Route path="ovulation" element={<OvulationCal />} />
+              <Route path="caldob" element={<EstimateDoB />} />
+              <Route path="calweight" element={<EstimatedWeight />} />
+              <Route path="schedule" element={<VaccineScheduleCal />} />
             </Route>
           </Route>
 
@@ -96,12 +101,6 @@ function App() {
               </Route>
             </Route>
           </Route>
-
-          {/* FetalKick (kickcount) */}
-          <Route path="ovulation" element={<OvulationCal />} />
-          <Route path="caldob" element={<EstimateDoB />} />
-          <Route path="calweight" element={<EstimatedWeight />} />
-          <Route path="kickcount" element={<FetalKick />} />
 
           {/* Route lỗi 404 (luôn ở cuối cùng) */}
           <Route path="*" element={<Error404Page />} />

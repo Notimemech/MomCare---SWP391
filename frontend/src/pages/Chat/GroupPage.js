@@ -55,6 +55,7 @@ export const GroupPage = () => {
     setGroupName("");
     setGroupDesc("");
     setShowModal(false);
+    fetchGroup();
   };
 
   const fetchGroup = async () => {
