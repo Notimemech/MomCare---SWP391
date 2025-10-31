@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Papa from "papaparse";
-import { Scatter } from "react-chartjs-2";
+import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
   LineElement,
@@ -23,8 +23,49 @@ ChartJS.register(
   Legend
 );
 
+// 🧩 AccordionItem khai báo ngay phía trên
+const AccordionItem = ({ title, content }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      style={{
+        borderBottom: "1px solid #ddd",
+        padding: "10px 0",
+        cursor: "pointer",
+      }}
+    >
+      <div
+        onClick={() => setOpen(!open)}
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          fontWeight: "bold",
+          fontSize: 16,
+          color: "#1a237e",
+        }}
+      >
+        {title}
+        <span style={{ fontSize: 20 }}>{open ? "−" : "+"}</span>
+      </div>
+      {open && (
+        <p
+          style={{
+            marginTop: 8,
+            fontSize: 15,
+            lineHeight: 1.6,
+            color: "#333",
+          }}
+        >
+          {content}
+        </p>
+      )}
+    </div>
+  );
+};
+
 export const GrowthLog = () => {
-  const [tab, setTab] = useState("weight"); // weight | height | head
+  const [tab, setTab] = useState("weight");
   const [whoData, setWhoData] = useState([]);
   const [form, setForm] = useState({
     name: "",
@@ -36,12 +77,11 @@ export const GrowthLog = () => {
   });
   const [baby, setBaby] = useState(null);
 
-  // ✅ Hàm lấy tên file CSV theo tab và giới tính
+  // 📂 Load dữ liệu WHO CSV
   const getFileName = () => {
     return `who_${tab}_${form.gender === "boy" ? "boys" : "girls"}.csv`;
   };
 
-  // ✅ Load dữ liệu WHO tương ứng tab và giới tính
   useEffect(() => {
     if (!tab) return;
     const file = getFileName();
@@ -67,15 +107,13 @@ export const GrowthLog = () => {
     });
   }, [tab, form.gender]);
 
-  // ✅ Xử lý khi bấm “Tính toán”
+  // 🧮 Khi bấm “Tính toán”
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!form.name || !form.month || !form.weight || !form.height || !form.head)
       return alert("Vui lòng nhập đầy đủ thông tin!");
-
     if (form.month > 60)
       return alert("Biểu đồ chỉ hỗ trợ bé đến 60 tháng tuổi!");
-
     setBaby({
       name: form.name.trim(),
       month: parseFloat(form.month),
@@ -85,7 +123,6 @@ export const GrowthLog = () => {
     });
   };
 
-  // ✅ Dữ liệu WHO các đường bách phân vị
   const whoLines = [
     { key: "p3", color: "#f44336", label: "3rd percentile" },
     { key: "p15", color: "#ff9800", label: "15th percentile" },
@@ -94,7 +131,6 @@ export const GrowthLog = () => {
     { key: "p97", color: "#f44336", label: "97th percentile" },
   ];
 
-  // ✅ Chọn giá trị bé dựa theo tab hiện tại
   const getBabyValue = () => {
     if (!baby) return null;
     if (tab === "weight") return baby.weight;
@@ -103,17 +139,15 @@ export const GrowthLog = () => {
   };
 
   const data = {
-    labels: whoData.map((d) => d.month),
     datasets: [
       ...whoLines.map((line) => ({
         label: line.label,
         data: whoData.map((d) => ({ x: d.month, y: d[line.key] })),
         borderColor: line.color,
-        borderWidth: 1.5,
-        showLine: true,
+        borderWidth: 2,
         pointRadius: 0,
         fill: false,
-        tension: 0.3,
+        tension: 0.4,
       })),
       baby && {
         label: `Bé ${baby.name}`,
@@ -135,10 +169,13 @@ export const GrowthLog = () => {
 
   const options = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       title: {
         display: true,
-        text: `Biểu đồ ${yLabel} - ${form.gender === "boy" ? "Bé trai" : "Bé gái"}`,
+        text: `Biểu đồ ${yLabel} - ${
+          form.gender === "boy" ? "Bé trai" : "Bé gái"
+        }`,
         font: { size: 18 },
       },
       legend: { display: true, position: "bottom" },
@@ -149,178 +186,267 @@ export const GrowthLog = () => {
         type: "linear",
         min: 0,
         max: 60,
+        grid: { color: "#eee" },
+        ticks: {
+          stepSize: 5,
+          callback: (value) => (value % 10 === 0 ? value : ""),
+        },
       },
       y: {
         title: { display: true, text: yLabel },
+        grid: { color: "#eee" },
       },
     },
   };
 
   return (
     <>
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "linear-gradient(180deg, #f9f9ff 0%, #fff0f6 100%)",
-        paddingTop: 60,
-        paddingBottom: 80,
-      }}
-    >
-      <div style={{ textAlign: "center", marginBottom: 40 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 700, color: "#1a237e" }}>
-          📊 Biểu đồ tăng trưởng của bé
-        </h1>
-      </div>
-
-      {/* FORM NHẬP DỮ LIỆU */}
-      <form
-        onSubmit={handleSubmit}
+      <div
         style={{
+          minHeight: "calc(100vh - 100px)",
           background: "#fff",
-          width: 400,
-          margin: "0 auto",
-          padding: 25,
-          borderRadius: 16,
-          boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
+          paddingTop: 40,
+          paddingBottom: 40,
           display: "flex",
           flexDirection: "column",
-          gap: 12,
         }}
       >
-        <input
-          type="text"
-          placeholder="Tên bé"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-          style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
-        />
-
-        <select
-          value={form.gender}
-          onChange={(e) => setForm({ ...form, gender: e.target.value })}
-          style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
-        >
-          <option value="boy">Bé trai</option>
-          <option value="girl">Bé gái</option>
-        </select>
-
-        <input
-          type="number"
-          placeholder="Tháng tuổi (0–60)"
-          value={form.month}
-          onChange={(e) => setForm({ ...form, month: e.target.value })}
-          style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
-        />
-
-        <input
-          type="number"
-          placeholder="Cân nặng (kg)"
-          value={form.weight}
-          onChange={(e) => setForm({ ...form, weight: e.target.value })}
-          style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
-        />
-
-        <input
-          type="number"
-          placeholder="Chiều cao (cm)"
-          value={form.height}
-          onChange={(e) => setForm({ ...form, height: e.target.value })}
-          style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
-        />
-
-        <input
-          type="number"
-          placeholder="Chu vi đầu (cm)"
-          value={form.head}
-          onChange={(e) => setForm({ ...form, head: e.target.value })}
-          style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
-        />
-
-        <button
-          type="submit"
-          style={{
-            background: "#e91e63",
-            color: "white",
-            padding: 10,
-            border: "none",
-            borderRadius: 8,
-            cursor: "pointer",
-            fontWeight: "bold",
-          }}
-        >
-          🚼 Tính toán & Hiển thị biểu đồ
-        </button>
-      </form>
-
-      {/* TAB CHỌN LOẠI BIỂU ĐỒ */}
-      {baby && (
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            gap: 12,
-            marginTop: 40,
-          }}
-        >
-          <button
-            onClick={() => setTab("weight")}
-            style={{
-              padding: "10px 20px",
-              borderRadius: 8,
-              border: tab === "weight" ? "2px solid #e91e63" : "1px solid #ccc",
-              background: tab === "weight" ? "#fce4ec" : "#fff",
-            }}
-          >
-            ⚖️ Cân nặng
-          </button>
-          <button
-            onClick={() => setTab("height")}
-            style={{
-              padding: "10px 20px",
-              borderRadius: 8,
-              border: tab === "height" ? "2px solid #e91e63" : "1px solid #ccc",
-              background: tab === "height" ? "#fce4ec" : "#fff",
-            }}
-          >
-            📏 Chiều cao
-          </button>
-          <button
-            onClick={() => setTab("head")}
-            style={{
-              padding: "10px 20px",
-              borderRadius: 8,
-              border: tab === "head" ? "2px solid #e91e63" : "1px solid #ccc",
-              background: tab === "head" ? "#fce4ec" : "#fff",
-            }}
-          >
-            🧠 Chu vi đầu
-          </button>
+        <div style={{ textAlign: "center", marginBottom: 40 }}>
+          <h1 style={{ fontSize: 28, fontWeight: 700, color: "#1a237e" }}>
+            📊 Biểu đồ tăng trưởng của bé
+          </h1>
         </div>
-      )}
 
-      {/* BIỂU ĐỒ */}
-      {baby && (
-        <div
+        {/* Form nhập liệu */}
+        <form
+          onSubmit={handleSubmit}
           style={{
-            marginTop: 40,
-            marginInline: "auto",
             background: "#fff",
-            width: "90%",
-            maxWidth: 900,
+            width: 400,
+            margin: "0 auto",
             padding: 25,
             borderRadius: 16,
             boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
           }}
         >
-          {whoData.length === 0 ? (
-            <p style={{ textAlign: "center" }}>Đang tải dữ liệu WHO...</p>
-          ) : (
-            <Scatter data={data} options={options} />
-          )}
-        </div>
-      )}
-    </div>
-    <Footer />
+          <input
+            type="text"
+            placeholder="Tên bé"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
+          />
+          <select
+            value={form.gender}
+            onChange={(e) => setForm({ ...form, gender: e.target.value })}
+            style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
+          >
+            <option value="boy">Bé trai</option>
+            <option value="girl">Bé gái</option>
+          </select>
+          <input
+            type="number"
+            placeholder="Tháng tuổi (0–60)"
+            value={form.month}
+            onChange={(e) => setForm({ ...form, month: e.target.value })}
+            style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
+          />
+          <input
+            type="number"
+            placeholder="Cân nặng (kg)"
+            value={form.weight}
+            onChange={(e) => setForm({ ...form, weight: e.target.value })}
+            style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
+          />
+          <input
+            type="number"
+            placeholder="Chiều cao (cm)"
+            value={form.height}
+            onChange={(e) => setForm({ ...form, height: e.target.value })}
+            style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
+          />
+          <input
+            type="number"
+            placeholder="Chu vi đầu (cm)"
+            value={form.head}
+            onChange={(e) => setForm({ ...form, head: e.target.value })}
+            style={{ padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
+          />
+          <button
+            type="submit"
+            style={{
+              background: "#e91e63",
+              color: "white",
+              padding: 10,
+              border: "none",
+              borderRadius: 8,
+              cursor: "pointer",
+              fontWeight: "bold",
+            }}
+          >
+            🚼 Tính toán & Hiển thị biểu đồ
+          </button>
+        </form>
+
+        {/* Tabs */}
+        {baby && (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: 12,
+              marginTop: 40,
+            }}
+          >
+            <button
+              onClick={() => setTab("weight")}
+              style={{
+                padding: "10px 20px",
+                borderRadius: 8,
+                border:
+                  tab === "weight" ? "2px solid #e91e63" : "1px solid #ccc",
+                background: tab === "weight" ? "#fce4ec" : "#fff",
+              }}
+            >
+              ⚖️ Cân nặng
+            </button>
+            <button
+              onClick={() => setTab("height")}
+              style={{
+                padding: "10px 20px",
+                borderRadius: 8,
+                border:
+                  tab === "height" ? "2px solid #e91e63" : "1px solid #ccc",
+                background: tab === "height" ? "#fce4ec" : "#fff",
+              }}
+            >
+              📏 Chiều cao
+            </button>
+            <button
+              onClick={() => setTab("head")}
+              style={{
+                padding: "10px 20px",
+                borderRadius: 8,
+                border: tab === "head" ? "2px solid #e91e63" : "1px solid #ccc",
+                background: tab === "head" ? "#fce4ec" : "#fff",
+              }}
+            >
+              🧠 Chu vi đầu
+            </button>
+          </div>
+        )}
+
+        {/* Biểu đồ */}
+        {baby && (
+          <>
+            <div
+              style={{
+                marginTop: 40,
+                marginInline: "auto",
+                background: "#fff",
+                width: "90%",
+                maxWidth: 900,
+                padding: 25,
+                borderRadius: 16,
+                boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
+              }}
+            >
+              {whoData.length === 0 ? (
+                <p style={{ textAlign: "center" }}>Đang tải dữ liệu WHO...</p>
+              ) : (
+                <div style={{ height: 450 }}>
+                  <Line data={data} options={options} />
+                </div>
+              )}
+            </div>
+
+            {/* Miễn trừ & Thông tin */}
+            <div
+              style={{ maxWidth: 900, margin: "60px auto", padding: "0 20px" }}
+            >
+              <div style={{ marginBottom: 40 }}>
+                <h3
+                  style={{
+                    color: "#1a237e",
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
+                  <span style={{ marginRight: 8 }}>ℹ️</span> Miễn trừ trách
+                  nhiệm
+                </h3>
+                <p
+                  style={{
+                    lineHeight: 1.7,
+                    textAlign: "justify",
+                    fontSize: 15,
+                  }}
+                >
+                  Công cụ Biểu đồ Tăng trưởng của Trẻ em đo chiều cao và cân
+                  nặng của trẻ dựa trên các bách phân vị trung bình do Tổ chức Y
+                  tế Thế giới (WHO), Trung tâm Kiểm soát và Phòng ngừa Dịch bệnh
+                  (CDC) thiết lập, cũng như các số liệu do Bộ Y tế Việt Nam
+                  khuyến cáo. Công cụ này chỉ dành cho việc tham khảo thông tin
+                  mà không tính đến các yếu tố khác như di truyền hoặc tình
+                  trạng sức khỏe đặc biệt của mỗi trẻ. Do đó, kết quả này không
+                  thể thay thế đánh giá và chẩn đoán của bác sĩ chuyên khoa.
+                  Chúng tôi khuyên bạn nên tham khảo ý kiến của bác sĩ nhi khoa
+                  của con bạn hoặc nhà cung cấp dịch vụ y tế tại địa phương để
+                  có đánh giá chính xác hơn.
+                </p>
+              </div>
+
+              <h3
+                style={{
+                  color: "#1a237e",
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                <span style={{ marginRight: 8 }}>📘</span> Thông tin
+              </h3>
+
+              {[
+                {
+                  key: "what",
+                  title: "Biểu đồ Tăng trưởng của Trẻ em là gì?",
+                  content:
+                    "Biểu đồ tăng trưởng giúp các bậc phụ huynh và bác sĩ nhi khoa theo dõi sự phát triển của trẻ theo thời gian. Chiều cao, cân nặng, vòng đầu và chỉ số BMI của trẻ có thể được so sánh với các thông số của các trẻ cùng tuổi và giới tính để xác định xem trẻ có đang tăng trưởng một cách phù hợp hay không.",
+                },
+                {
+                  key: "how",
+                  title: "Cách đọc biểu đồ tăng trưởng của trẻ như thế nào?",
+                  content:
+                    "Mỗi đường cong tương ứng với một bách phân vị. Nếu kết quả của trẻ nằm trong vùng từ 15th đến 85th được xem là bình thường.",
+                },
+                {
+                  key: "why",
+                  title:
+                    "Tại sao việc theo dõi sự phát triển của trẻ lại quan trọng?",
+                  content:
+                    "Theo dõi biểu đồ giúp phát hiện sớm các vấn đề dinh dưỡng hoặc phát triển bất thường.",
+                },{
+                  key: "source",
+                  title:
+                    "Nguồn tham khảo",
+                  content:
+                    "https://www.who.int/tools/child-growth-standards/standards/weight-for-age",
+                },
+              ].map((item) => (
+                <AccordionItem
+                  key={item.key}
+                  title={item.title}
+                  content={item.content}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      <Footer />
     </>
   );
 };

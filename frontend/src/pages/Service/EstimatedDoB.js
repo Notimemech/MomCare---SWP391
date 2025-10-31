@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { format, addDays, parseISO, differenceInWeeks } from "date-fns";
 import { useAuth } from "../../hooks/useAuth";
 import { Footer } from "../../components/Footer/Footer";
+import { Header } from "../../components/Header/Header";
 export const EstimateDoB = () => {
   const [method, setMethod] = useState("period"); // period | conception | ivf
   const [inputDate, setInputDate] = useState("");
@@ -108,6 +109,7 @@ const formattedConceptionDate = conceptionDate
 
   return (
     <>
+    <Header />
     <div className="due-date-page" style={{ paddingTop: "100px" }}>
       <div className="header-section">
         <h2>Công cụ tính ngày dự sinh</h2>

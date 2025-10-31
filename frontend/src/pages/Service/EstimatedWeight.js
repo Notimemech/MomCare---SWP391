@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { PregnancySlider } from "../Home/PregnancySlider";
 import { Footer } from "../../components/Footer/Footer";
+import { Header } from "../../components/Header/Header";
 
 export const EstimatedWeight = () => {
   const [week, setWeek] = useState(28);
@@ -81,6 +82,7 @@ export const EstimatedWeight = () => {
 
   return (
     <>
+    <Header />
     <div className="weight-tool" style={{paddingTop: "100px"}}>
       <div className="header-section">
         <h2>Công cụ tính cân nặng trong thai kỳ</h2>

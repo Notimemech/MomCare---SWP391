@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { format, addDays, parseISO } from "date-fns";
 import { Footer } from "../../components/Footer/Footer";
+import { Header } from "../../components/Header/Header";
 
 
 export const OvulationCal = () => {
@@ -155,6 +156,7 @@ const toggleInfo = (key) => {
 
   return (
     <>
+    <Header />
     <div className="ovulation-page" style={{paddingTop: "100px"}}>
       <div className="header-section">
         <h1></h1>
