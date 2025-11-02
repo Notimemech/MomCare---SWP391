@@ -24,7 +24,6 @@ ChartJS.register(
   Legend
 );
 
-//  AccordionItem khai báo ngay phía trên
 const AccordionItem = ({ title, content }) => {
   const [open, setOpen] = useState(false);
   return (
@@ -78,15 +77,12 @@ export const GrowthLog = () => {
   });
   const [baby, setBaby] = useState(null);
 
-  //  Load dữ liệu WHO CSV
-  const getFileName = () => {
-    return `who_${tab}_${form.gender === "boy" ? "boys" : "girls"}.csv`;
-  };
+  const getFileName = () =>
+    `who_${tab}_${form.gender === "boy" ? "boys" : "girls"}.csv`;
 
   useEffect(() => {
     if (!tab) return;
     const file = getFileName();
-
     Papa.parse(`/data/${file}`, {
       download: true,
       header: true,
@@ -108,19 +104,38 @@ export const GrowthLog = () => {
     });
   }, [tab, form.gender]);
 
-  //  Khi bấm “Tính toán”
+  //  Validate cập nhật
   const handleSubmit = (e) => {
     e.preventDefault();
+
     if (!form.name || !form.month || !form.weight || !form.height || !form.head)
       return alert("Vui lòng nhập đầy đủ thông tin!");
-    if (form.month > 60)
-      return alert("Biểu đồ chỉ hỗ trợ bé đến 60 tháng tuổi!");
+
+    const month = parseFloat(form.month);
+    const weight = parseFloat(form.weight);
+    const height = parseFloat(form.height);
+    const head = parseFloat(form.head);
+
+    //  Kiểm tra tháng tuổi hợp lệ
+    if (month < 0 || month > 60) {
+      alert(
+        "Công cụ chỉ hỗ trợ tính biểu đồ cho các bé từ 0–60 tháng tuổi theo WHO!"
+      );
+      return;
+    }
+
+    //  Kiểm tra giá trị âm
+    if (weight < 0) return alert("Không được nhập chỉ số cân nặng âm!");
+    if (height < 0) return alert("Không được nhập chỉ số chiều cao âm!");
+    if (head < 0) return alert("Không được nhập chỉ số chu vi đầu âm!");
+
+    // Nếu hợp lệ
     setBaby({
       name: form.name.trim(),
-      month: parseFloat(form.month),
-      weight: parseFloat(form.weight),
-      height: parseFloat(form.height),
-      head: parseFloat(form.head),
+      month,
+      weight,
+      height,
+      head,
     });
   };
 
@@ -202,7 +217,7 @@ export const GrowthLog = () => {
 
   return (
     <>
-    <Header />
+      <Header />
       <div
         style={{
           minHeight: "calc(100vh - 100px)",
@@ -219,7 +234,7 @@ export const GrowthLog = () => {
           </h1>
         </div>
 
-        {/* Form nhập liệu */}
+        {/* --- Form submit --- */}
         <form
           onSubmit={handleSubmit}
           style={{

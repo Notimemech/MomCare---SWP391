@@ -3,6 +3,7 @@ import { format, addDays, parseISO, differenceInWeeks } from "date-fns";
 import { useAuth } from "../../hooks/useAuth";
 import { Footer } from "../../components/Footer/Footer";
 import { Header } from "../../components/Header/Header";
+
 export const EstimateDoB = () => {
   const [method, setMethod] = useState("period"); // period | conception | ivf
   const [inputDate, setInputDate] = useState("");
@@ -13,211 +14,227 @@ export const EstimateDoB = () => {
   const [embryoAge, setEmbryoAge] = useState(3);
   const { infoUser } = useAuth();
   const [conceptionDate, setConceptionDate] = useState(null);
+  const [calculatedData, setCalculatedData] = useState(null); // ✅ Lưu tạm dữ liệu để gửi khi nhấn nút "Lưu hồ sơ"
 
-  // Cho phép mở nhiều phần accordion
+  // Accordion toggle
   const toggleInfo = (id) => {
     setOpenInfo((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
 
-  //  Hàm tính ngày dự sinh + lưu DB
-  const calculateDueDate = async () => {
-     if (!inputDate) {
-    alert(" Vui lòng chọn ngày phù hợp trước khi tính!");
-    return;
-  }
+  //  Hàm chỉ để tính toán, không lưu
+  const handleCalculate = () => {
+    if (!inputDate) {
+      alert("Vui lòng chọn ngày phù hợp trước khi tính!");
+      return;
+    }
 
-  if (method === "period" && (!cycleLength || cycleLength < 20 || cycleLength > 40)) {
-    alert(" Vui lòng nhập độ dài chu kỳ kinh nguyệt hợp lệ (20–40 ngày)!");
-    return;
-  }
+    if (method === "period" && (!cycleLength || cycleLength < 20 || cycleLength > 40)) {
+      alert("Vui lòng nhập độ dài chu kỳ kinh nguyệt hợp lệ (20–40 ngày)!");
+      return;
+    }
 
-  if (method === "ivf" && !embryoAge) {
-    alert(" Vui lòng chọn tuổi phôi (3 hoặc 5 ngày)!");
-    return;
-  }
+    if (method === "ivf" && !embryoAge) {
+      alert("Vui lòng chọn tuổi phôi (3 hoặc 5 ngày)!");
+      return;
+    }
+
     const date = parseISO(inputDate);
     const today = new Date();
+    if (date > today) {
+      alert("Ngày bạn chọn không hợp lệ!");
+      return;
+    }
 
-//  Kiểm tra nếu người dùng chọn ngày trong tương lai
-if (date > today) {
-  alert(" Ngày bạn chọn không hợp lệ!");
-  return;
-}
     let dueDate;
-    let conceptionDate;
+    let conception;
 
     switch (method) {
       case "period":
-        // Ngày dự sinh = ngày đầu kỳ kinh cuối + 280 ngày
         dueDate = addDays(date, 280 - (28 - cycleLength));
-        // Ngày thụ thai ước tính
-        conceptionDate = addDays(date, cycleLength - 14);
+        conception = addDays(date, cycleLength - 14);
         break;
       case "conception":
-        // Ngày dự sinh = ngày thụ thai + 266 ngày
         dueDate = addDays(date, 266);
-        conceptionDate = date;
+        conception = date;
         break;
       case "ivf":
-        // IVF = ngày chuyển phôi + (266 - tuổi phôi)
         dueDate = addDays(date, 266 - embryoAge);
-         conceptionDate = date;
+        conception = date;
         break;
       default:
         return;
     }
 
-    // Định dạng kết quả để hiển thị
     const formattedDueDate = format(dueDate, "dd/MM/yyyy");
-
-//  Kiểm tra nếu có conceptionDate thì mới format
-const formattedConceptionDate = conceptionDate
-  ? format(conceptionDate, "dd/MM/yyyy")
-  : "Không xác định";
-    setResult(formattedDueDate);
-
-    // Tính số tuần thai hiện tại
+    const formattedConception = format(conception, "dd/MM/yyyy");
     const now = new Date();
     let weeks = differenceInWeeks(now, date);
     if (weeks < 0) weeks = 0;
-    setPregnancyWeeks(weeks);
 
-    setConceptionDate(formattedConceptionDate);
-    //  Gửi dữ liệu lên backend để lưu
+    setResult(formattedDueDate);
+    setPregnancyWeeks(weeks);
+    setConceptionDate(formattedConception);
+
+    //  Lưu tạm để gửi lên backend nếu người dùng bấm "Lưu hồ sơ"
+    setCalculatedData({
+      PregnancyStartDate: format(date, "yyyy-MM-dd"),
+      DueDate: format(dueDate, "yyyy-MM-dd"),
+      CurrentStage: `Tuần thứ ${weeks}`,
+    });
+  };
+
+  //  Hàm chỉ để lưu hồ sơ (chạy khi bấm nút riêng)
+  const handleSaveProfile = async () => {
+    if (!calculatedData) {
+      alert("Vui lòng tính trước khi lưu hồ sơ!");
+      return;
+    }
+
     try {
       const response = await fetch("http://localhost:5000/api/profile/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           UserID: infoUser?.UserID,
-          PregnancyStartDate: format(date, "yyyy-MM-dd"),
-          DueDate: format(dueDate, "yyyy-MM-dd"),
-          CurrentStage: `Tuần thứ ${weeks}`,
+          ...calculatedData,
         }),
       });
 
       const data = await response.json();
-      console.log(" Lưu profile:", data);
       alert(data.message || "Lưu thông tin thai kỳ thành công!");
     } catch (error) {
-      console.error(" Lỗi khi gửi dữ liệu:", error);
+      console.error("Lỗi khi gửi dữ liệu:", error);
       alert("Không thể lưu thông tin thai kỳ!");
     }
   };
 
   return (
     <>
-    <Header />
-    <div className="due-date-page" style={{ paddingTop: "100px" }}>
-      <div className="header-section">
-        <h2>Công cụ tính ngày dự sinh</h2>
-        <p>
-          Hãy sử dụng công cụ này để ước tính ngày dự sinh của bạn. Kết quả chỉ
-          mang tính chất tham khảo — hầu hết mẹ bầu sinh trong vòng một tuần
-          trước hoặc sau ngày này.
-        </p>
-      </div>
-
-      <div className="due-box">
-        <h3>Phương pháp tính toán</h3>
-        <div className="method-tabs">
-          <button
-            className={method === "period" ? "active" : ""}
-            onClick={() => setMethod("period")}
-          >
-            Kỳ kinh nguyệt cuối
-          </button>
-          <button
-            className={method === "conception" ? "active" : ""}
-            onClick={() => setMethod("conception")}
-          >
-            Ngày thụ thai
-          </button>
-          <button
-            className={method === "ivf" ? "active" : ""}
-            onClick={() => setMethod("ivf")}
-          >
-            Thụ tinh ống nghiệm (IVF)
-          </button>
+      <Header />
+      <div className="due-date-page" style={{ paddingTop: "100px" }}>
+        <div className="header-section">
+          <h2>Công cụ tính ngày dự sinh</h2>
+          <p>
+            Hãy sử dụng công cụ này để ước tính ngày dự sinh của bạn. Kết quả chỉ mang tính chất tham khảo — hầu hết mẹ bầu sinh trong vòng một tuần trước hoặc sau ngày này.
+          </p>
         </div>
 
-        <div className="form-section">
-          <label>
-            {method === "period"
-              ? "Ngày đầu tiên của kỳ kinh gần nhất"
-              : method === "conception"
-              ? "Ngày thụ thai"
-              : "Ngày chuyển phôi"}
-          </label>
-          <input
-            type="date"
-            value={inputDate}
-            onChange={(e) => setInputDate(e.target.value)}
-          />
+        <div className="due-box">
+          <h3>Phương pháp tính toán</h3>
+          <div className="method-tabs">
+            <button
+              className={method === "period" ? "active" : ""}
+              onClick={() => setMethod("period")}
+            >
+              Kỳ kinh nguyệt cuối
+            </button>
+            <button
+              className={method === "conception" ? "active" : ""}
+              onClick={() => setMethod("conception")}
+            >
+              Ngày thụ thai
+            </button>
+            <button
+              className={method === "ivf" ? "active" : ""}
+              onClick={() => setMethod("ivf")}
+            >
+              Thụ tinh ống nghiệm (IVF)
+            </button>
+          </div>
 
-          {/* Radio chọn 3 hoặc 5 ngày chuyển phôi */}
-          {method === "ivf" && (
-            <div className="embryo-select">
-              <label>
+          <div className="form-section">
+            <label>
+              {method === "period"
+                ? "Ngày đầu tiên của kỳ kinh gần nhất"
+                : method === "conception"
+                ? "Ngày thụ thai"
+                : "Ngày chuyển phôi"}
+            </label>
+            <input
+              type="date"
+              value={inputDate}
+              onChange={(e) => setInputDate(e.target.value)}
+            />
+
+            {method === "ivf" && (
+              <div className="embryo-select">
+                <label>
+                  <input
+                    type="radio"
+                    name="embryo"
+                    value="3"
+                    checked={embryoAge === 3}
+                    onChange={() => setEmbryoAge(3)}
+                  />
+                  3 - Ngày chuyển phôi
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="embryo"
+                    value="5"
+                    checked={embryoAge === 5}
+                    onChange={() => setEmbryoAge(5)}
+                  />
+                  5 - Ngày chuyển phôi
+                </label>
+              </div>
+            )}
+
+            {method === "period" && (
+              <>
+                <label>Độ dài chu kỳ kinh nguyệt</label>
                 <input
-                  type="radio"
-                  name="embryo"
-                  value="3"
-                  checked={embryoAge === 3}
-                  onChange={() => setEmbryoAge(3)}
+                  type="number"
+                  min="20"
+                  max="40"
+                  value={cycleLength}
+                  onChange={(e) => setCycleLength(Number(e.target.value))}
                 />
-                3 - Ngày chuyển phôi
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="embryo"
-                  value="5"
-                  checked={embryoAge === 5}
-                  onChange={() => setEmbryoAge(5)}
-                />
-                5 - Ngày chuyển phôi
-              </label>
-            </div>
-          )}
+              </>
+            )}
 
-          {method === "period" && (
-            <>
-              <label>Độ dài chu kỳ kinh nguyệt</label>
-              <input
-                type="number"
-                min="20"
-                max="40"
-                value={cycleLength}
-                onChange={(e) => setCycleLength(Number(e.target.value))}
-              />
-            </>
-          )}
+            <button className="btn-calc" onClick={handleCalculate}>
+              Tính ngay
+            </button>
 
-          <button className="btn-calc" onClick={calculateDueDate}>
-            Tính ngay
-          </button>
+            {/*  Nút lưu hồ sơ riêng */}
+            {result && (
+              <button
+                className="btn-save"
+                style={{
+                  backgroundColor: "#6a1b9a",
+                  color: "white",
+                  marginTop: "10px",
+                  borderRadius: "25px",
+                  padding: "10px 20px",
+                }}
+                onClick={handleSaveProfile}
+              >
+                 Lưu hồ sơ
+              </button>
+            )}
 
-          {/*  Phần hiển thị kết quả  */}
-          {result && (
-            <div className="result-box congrat-section">
-              <h3>Xin chúc mừng!</h3>
-              <p>
-                <strong>Bạn đã mang thai </strong>
-                <span className="highlight">
-                  {pregnancyWeeks ? `${pregnancyWeeks} tuần` : "1 tuần"}
-                </span>
-              </p>
-              <p>Ngày bắt đầu mang thai ước tính:</p>
-              <h4 className="due-date-text">{conceptionDate}</h4>
-              <p>Ngày dự sinh của bạn là</p>
-              <h4 className="due-date-text">{result}</h4>
-            </div>
-          )}
+            {/* Kết quả hiển thị */}
+            {result && (
+              <div className="result-box congrat-section">
+                <h3>Xin chúc mừng!</h3>
+                <p>
+                  <strong>Bạn đã mang thai </strong>
+                  <span className="highlight">
+                    {pregnancyWeeks ? `${pregnancyWeeks} tuần` : "1 tuần"}
+                  </span>
+                </p>
+                <p>Ngày bắt đầu mang thai ước tính:</p>
+                <h4 className="due-date-text">{conceptionDate}</h4>
+                <p>Ngày dự sinh của bạn là</p>
+                <h4 className="due-date-text">{result}</h4>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
 
       {/* Thông tin chi tiết */}
       <div className="info-section">

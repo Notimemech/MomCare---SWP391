@@ -36,7 +36,7 @@ import { QA } from "./pages/Policy/QA";
 import { Standard } from "./pages/Policy/Standard";
 import { GrowthLog } from "./pages/Service/GrowthLog";
 import CommentManagement from "./pages/Dashboard/components/CommentManagement";
-
+import { FetalKick } from "./pages/Service/FetalKick";
 
 function App() {
   return (
