@@ -8,6 +8,7 @@ const journalRoute = require("./journal.route");
 const chatRoutes = require("./chat.route");
 const qaRoute = require("./qa.route");
 const profile = require("./profile.route");
+const modelRoute = require("./model.route");
 
 const favoriteRoutes = require("./favorite.route");
 const commentRoutes = require("./comment.route");
@@ -37,5 +38,7 @@ module.exports = (app) => {
   app.use(version + "/comments", commentRoutes);
 
   app.use(version + "/profile", profile);
+
+  app.use(version + "/models", modelRoute);
 
 };

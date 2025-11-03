@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import "./ChatBot.css";
 import ChatbotIcon from "./components/ChatbotIcon";
 import ChatForm from "./components/ChatForm";
 import ChatMessage from "./components/ChatMessage";
