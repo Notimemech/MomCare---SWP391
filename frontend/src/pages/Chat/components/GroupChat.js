@@ -170,7 +170,7 @@ export const GroupChat = () => {
 
         // Gửi sự kiện xóa đến socket để client khác cũng xóa
         const conversationId = groupId;
-        
+
         socket.current.emit("deleteMessage", { messageId, conversationId, userId });
 
       } else {
@@ -329,14 +329,6 @@ export const GroupChat = () => {
                         </button>
                       </li>
 
-                      {showEmoji && (
-                        <div style={{ position: "absolute", bottom: "10%", right: "5%" }}>
-                          <EmojiPicker
-                            onEmojiClick={(emojiData) => setInput((prev) => prev + emojiData.emoji)}
-                          />
-                        </div>
-                      )}
-
                       <li className="list-inline-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Attached File">
                         <label
                           htmlFor="fileInput"
@@ -402,6 +394,14 @@ export const GroupChat = () => {
                       </li>
 
                     </ul>
+
+                    {showEmoji && (
+                      <div style={{ position: "absolute", bottom: "10%", right: "5%" }}>
+                        <EmojiPicker
+                          onEmojiClick={(emojiData) => setInput((prev) => prev + emojiData.emoji)}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

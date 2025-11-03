@@ -418,14 +418,6 @@ export const UserChat = () => {
                         </button>
                       </li>
 
-                      {showEmoji && (
-                        <div style={{ position: "fixed", bottom: "10%", right: "5%" }}>
-                          <EmojiPicker
-                            onEmojiClick={(emojiData) => setInput((prev) => prev + emojiData.emoji)}
-                          />
-                        </div>
-                      )}
-
                       <li className="list-inline-item" data-bs-toggle="tooltip" data-bs-placement="top" title="Attached File">
                         <label
                           htmlFor="fileInput"
@@ -506,6 +498,14 @@ export const UserChat = () => {
                       </li>
 
                     </ul>
+                    
+                    {showEmoji && (
+                      <div style={{ position: "fixed", bottom: "10%", right: "5%" }}>
+                        <EmojiPicker
+                          onEmojiClick={(emojiData) => setInput((prev) => prev + emojiData.emoji)}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

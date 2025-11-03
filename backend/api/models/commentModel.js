@@ -1,10 +1,10 @@
+// models/commentModel.js
 const sql = require("mssql");
 const database = require("../config/database");
 
 /**
  * 🧩 Lấy danh sách comment (bao gồm cả reply)
- * Gom comment theo ParentCommentID
- * ĐÃ THÊM PHÂN TRANG (PAGINATION)
+ * SỬA ĐỔI: Thêm cột Image
  */
 module.exports.getCommentsByContentId = async (contentId) => {
   const pool = await database.connect();
@@ -18,6 +18,7 @@ module.exports.getCommentsByContentId = async (contentId) => {
         cm.ParentCommentID,
         cm.Content, 
         cm.CreatedAt,
+        cm.Image, -- <-- THÊM CỘT NÀY
         u.Username, 
         u.Avatar
       FROM Comment cm
@@ -51,10 +52,8 @@ module.exports.getCommentsByContentId = async (contentId) => {
 };
 
 /**
- * 🧩 Lấy chi tiết 1 comment (THÊM MỚI)
- * Phục vụ việc kiểm tra quyền
+ * 🧩 Lấy chi tiết 1 comment
  */
-// THÊM MỚI: Toàn bộ hàm này được thêm vào
 module.exports.getCommentById = async (commentId) => {
   const pool = await database.connect();
   const result = await pool
@@ -68,12 +67,14 @@ module.exports.getCommentById = async (commentId) => {
 
 /**
  * 🧩 Thêm comment mới (bao gồm cả reply)
+ * SỬA ĐỔI: Thêm imageUrl
  */
 module.exports.addComment = async (
   contentId,
   userId,
   content,
-  parentId = null
+  parentId = null,
+  imageUrl = null // <-- THÊM THAM SỐ MỚI
 ) => {
   const pool = await database.connect();
 
@@ -82,17 +83,18 @@ module.exports.addComment = async (
     .input("ContentID", sql.Int, contentId)
     .input("UserID", sql.Int, userId)
     .input("Content", sql.NVarChar(sql.MAX), content)
-    .input("ParentCommentID", sql.Int, parentId).query(`
-      INSERT INTO Comment (ContentID, UserID, Content, ParentCommentID)
-      VALUES (@ContentID, @UserID, @Content, @ParentCommentID)
-    `);
+    .input("ParentCommentID", sql.Int, parentId)
+    .input("Image", sql.NVarChar(sql.MAX), imageUrl) // <-- THÊM INPUT
+    .query(`
+      INSERT INTO Comment (ContentID, UserID, Content, ParentCommentID, Image)
+      VALUES (@ContentID, @UserID, @Content, @ParentCommentID, @Image)
+    `); // <-- THÊM CỘT IMAGE
 
   return { success: true };
 };
 
 /**
  * 🧩 Báo cáo comment (Report)
- * Lưu thông tin comment bị báo cáo vào bảng CommentReport
  */
 module.exports.reportComment = async (commentId, userId, reason = null) => {
   const pool = await database.connect();
@@ -125,6 +127,7 @@ module.exports.getCommentReports = async () => {
     r.Status,
     r.ReportDate,
     c.Content AS CommentContent,
+    c.Image AS CommentImage,
     c.ContentID,
     c.IsDelete
   FROM CommentReport r
