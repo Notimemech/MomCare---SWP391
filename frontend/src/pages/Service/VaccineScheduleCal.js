@@ -24,6 +24,23 @@ export const VaccineScheduleCal = () => {
   const [listBaby, setListBaby] = useState([]);
   const { infoUser } = useAuth();
   const [openInfo, setOpenInfo] = useState([]);
+  const [vaccines, setVaccines] = useState([]);
+
+  const fetchVaccines = async () => {
+    try {
+      const res = await api.get("/vaccines?sort=asc");
+
+      if (res?.code === 200) {
+        setVaccines(res.data || []);
+      }
+    } catch (error) {
+      toast.error("Không thể tải dữ liệu vaccine!");
+    }
+  };
+
+  useEffect(() => {
+    fetchVaccines();
+  }, []);
 
   const toggleInfo = (key) => {
     if (openInfo.includes(key)) {
@@ -286,11 +303,11 @@ export const VaccineScheduleCal = () => {
       )}
 
       {timelineMom && method === "Mom" && (
-        <VaccineTimelineMom schedules={schedules} inputDate={inputDate} />
+        <VaccineTimelineMom schedules={schedules} inputDate={inputDate} vaccines={vaccines}/>
       )}
 
       {timelineBaby && method === "Baby" && (
-        <VaccineTimelineBaby schedules={schedules} babyInfo={babyInfo} />
+        <VaccineTimelineBaby schedules={schedules} babyInfo={babyInfo} vaccines={vaccines}/>
       )}
 
       {/*  Miễn trừ trách nhiệm */}
