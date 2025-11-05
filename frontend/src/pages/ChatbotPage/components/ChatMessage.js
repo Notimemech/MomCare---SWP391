@@ -1,7 +1,8 @@
 import React from "react";
 import { LuBot } from "react-icons/lu";
 
-export const ChatMessage = ({ chat }) => {
+export const ChatMessage = ({ chat, timeString }) => {
+
   return (
     <div>
       <div
@@ -19,7 +20,10 @@ export const ChatMessage = ({ chat }) => {
             }}
           />
         )}
-        <p>{chat.text}</p>
+        <p>
+          {chat.text} <br />
+          {timeString && <span className="timestamp">{timeString}</span>}
+        </p>
       </div>
     </div>
   );

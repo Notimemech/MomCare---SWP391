@@ -74,19 +74,20 @@
   outline: 2px solid #6e59c6;
 }
 
-.chat-form input {
+.chat-form textarea {
   border: none;
-  padding: 0px 15px;
+  padding: 8px 18px;
   outline: none;
+  resize: none;
   background-color: transparent;
   height: 50px;
   width: 100%;
 }
 
 .chat-form button {
+  display: block;
   height: 35px;
   width: 35px;
-  display: none;
   border: none;
   outline: none;
   cursor: pointer;
@@ -94,13 +95,24 @@
   color: #fff;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #6e59c6;
+  cursor: default;
   margin-right: 6px;
   transition: 0.2 ease;
 }
 
-.chat-form input:valid ~ button {
-  display: block;
+.chat-form button:disabled{
+  opacity: 0.5;
+  cursor: default;
+  background-color: #9a81ff;
+}
+
+.timestamp {
+  font-size: 0.75rem; 
+  margin-top: 4px;
+}
+
+.user-message .timestamp {
+  align-self: flex-end;
 }
 
 .collapsed-btn{
