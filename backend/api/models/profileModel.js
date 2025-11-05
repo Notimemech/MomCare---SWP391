@@ -9,8 +9,8 @@ module.exports.createProfile = async (data) => {
   const result = await pool.request()
     .input("UserID", sql.Int, UserID)
     .input("PregnancyStartDate", sql.Date, PregnancyStartDate)
-    .input("DueDate", sql.Date, DueDate)
-    .input("CurrentStage", sql.NVarChar(100), CurrentStage)
+    .input("DueDate", sql.Date, DueDate || null)
+    .input("CurrentStage", sql.NVarChar(100), CurrentStage || null)
     .query(`
       INSERT INTO Profile (UserID, PregnancyStartDate, DueDate, CurrentStage)
       OUTPUT INSERTED.*

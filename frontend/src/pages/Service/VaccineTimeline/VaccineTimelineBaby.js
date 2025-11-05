@@ -4,51 +4,7 @@ import { FaExclamationCircle, FaClock, FaCheck } from "react-icons/fa";
 import api from "../../../libs/api";
 import { Link } from "react-router-dom";
 
-export default function VaccineTimelineBaby({ schedules, babyInfo }) {
-  // Fake Vaccine Data
-  const [vaccines] = useState([
-    {
-      VaccineID: 1,
-      VaccineName: "BCG",
-      Pathogen: "Mycobacterium tuberculosis",
-      Description: "Vaccine phòng bệnh lao cho trẻ sơ sinh.",
-      Benefit: "Giúp ngăn ngừa các dạng lao nặng như lao màng não, lao xương.",
-      Contraindication: "Không tiêm cho trẻ bị sốt cao hoặc đang mắc bệnh nhiễm trùng cấp.",
-    },
-    {
-      VaccineID: 2,
-      VaccineName: "Viêm gan B",
-      Pathogen: "Hepatitis B virus (HBV)",
-      Description: "Vaccine phòng ngừa virus viêm gan B gây tổn thương gan mạn tính.",
-      Benefit: "Bảo vệ gan, ngăn ngừa xơ gan và ung thư gan.",
-      Contraindication: "Không tiêm cho người dị ứng với thành phần của vaccine.",
-    },
-    {
-      VaccineID: 3,
-      VaccineName: "Bạch hầu - Ho gà - Uốn ván (DPT)",
-      Pathogen: "Corynebacterium diphtheriae, Bordetella pertussis, Clostridium tetani",
-      Description: "Vaccine phối hợp 3 trong 1 để phòng ngừa bệnh bạch hầu, ho gà và uốn ván.",
-      Benefit: "Giúp cơ thể tạo miễn dịch lâu dài, giảm nguy cơ mắc bệnh truyền nhiễm nguy hiểm.",
-      Contraindication: "Không dùng cho người đã có phản ứng dị ứng mạnh sau liều trước.",
-    },
-    {
-      VaccineID: 4,
-      VaccineName: "Bại liệt (OPV)",
-      Pathogen: "Poliovirus type 1, 2, 3",
-      Description: "Vaccine dạng uống giúp phòng bệnh bại liệt do virus Polio gây ra.",
-      Benefit: "Ngăn ngừa liệt cơ và tổn thương hệ thần kinh do virus gây ra.",
-      Contraindication: "Không dùng cho người suy giảm miễn dịch hoặc đang bị bệnh tiêu hóa nặng.",
-    },
-    {
-      VaccineID: 5,
-      VaccineName: "MMR (Sởi - Quai bị - Rubella)",
-      Pathogen: "Measles virus, Mumps virus, Rubella virus",
-      Description: "Vaccine phối hợp giúp phòng ngừa 3 bệnh: sởi, quai bị và rubella.",
-      Benefit: "Bảo vệ trẻ khỏi các biến chứng nguy hiểm như viêm não, viêm tinh hoàn, dị tật thai nhi.",
-      Contraindication: "Không tiêm cho phụ nữ đang mang thai hoặc người bị dị ứng nặng với gelatin.",
-    },
-  ]);
-
+export default function VaccineTimelineBaby({ schedules, babyInfo, vaccines }) {
   const [records, setRecords] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [showExpert, setShowExpert] = useState(false);

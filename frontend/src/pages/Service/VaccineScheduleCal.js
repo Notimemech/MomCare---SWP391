@@ -24,6 +24,23 @@ export const VaccineScheduleCal = () => {
   const [listBaby, setListBaby] = useState([]);
   const { infoUser } = useAuth();
   const [openInfo, setOpenInfo] = useState([]);
+  const [vaccines, setVaccines] = useState([]);
+
+  const fetchVaccines = async () => {
+    try {
+      const res = await api.get("/vaccines?sort=asc");
+
+      if (res?.code === 200) {
+        setVaccines(res.data || []);
+      }
+    } catch (error) {
+      toast.error("Không thể tải dữ liệu vaccine!");
+    }
+  };
+
+  useEffect(() => {
+    fetchVaccines();
+  }, []);
 
   const toggleInfo = (key) => {
     if (openInfo.includes(key)) {
@@ -154,7 +171,7 @@ export const VaccineScheduleCal = () => {
             className={method === "Baby" ? "active" : ""}
             onClick={() => setMethod("Baby")}
           >
-            Lịch tiêm của bé sau sinh
+            Lịch tiêm của bé
           </button>
         </div>
 
@@ -231,7 +248,7 @@ export const VaccineScheduleCal = () => {
             <p className="text-center text-muted" style={{ paddingTop: "50px" }}>Chưa có thông tin em bé nào.</p>
           ) : (
             <div className="list-group">
-              <h3 className="text-center" style={{ paddingTop: "50px" }}>Lịch sử tra cứu</h3>
+              <h3 className="text-center" style={{ padding: "20px 0" }}>Hồ sơ tiêm chủng của bé</h3>
               {listBaby.map((baby) => (
                 <div
                   key={baby.BabyID}
@@ -286,11 +303,11 @@ export const VaccineScheduleCal = () => {
       )}
 
       {timelineMom && method === "Mom" && (
-        <VaccineTimelineMom schedules={schedules} inputDate={inputDate} />
+        <VaccineTimelineMom schedules={schedules} inputDate={inputDate} vaccines={vaccines}/>
       )}
 
       {timelineBaby && method === "Baby" && (
-        <VaccineTimelineBaby schedules={schedules} babyInfo={babyInfo} />
+        <VaccineTimelineBaby schedules={schedules} babyInfo={babyInfo} vaccines={vaccines}/>
       )}
 
       {/*  Miễn trừ trách nhiệm */}

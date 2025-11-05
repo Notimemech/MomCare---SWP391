@@ -106,7 +106,7 @@ export const Header = () => {
                   </li>
 
                   <li>
-                    <NavLink to="/forum">FAQ</NavLink>
+                    <NavLink to="/forum">Diễn đàn</NavLink>
                   </li>
 
                   <li>

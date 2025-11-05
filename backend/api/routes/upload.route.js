@@ -5,7 +5,7 @@ const multer = require("multer");
 const upload = multer();
 
 const controller = require("../controllers/upload.controller");
-const uploadCloud = require("../middlewares/uploadCloud.middleware");
+const uploadCloud = require("../middleware/uploadCloud.middleware");
 
 router.post(
   "/",
