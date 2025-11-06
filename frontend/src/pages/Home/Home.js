@@ -22,7 +22,6 @@ export const HomePage = () => {
       setCurrentWeek(Math.floor(diffWeeks));
 
     } catch (error) {
-      alert("Không thể tải lịch sử tiêm!");
     }
   };
 

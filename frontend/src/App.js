@@ -37,6 +37,7 @@ import { Standard } from "./pages/Policy/Standard";
 import { GrowthLog } from "./pages/Service/GrowthLog";
 import CommentManagement from "./pages/Dashboard/components/CommentManagement";
 import { FetalKick } from "./pages/Service/FetalKick";
+import { AboutPage } from "./pages/About/AboutPage";
 
 function App() {
   return (
@@ -62,6 +63,7 @@ function App() {
             <Route path="/forum" element={<ForumList />} />
             <Route path="/forum/:id" element={<ForumDetail />} />
             <Route path="services" element={<ServicePage />} />
+            <Route path="about" element={<AboutPage />} />
 
             {/* --- PHẦN ROUTE ĐÃ GỘP TỪ 2 NHÁNH --- */}
             {/* Route từ nhánh dev */}
