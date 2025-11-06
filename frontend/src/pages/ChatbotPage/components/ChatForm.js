@@ -1,7 +1,4 @@
-// Nội dung file ChatForm.js (Cập nhật)
-
-import React, { useRef } from "react";
-import { useState } from "react";
+import React, { useRef, useState } from "react";
 import { LuArrowUp } from "react-icons/lu";
 
 export const ChatForm = ({ chatHistory, setChatHistory, generateResponse }) => {
@@ -13,8 +10,8 @@ export const ChatForm = ({ chatHistory, setChatHistory, generateResponse }) => {
     if (!textarea) return;
     setIsValid(textarea.value.trim().length > 0);
 
-    textarea.style.height = "auto"; 
-    textarea.style.height = `${textarea.scrollHeight}px`; 
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
   };
 
   const handleFormSubmit = (e) => {
@@ -22,40 +19,27 @@ export const ChatForm = ({ chatHistory, setChatHistory, generateResponse }) => {
     const userMessage = inputRef.current.value.trim();
     if (!userMessage) return;
     inputRef.current.value = "";
-    inputRef.current.style.height = "auto"; 
+    inputRef.current.style.height = "auto";
     setIsValid(false);
 
-    const userMessageObj = { 
-      role: "user", 
-      text: userMessage, 
-      timestamp: new Date() 
+    const userMessageObj = {
+      role: "user",
+      text: userMessage,
+      timestamp: new Date(),
     };
 
+    // ✅ chỉ thêm tin nhắn người dùng
     setChatHistory((history) => [...history, userMessageObj]);
 
-    setTimeout(() => {
-      setChatHistory((history) => [
-        ...history,
-        { 
-          role: "model", 
-          text: "Hãy chờ tôi 1 chút...", 
-          timestamp: new Date() 
-        },
-      ]);
-      generateResponse([...chatHistory, userMessageObj]);
-    }, 600);
+    // ✅ gọi hàm sinh phản hồi (ChatPage sẽ thêm “Đang xử lý...”)
+    generateResponse([...chatHistory, userMessageObj]);
   };
 
-
   const handleKeyDown = (e) => {
-
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault(); 
-      if (isValid) {
-        handleFormSubmit(e); 
-      }
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (isValid) handleFormSubmit(e);
     }
-
   };
 
   return (
@@ -66,7 +50,7 @@ export const ChatForm = ({ chatHistory, setChatHistory, generateResponse }) => {
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           placeholder="Message..."
-          rows="1" 
+          rows="1"
           required
         />
         <button type="submit" disabled={!isValid}>
