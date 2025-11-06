@@ -120,16 +120,21 @@
   align-self: flex-end;
 }
 
-.collapsed-btn{
+.collapsed-btn {
+  line-height: 1;
+  height: 26px;
+  width: 26px;
   background: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 5px;
-  transition: 0.2s ease;
+  border: none;
+  cursor: pointer;
+  color: #6e59c6;
+  padding: 0; /* xoá mọi padding mặc định */
+  margin-left: 2px;
+  border-radius: 4px;
 }
 
-.collapsed-btn:hover{
-  background-color: #6e59c6;
+.collapsed-btn:hover {
+  background-color: #4b3ca4;
   color: white;
 }
 
@@ -149,3 +154,6 @@
   background-color: #6e59c6;
   color:white;
 }
+
+
+
