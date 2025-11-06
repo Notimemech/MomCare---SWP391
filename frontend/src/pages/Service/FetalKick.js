@@ -2,36 +2,39 @@ import React, { useState, useEffect } from "react";
 import { useAuth } from "../../hooks/useAuth";
 
 export const FetalKick = () => {
-  const { isLogin, infoUser } = useAuth(); // Lấy thông tin user
+  const { isLogin, infoUser } = useAuth();
   const [kickCount, setKickCount] = useState(0);
+  const [countdown, setCountdown] = useState(0);
   const API_URL = "http://localhost:5000/api/journal";
+  const COUNTDOWN_TIME = 7200; // 2 tiếng = 7200 giây
 
-  //  Lấy số lần đạp hôm nay
-  const fetchTodayKick = async () => {
-    if (!infoUser?.UserID) return;
-    try {
-      const res = await fetch(`${API_URL}/${infoUser.UserID}`);
-      if (!res.ok) throw new Error("Lỗi tải dữ liệu");
-      const data = await res.json();
-
-      const today = new Date().toLocaleDateString("vi-VN");
-      const todayRecord = data.data?.find(
-        (item) =>
-          new Date(item.CreatedAt).toLocaleDateString("vi-VN") === today
-      );
-      setKickCount(todayRecord ? todayRecord.KickCount : 0);
-    } catch (error) {
-      console.error(" Lỗi khi tải dữ liệu:", error);
-    }
-  };
-
-  
+  // ============================
+  // LOAD DỮ LIỆU BAN ĐẦU
+  // ============================
   useEffect(() => {
-    if (isLogin) fetchTodayKick();
+    if (!infoUser?.UserID) return;
+
+    const savedStart = localStorage.getItem("kickStartTime");
+    const savedCount = localStorage.getItem("kickCount");
+
+    // Nếu có dữ liệu cũ -> tiếp tục đếm
+    if (savedStart) {
+      const elapsed = Math.floor((Date.now() - Number(savedStart)) / 1000);
+      if (elapsed < COUNTDOWN_TIME) {
+        setCountdown(COUNTDOWN_TIME - elapsed);
+        setKickCount(Number(savedCount) || 0);
+        return;
+      }
+    }
+
+    // Nếu chưa có dữ liệu hoặc đã quá 2 tiếng -> tạo mới từ backend
+    startNewSession();
   }, [isLogin, infoUser]);
 
-  //  Gọi API tăng 1 lần đạp
-  const handleKick = async () => {
+  // ============================
+  // HÀM TẠO MỚI 1 PHIÊN (2 tiếng)
+  // ============================
+  const startNewSession = async () => {
     if (!infoUser?.UserID) return;
     try {
       const res = await fetch(`${API_URL}/kick/${infoUser.UserID}`, {
@@ -40,28 +43,80 @@ export const FetalKick = () => {
       });
       const data = await res.json();
 
-      if (data.data && data.data.KickCount !== undefined) {
-        setKickCount(data.data.KickCount);
+      if (data.code === 200) {
+        setKickCount(1);
+        setCountdown(COUNTDOWN_TIME);
+        localStorage.setItem("kickStartTime", Date.now());
+        localStorage.setItem("kickCount", 1);
       }
-
-      //  Hiệu ứng click nút
-      const btn = document.querySelector(".kick-button");
-      if (btn) {
-        btn.classList.add("clicked");
-        setTimeout(() => btn.classList.remove("clicked"), 300);
-      }
-
-      //  Hiệu ứng bong bóng bay lên
-      const bubble = document.createElement("div");
-      bubble.className = "kick-bubble";
-      document.body.appendChild(bubble);
-      setTimeout(() => bubble.remove(), 1000);
     } catch (err) {
-      console.error(" Lỗi khi gửi dữ liệu:", err);
+      console.error(" Lỗi khi tạo session mới:", err);
     }
   };
 
-  //  Nếu chưa đăng nhập thì không hiển thị gì
+  // ============================
+  // ĐẾM NGƯỢC TRÊN FRONTEND
+  // ============================
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const timer = setInterval(() => {
+      setCountdown((prev) => {
+        const next = prev - 1;
+        if (next <= 0) {
+          // hết 2 tiếng
+          localStorage.removeItem("kickStartTime");
+          localStorage.removeItem("kickCount");
+          return 0;
+        }
+        return next;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [countdown]);
+
+  // ============================
+  // NHẤN NÚT “ĐẠP”
+  // ============================
+  const handleKick = async () => {
+    if (!infoUser?.UserID) return;
+
+    // Nếu thời gian hết -> bắt đầu lại 2 tiếng mới
+    if (countdown <= 0) {
+      await startNewSession();
+      return;
+    }
+
+    // Nếu vẫn trong 2 tiếng -> cộng dồn
+    try {
+      const res = await fetch(`${API_URL}/kick/${infoUser.UserID}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await res.json();
+
+      if (data.code === 200 && data.data?.KickCount !== undefined) {
+        const newCount = data.data.KickCount;
+        setKickCount(newCount);
+        localStorage.setItem("kickCount", newCount);
+      }
+    } catch (err) {
+      console.error(" Lỗi khi cập nhật số lần đạp:", err);
+    }
+  };
+
+  // ============================
+  // FORMAT THỜI GIAN HIỂN THỊ
+  // ============================
+  const formatTime = (seconds) => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return `${h.toString().padStart(2, "0")}:${m
+      .toString()
+      .padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+  };
+
   if (!isLogin) return null;
 
   return (
@@ -107,9 +162,26 @@ export const FetalKick = () => {
           fontSize: "14px",
           color: "#d81b60",
           fontWeight: "500",
+          textAlign: "center",
         }}
       >
-        Hôm nay bé đã đạp <span>{kickCount}</span> lần
+        {countdown > 0 ? (
+          <>
+            Trong 2 tiếng gần nhất bé đã đạp <span>{kickCount}</span> lần
+            <div style={{ marginTop: "5px", color: "#555", fontSize: "12px" }}>
+              ⏳ Còn lại: {formatTime(countdown)}
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              Trong 2 tiếng gần nhất bé đã đạp <b>{kickCount}</b> lần
+            </div>
+            <div style={{ fontSize: "12px", color: "#666" }}>
+              ⏰ Đã hết 2 tiếng — nhấn 👣 để bắt đầu lại
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

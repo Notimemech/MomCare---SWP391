@@ -91,7 +91,7 @@ function App() {
               <Route path="ovulation" element={<OvulationCal />} />
               <Route path="caldob" element={<EstimateDoB />} />
               <Route path="calweight" element={<EstimatedWeight />} />
-              <Route path="schedule" element={<VaccineScheduleCal />} />
+              <Route path="schedule" element={<VaccineScheduleCal />} />z
             </Route>
           </Route>
 
