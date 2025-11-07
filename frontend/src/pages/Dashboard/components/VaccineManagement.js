@@ -17,17 +17,15 @@ const VaccineManagement = () => {
     Description: "",
   });
 
-  // 🟢 Lấy danh sách vaccine
+  // Lấy danh sách vaccine
   const fetchVaccines = async () => {
     try {
       const res = await api.get("/vaccines?sort=asc");
 
       if (res?.code === 200) {
         setVaccines(res.data || []);
-        console.log("✅ Vaccine loaded:", res.data);
       }
     } catch (error) {
-      console.error("❌ Lỗi khi tải vaccine:", error);
       toast.error("Không thể tải dữ liệu vaccine!");
     }
   };
@@ -36,7 +34,7 @@ const VaccineManagement = () => {
     fetchVaccines();
   }, []);
 
-  // 🟡 Mở form thêm / sửa
+  // Mở form thêm / sửa
   const handleOpenForm = (v = null) => {
     if (v) {
       setEditing(v);
@@ -60,7 +58,7 @@ const VaccineManagement = () => {
     setShowForm(true);
   };
 
-  // 🟠 Lưu (thêm hoặc cập nhật)
+  // Lưu (thêm hoặc cập nhật)
   const handleSave = async () => {
     try {
       if (!form.VaccineName.trim())
@@ -83,7 +81,7 @@ const VaccineManagement = () => {
     }
   };
 
-  // 🔴 Xóa mềm
+  // Xóa mềm
   const handleDelete = async (id) => {
     if (!window.confirm("Bạn có chắc muốn xóa vaccine này?")) return;
     try {
@@ -96,7 +94,7 @@ const VaccineManagement = () => {
     }
   };
 
-  // 🟢 Khôi phục
+  // Khôi phục
   const handleRestore = async (id) => {
     try {
       await api.put(`/vaccines/restore/${id}`);
@@ -108,7 +106,7 @@ const VaccineManagement = () => {
     }
   };
 
-  // 🔍 Lọc vaccine theo trạng thái + tên
+  // Lọc vaccine theo trạng thái + tên
   const filteredVaccines = vaccines.filter(
     (v) =>
       v.VaccineName?.toLowerCase().includes(search.toLowerCase()) &&

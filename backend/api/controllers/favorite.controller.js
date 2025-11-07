@@ -1,3 +1,4 @@
+// controllers/favorite.controller.js
 const FavoriteModel = require("../models/favoriteModel");
 
 // [POST] /api/favorites/toggle
@@ -43,7 +44,10 @@ module.exports.toggleFavorite = async (req, res) => {
 module.exports.getFavorites = async (req, res) => {
   try {
     const userId = parseInt(req.params.userId, 10);
-    const favorites = await FavoriteModel.getFavoritesByUserId(userId);
+    const { dateRange } = req.query; // Lấy filter từ query
+
+    // Truyền dateRange vào model
+    const favorites = await FavoriteModel.getFavoritesByUserId(userId, dateRange);
 
     return res.json({
       code: 200,
@@ -111,6 +115,31 @@ module.exports.getTopArticlesAnalytics = async (req, res) => {
     });
   } catch (error) {
     console.error("Lỗi khi lấy dữ liệu analytics:", error);
+    return res.status(500).json({ code: 500, message: "Lỗi server" });
+  }
+};
+
+/**
+ * THÊM MỚI
+ * [DELETE] /api/favorites/clear/:userId
+ * Xóa tất cả bài viết yêu thích của user
+ */
+module.exports.clearFavorites = async (req, res) => {
+  try {
+    const userId = parseInt(req.params.userId, 10);
+    if (!userId) {
+      return res.status(400).json({ code: 400, message: "Thiếu userId" });
+    }
+
+    await FavoriteModel.clearFavoritesByUserId(userId);
+    
+    return res.json({
+      code: 200,
+      message: "Đã xóa tất cả yêu thích",
+    });
+
+  } catch (error) {
+    console.error("Lỗi khi clear favorites:", error);
     return res.status(500).json({ code: 500, message: "Lỗi server" });
   }
 };

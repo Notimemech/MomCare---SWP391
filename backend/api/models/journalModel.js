@@ -5,7 +5,7 @@ const database = require("../config/database");
 module.exports.getJournalByUser = async (userId) => {
   const pool = await database.connect();
   const result = await pool.request().input("UserID", sql.Int, userId).query(`
-      SELECT TOP 7 *
+      SELECT *
       FROM Journal
       WHERE UserID = @UserID
       ORDER BY CreatedAt DESC
@@ -54,7 +54,7 @@ module.exports.createOrUpdateJournal = async (data) => {
   SELECT TOP 1 * 
   FROM Journal 
   WHERE UserID = @UserID
-  AND DATEDIFF(MINUTE, CreatedAt, GETDATE()) <= 1 
+  AND DATEDIFF(MINUTE, CreatedAt, GETDATE()) <= 5
   ORDER BY CreatedAt DESC
 `);
 

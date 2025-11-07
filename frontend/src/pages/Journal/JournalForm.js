@@ -55,7 +55,7 @@ export default function JournalForm({ onSubmit }) {
         </div>
       </div>
       <button type="submit" className="btn btn-primary mt-3 w-100 fw-semibold">
-        💾 Lưu nhật ký
+        Lưu nhật ký
       </button>
     </form>
   );
