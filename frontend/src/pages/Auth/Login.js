@@ -119,7 +119,7 @@ export const LoginPage = () => {
                       </div>
                       <div className="form-group" style={{ textAlign: "end" }}>
                         <a href="/forgot-password" data-toggle="tab">Quên mật khẩu?</a>
-                        <button type="submit" className="btn mb-20 btn-lg btn-primary w-100" style={{ marginTop: "20px" }}>Đăng nhập</button>
+                        <button type="submit" className="btn mb-20 btn-lg btn-secondary w-100" style={{ marginTop: "20px" }}>Đăng nhập</button>
                       </div>
                       <div className="text-center mt-30">
                         <p className="mt-0">Chưa có tài khoản?<a href="/register" data-toggle="tab" style={{ marginLeft: "10px" }}>Đăng ký ngay</a></p>

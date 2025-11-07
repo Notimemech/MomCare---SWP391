@@ -8,4 +8,7 @@ router.post("/save", profileController.saveProfile);
 // GET /api/profile/:userId → Lấy danh sách các hồ sơ
 router.get("/:userId", profileController.getProfilesByUser);
 
+// GET /api/profile/latest/:userId → Lấy hồ sơ mới nhất
+router.get("/latest/:userId", profileController.getLatestProfile);
+
 module.exports = router;

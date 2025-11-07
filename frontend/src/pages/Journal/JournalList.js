@@ -2,8 +2,7 @@ import React, { useState } from "react";
 import "./JournalList.css";
 
 export default function JournalList({ journals }) {
-  const [filter, setFilter] = useState("all"); // all | month | week
-  const [groupMode, setGroupMode] = useState("day"); // day | month
+  const [openMonths, setOpenMonths] = useState({});
   const [openDays, setOpenDays] = useState({});
 
   if (!journals || journals.length === 0) {
@@ -15,162 +14,144 @@ export default function JournalList({ journals }) {
     );
   }
 
-  // ✅ Gom nhật ký theo ngày
-  const groupedByDate = journals.reduce((acc, j) => {
-    const date = formatDateVN(j.CreatedAt);
-    if (!acc[date]) acc[date] = [];
-    acc[date].push(j);
+  // ✅ Gom theo tháng
+  const groupedByMonth = journals.reduce((acc, j) => {
+    const [day, month, year] = formatDateVN(j.CreatedAt).split("/");
+    const monthKey = `${month}/${year}`;
+    if (!acc[monthKey]) acc[monthKey] = [];
+    acc[monthKey].push(j);
     return acc;
   }, {});
 
-  // ✅ Nếu chọn gom theo tháng -> chuyển đổi nhóm
-  const groupedData =
-    groupMode === "month"
-      ? Object.values(groupedByDate).reduce((acc, dayEntries) => {
-          const first = dayEntries[0];
-          const [day, month, year] = formatDateVN(first.CreatedAt).split("/");
-          const monthKey = `${month}/${year}`;
-          if (!acc[monthKey]) acc[monthKey] = [];
-          acc[monthKey].push(...dayEntries);
-          return acc;
-        }, {})
-      : groupedByDate;
-
-  // ✅ Lọc dữ liệu theo tuần / tháng
-  const now = new Date();
-  const filteredKeys = Object.keys(groupedData).filter((key) => {
-    if (filter === "all") return true;
-    let localDate;
-
-    if (groupMode === "day") {
-      const [d, m, y] = key.split("/");
-      localDate = new Date(Number(y), Number(m) - 1, Number(d));
-    } else {
-      const [m, y] = key.split("/");
-      localDate = new Date(Number(y), Number(m) - 1, 1);
-    }
-
-    const diffDays = (now - localDate) / (1000 * 60 * 60 * 24);
-    if (filter === "week") return diffDays <= 7;
-    if (filter === "month") return diffDays <= 30;
-    return true;
+  // ✅ Gom tiếp theo ngày trong mỗi tháng
+  const groupedData = {};
+  Object.keys(groupedByMonth).forEach((monthKey) => {
+    const days = groupedByMonth[monthKey].reduce((acc, j) => {
+      const date = formatDateVN(j.CreatedAt);
+      if (!acc[date]) acc[date] = [];
+      acc[date].push(j);
+      return acc;
+    }, {});
+    groupedData[monthKey] = days;
   });
 
-  // ✅ Sắp xếp giảm dần
-  const sortedKeys = filteredKeys.sort(
+  const sortedMonthKeys = Object.keys(groupedData).sort(
     (a, b) =>
       new Date(b.split("/").reverse().join("-")) -
       new Date(a.split("/").reverse().join("-"))
   );
 
-  // ✅ Toggle mở / đóng từng nhóm
-  const toggleDay = (key) => {
-    setOpenDays((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
+  // ✅ Toggle mở / đóng
+  const toggleMonth = (month) =>
+    setOpenMonths((prev) => ({ ...prev, [month]: !prev[month] }));
+
+  const toggleDay = (day) =>
+    setOpenDays((prev) => ({ ...prev, [day]: !prev[day] }));
 
   return (
     <div className="card p-4 shadow-sm border-0 mt-4 journal-list">
-      <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h5 className="text-primary fw-bold mb-0">Lịch sử nhật ký</h5>
+      <h5 className="text-primary fw-bold mb-3">Lịch sử nhật ký</h5>
 
-        {/* 🔹 Bộ nút lọc thời gian */}
-        <div className="btn-group">
-          {["all", "month", "week"].map((opt) => (
-            <button
-              key={opt}
-              className={`btn btn-sm ${
-                filter === opt ? "btn-primary" : "btn-outline-primary"
-              }`}
-              onClick={() => setFilter(opt)}
-            >
-              {opt === "all"
-                ? "Tất cả"
-                : opt === "month"
-                ? "Trong tháng"
-                : "Trong tuần"}
-            </button>
-          ))}
-        </div>
-
-        {/* 🔹 Bộ nút chuyển kiểu gom nhóm */}
-        <div className="btn-group ms-2">
-          {["day", "month"].map((mode) => (
-            <button
-              key={mode}
-              className={`btn btn-sm ${
-                groupMode === mode ? "btn-success" : "btn-outline-success"
-              }`}
-              onClick={() => setGroupMode(mode)}
-            >
-              {mode === "day" ? "Theo ngày" : "Theo tháng"}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 🔹 Danh sách nhóm */}
-      {sortedKeys.map((key) => {
-        const entries = groupedData[key];
-        const maxKickCount = Math.max(...entries.map((e) => e.KickCount || 0));
-        const isHealthy = maxKickCount >= 10;
+      {sortedMonthKeys.map((monthKey) => {
+        const days = groupedData[monthKey];
+        const sortedDayKeys = Object.keys(days).sort(
+          (a, b) =>
+            new Date(b.split("/").reverse().join("-")) -
+            new Date(a.split("/").reverse().join("-"))
+        );
 
         return (
-          <div key={key} className="journal-day-section mb-4">
+          <div key={monthKey} className="journal-month-section mb-4">
+            {/* === Mức 1: Tháng === */}
             <div
-              className="journal-date-title d-flex justify-content-between align-items-center"
-              onClick={() => toggleDay(key)}
+              className="journal-date-title d-flex justify-content-between align-items-center bg-light p-2 rounded-3"
+              onClick={() => toggleMonth(monthKey)}
               style={{ cursor: "pointer" }}
             >
-              <span>
-                {groupMode === "day" ? `Ngày ${key}` : `Tháng ${key}`}
+              <span>Tháng {monthKey}</span>
+              <span className="dropdown-icon">
+                {openMonths[monthKey] ? "▲" : "▼"}
               </span>
-              <span className="dropdown-icon">{openDays[key] ? "▲" : "▼"}</span>
             </div>
 
-            {openDays[key] && (
-              <div className="journal-entry-group mt-2">
-                <div
-                  className={`alert mt-2 mb-3 ${
-                    isHealthy ? "alert-success" : "alert-danger"
-                  }`}
-                >
-                  {isHealthy ? (
-                    <span>Thai nhi của bạn đang rất khỏe mạnh.</span>
-                  ) : (
-                    <span>
-                      Sức khỏe của thai nhi đang có vấn đề, nên gặp bác sĩ để
-                      khám.
-                    </span>
-                  )}
-                </div>
+            {openMonths[monthKey] && (
+              <div className="mt-2 ms-3">
+                {sortedDayKeys.map((dayKey) => {
+                  const entries = days[dayKey];
+                  const maxKickCount = Math.max(
+                    ...entries.map((e) => e.KickCount || 0)
+                  );
+                  const isHealthy = maxKickCount >= 10;
 
-                {entries.map((j) => (
-                  <div
-                    key={j.JournalID}
-                    className="journal-entry shadow-sm p-3 mb-3 rounded-3"
-                  >
-                    <div className="d-flex justify-content-between align-items-center">
-                      <small className="text-muted fw-semibold">
-                        {formatDateTimeFromSql(j.CreatedAt)}
-                      </small>
-                      <span className="text-dark">
-                        {j.KickCount || 0} lần thai máy
-                      </span>
+                  return (
+                    <div key={dayKey} className="mb-3">
+                      {/* === Mức 2: Ngày === */}
+                      <div
+                        className="journal-date-title d-flex justify-content-between align-items-center p-2 border rounded-3"
+                        onClick={() => toggleDay(dayKey)}
+                        style={{
+                          cursor: "pointer",
+                          backgroundColor: "#f9f9f9",
+                        }}
+                      >
+                        <span>Ngày {dayKey}</span>
+                        <span className="dropdown-icon">
+                          {openDays[dayKey] ? "▲" : "▼"}
+                        </span>
+                      </div>
+
+                      {/* Chi tiết trong ngày */}
+                      {openDays[dayKey] && (
+                        <div className="journal-entry-group mt-2 ms-3">
+                          <div
+                            className={`alert mt-2 mb-3 ${
+                              isHealthy ? "alert-success" : "alert-danger"
+                            }`}
+                          >
+                            {isHealthy ? (
+                              <span>Thai nhi của bạn đang rất khỏe mạnh.</span>
+                            ) : (
+                              <span>
+                                Sức khỏe của thai nhi đang có vấn đề, nên gặp
+                                bác sĩ để khám.
+                              </span>
+                            )}
+                          </div>
+
+                          {entries.map((j) => (
+                            <div
+                              key={j.JournalID}
+                              className="journal-entry shadow-sm p-3 mb-3 rounded-3"
+                            >
+                              <div className="d-flex justify-content-between align-items-center">
+                                <small className="text-muted fw-semibold">
+                                  {formatDateTimeFromSql(j.CreatedAt)}
+                                </small>
+                                <span className="text-dark">
+                                  {j.KickCount || 0} lần thai máy
+                                </span>
+                              </div>
+                              <div className="mt-2">
+                                <p className="mb-1">
+                                  <b>Triệu chứng:</b> {j.Symptoms || "Không có"}
+                                </p>
+                                <p className="mb-1">
+                                  <b>Tâm trạng:</b> {j.Mood || "Bình thường"}
+                                </p>
+                                <p className="mb-0">
+                                  <b>Cân nặng:</b>{" "}
+                                  {j.Weight
+                                    ? `${j.Weight} kg`
+                                    : "Chưa cập nhật"}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <div className="mt-2">
-                      <p className="mb-1">
-                        <b>Triệu chứng:</b> {j.Symptoms || "Không có"}
-                      </p>
-                      <p className="mb-1">
-                        <b>Tâm trạng:</b> {j.Mood || "Bình thường"}
-                      </p>
-                      <p className="mb-0">
-                        <b>Cân nặng:</b>{" "}
-                        {j.Weight ? `${j.Weight} kg` : "Chưa cập nhật"}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

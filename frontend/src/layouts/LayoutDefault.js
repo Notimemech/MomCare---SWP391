@@ -7,7 +7,7 @@ export const LayoutDefault = () => {
   const pathStyle = {
     "/dashboard": {},
     "/": {
-      padding: "100px 0",
+      padding: "0",
     },
     default: {
       padding: "100px 0",

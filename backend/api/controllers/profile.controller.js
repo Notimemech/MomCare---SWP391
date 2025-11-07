@@ -4,9 +4,6 @@ const profileModel = require("../models/profileModel");
 exports.saveProfile = async (req, res) => {
   try {
     const { UserID, PregnancyStartDate, DueDate, CurrentStage } = req.body;
-    if (!UserID || !PregnancyStartDate || !DueDate) {
-      return res.status(400).json({ message: "Thiếu dữ liệu cần thiết" });
-    }
 
     const result = await profileModel.createProfile({
       UserID,
@@ -33,6 +30,18 @@ exports.getProfilesByUser = async (req, res) => {
     res.status(200).json(profiles);
   } catch (err) {
     console.error(" Lỗi khi lấy danh sách profile:", err);
+    res.status(500).json({ message: "Lỗi khi truy vấn dữ liệu", error: err.message });
+  }
+};
+
+//  Lấy danh sách tất cả các lần nhập (các hồ sơ)
+exports.getLatestProfile = async (req, res) => {
+  try {
+    const userId = req.params.userId;
+    const latestProfile = await profileModel.getLatestProfile(userId);
+    res.status(200).json(latestProfile);
+  } catch (err) {
+    console.error(" Lỗi khi lấy profile", err);
     res.status(500).json({ message: "Lỗi khi truy vấn dữ liệu", error: err.message });
   }
 };

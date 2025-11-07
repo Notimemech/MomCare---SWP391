@@ -9,8 +9,8 @@ module.exports.createProfile = async (data) => {
   const result = await pool.request()
     .input("UserID", sql.Int, UserID)
     .input("PregnancyStartDate", sql.Date, PregnancyStartDate)
-    .input("DueDate", sql.Date, DueDate)
-    .input("CurrentStage", sql.NVarChar(100), CurrentStage)
+    .input("DueDate", sql.Date, DueDate || null)
+    .input("CurrentStage", sql.NVarChar(100), CurrentStage || null)
     .query(`
       INSERT INTO Profile (UserID, PregnancyStartDate, DueDate, CurrentStage)
       OUTPUT INSERTED.*
@@ -29,6 +29,19 @@ module.exports.getProfilesByUser = async (userId) => {
       SELECT * FROM Profile
       WHERE UserID = @UserID
       ORDER BY PregnancyStartDate DESC
+    `);
+  return result.recordset;
+};
+
+//  Lấy progile mới nhất của 1 user
+module.exports.getLatestProfile = async (userId) => {
+  const pool = await database.connect();
+  const result = await pool.request()
+    .input("UserID", sql.Int, userId)
+    .query(`
+      SELECT TOP 1 * FROM Profile
+      WHERE UserID = @UserID
+      ORDER BY ProfileID DESC
     `);
   return result.recordset;
 };

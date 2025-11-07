@@ -49,20 +49,9 @@ export const UserChat = () => {
     }
   }, [chat]);
 
-  // Chat của Expert
-  useEffect(() => {
-    if (isExpertOrAdmin && momId) {
-      fetch(`${process.env.REACT_APP_API_URL}/chat/conversation/${momId}`)
-        .then((res) => res.json())
-        .then((result) => {
-          setMom(result.data);
-          setConversationId(result.data?.ConversationID[0]);
-        });
-    }
-
-  }, [momId, isExpertOrAdmin]);
-
-  // Chat của Mom
+  // Chat của Mom -> Lấy chat theo momId (userId) của chính mình
+  // Chat của Expert -> Lấy chat theo momId trên url = useParams
+  // Mục đích -> Lấy conversationId và giao diện mom bên expert
   useEffect(() => {
     const fetchConversation = async () => {
       if (!momId) return;
@@ -71,13 +60,17 @@ export const UserChat = () => {
         const res = await fetch(`${process.env.REACT_APP_API_URL}/chat/conversation/${momId}`);
         const result = await res.json();
         setConversationId(result.data?.ConversationID[0]);
+
+        if (isExpertOrAdmin) {
+          setMom(result.data);
+        }
       } catch (error) {
         console.error("Fetch error:", error);
       }
     };
 
     fetchConversation();
-  }, [momId]);
+  }, [momId, isExpertOrAdmin]);
 
   // Kết nối socket
   useEffect(() => {
@@ -164,6 +157,7 @@ export const UserChat = () => {
     setShowEmoji(false);
   };
 
+  // lấy toàn bộ tin nhắn (chưa bị xóa) trong cuộc trò chuyện riêng tư mà mom đang tham gia
   useEffect(() => {
     if (!userId) return; // tránh gọi khi user chưa load
 

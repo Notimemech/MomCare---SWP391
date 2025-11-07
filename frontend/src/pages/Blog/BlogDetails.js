@@ -16,6 +16,7 @@ export const BlogDetails = () => {
   const [blog, setBlog] = useState(null);
   const [comments, setComments] = useState([]);
   const [newCommentContent, setNewCommentContent] = useState("");
+  const [relatedBlogs, setRelatedBlogs] = useState([]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const currentUrl = window.location.href;
@@ -41,6 +42,37 @@ export const BlogDetails = () => {
 
     loadComments();
   }, [id, loadComments]);
+  // Lấy 5 bài viết mới cùng danh mục (trừ bài hiện tại)
+  useEffect(() => {
+    if (!blog?.CategoryID) return;
+
+    fetch("http://localhost:5000/api/blog")
+      .then((res) => res.json())
+      .then((result) => {
+        let list = [];
+
+        // Xử lý trường hợp API trả về { data: [...] } hoặc trả về trực tiếp mảng
+        if (Array.isArray(result)) list = result;
+        else if (Array.isArray(result.data)) list = result.data;
+        else if (Array.isArray(result.blogs)) list = result.blogs;
+        else {
+          console.error("Cấu trúc API không đúng định dạng:", result);
+          return;
+        }
+
+        const related = list
+          .filter(
+            (item) =>
+              Number(item.CategoryID) === Number(blog.CategoryID) &&
+              item.ContentID !== blog.ContentID
+          )
+          .sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt))
+          .slice(0, 5);
+
+        setRelatedBlogs(related);
+      })
+      .catch((err) => console.error("Lỗi tải bài viết liên quan:", err));
+  }, [blog]);
 
   const handleUploadImage = (e) => {
     const selectedFile = e.target.files[0];
@@ -389,21 +421,24 @@ export const BlogDetails = () => {
                 </div>
               </div>
 
-              {/* ===== Sidebar ===== */}
               <div className="col-lg-4 col-md-5 sticky-top">
                 <aside className="side-bar">
                   <div className="widget">
                     <h5 className="widget-title">Bài viết mới</h5>
-                    <ul>
-                      <li>
-                        <Link to="/blog/1">
-                          Thực đơn cho mẹ bầu tháng thứ 3
-                        </Link>
-                      </li>
-                      <li>
-                        <Link to="/blog/2">Các dấu hiệu cần đi khám ngay</Link>
-                      </li>
-                    </ul>
+
+                    {relatedBlogs.length === 0 ? (
+                      <p className="text-muted">Không có bài viết liên quan.</p>
+                    ) : (
+                      <ul>
+                        {relatedBlogs.map((item) => (
+                          <li key={item.ContentID}>
+                            <Link to={`/blog/${item.ContentID}`}>
+                              {item.Title}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </aside>
               </div>
