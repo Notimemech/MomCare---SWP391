@@ -14,8 +14,10 @@ export const BlogDetails = () => {
   const { id } = useParams();
   const { infoUser } = useAuth();
   const [blog, setBlog] = useState(null);
+  const [relatedBlogs, setRelatedBlogs] = useState([]);
   const [comments, setComments] = useState([]);
   const [newCommentContent, setNewCommentContent] = useState("");
+  const [dataRelatedBlog, setDataRelatedBlog] = useState([]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const currentUrl = window.location.href;
@@ -31,7 +33,7 @@ export const BlogDetails = () => {
       .then((res) => res.json())
       .then((result) => setComments(result.data || []))
       .catch((err) => console.error("Lỗi load comments:", err));
-  }, [id]); 
+  }, [id]);
 
   useEffect(() => {
     fetch(`${process.env.REACT_APP_API_URL}/blog/${id}`)
@@ -40,12 +42,18 @@ export const BlogDetails = () => {
       .catch((err) => console.error("Lỗi load blog:", err));
 
     loadComments();
-  }, [id, loadComments]); 
+  }, [id, loadComments]);
 
   const handleUploadImage = (e) => {
     const selectedFile = e.target.files[0];
     setFile(selectedFile);
     setPreview(URL.createObjectURL(selectedFile));
+  };
+
+  const decodeHTML = (html) => {
+    const txt = document.createElement("textarea");
+    txt.innerHTML = html;
+    return txt.value;
   };
 
   const handleSubmit = async (e) => {
@@ -58,7 +66,7 @@ export const BlogDetails = () => {
     if (file) {
       try {
         const uploadData = new FormData();
-        uploadData.append("file", file); 
+        uploadData.append("file", file);
 
         const res = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
           method: "POST",
@@ -88,7 +96,7 @@ export const BlogDetails = () => {
           credentials: "include",
           body: JSON.stringify({
             content: newCommentContent.trim() || null,
-            image: imageUrl, 
+            image: imageUrl,
           }),
         }
       );
@@ -106,6 +114,46 @@ export const BlogDetails = () => {
     }
   };
 
+  useEffect(() => {
+    const fetchRelatedBlogs = async () => {
+      try {
+        const res = await fetch(
+          `http://localhost:5000/api/blog`
+        );
+        const data = await res.json();
+        setRelatedBlogs(data.data || []);
+      } catch (err) {
+        console.error("Fetch blogs error:", err);
+      }
+    };
+
+    fetchRelatedBlogs();
+  }, [id]);
+
+  useEffect(() => {
+    if (!relatedBlogs.length || !blog) return;
+
+    const indexCurrentBlog = relatedBlogs.findIndex(
+      (b) => b.ContentID === blog.ContentID
+    );
+
+    const next1 = indexCurrentBlog > 0 ? relatedBlogs[indexCurrentBlog - 1] : null;
+    const next2 = indexCurrentBlog > 1 ? relatedBlogs[indexCurrentBlog - 2] : null;
+    const next3 = indexCurrentBlog > 2 ? relatedBlogs[indexCurrentBlog - 3] : null;
+    const prev1 = indexCurrentBlog < relatedBlogs.length - 1 ? relatedBlogs[indexCurrentBlog + 1] : null;
+    const prev2 = indexCurrentBlog < relatedBlogs.length - 2 ? relatedBlogs[indexCurrentBlog + 2] : null;
+    const prev3 = indexCurrentBlog < relatedBlogs.length - 3 ? relatedBlogs[indexCurrentBlog + 3] : null;
+
+    setDataRelatedBlog({
+      ...(prev3 && { prev3 }),
+      ...(prev2 && { prev2 }),
+      ...(prev1 && { prev1 }),
+      ...(next1 && { next1 }),
+      ...(next2 && { next2 }),
+      ...(next3 && { next3 }),
+    });
+  }, [relatedBlogs, blog]);
+
   if (!blog) return <p className="text-center py-5">⏳ Đang tải...</p>;
 
   return (
@@ -113,27 +161,27 @@ export const BlogDetails = () => {
       <div className="page-content bg-white" style={{ paddingTop: "100px" }}>
         {/* ===== Banner ===== */}
         <div className="banner-wraper">
-            <div
-                className="page-banner"
-                style={{ backgroundImage: "url(/assets/images/banner/img1.jpg)" }}
-            >
-                <div className="container">
-                    <div className="page-banner-entry text-center">
-                    <h1>{blog.Title}</h1>
-                    <nav aria-label="breadcrumb" className="breadcrumb-row">
-                        <ul className="breadcrumb">
-                        <li className="breadcrumb-item">
-                            <Link to="/">Home</Link>
-                        </li>
-                        <li className="breadcrumb-item">
-                            <Link to="/blog">Blog</Link>
-                        </li>
-                        <li className="breadcrumb-item active">{blog.Title}</li>
-                        </ul>
-                    </nav>
-                    </div>
-                </div>
+          <div
+            className="page-banner"
+            style={{ backgroundImage: "url(/assets/images/banner/img1.jpg)" }}
+          >
+            <div className="container">
+              <div className="page-banner-entry text-center">
+                <h1>{blog.Title}</h1>
+                <nav aria-label="breadcrumb" className="breadcrumb-row">
+                  <ul className="breadcrumb">
+                    <li className="breadcrumb-item">
+                      <Link to="/">Home</Link>
+                    </li>
+                    <li className="breadcrumb-item">
+                      <Link to="/blog">Blog</Link>
+                    </li>
+                    <li className="breadcrumb-item active">{blog.Title}</li>
+                  </ul>
+                </nav>
+              </div>
             </div>
+          </div>
         </div>
 
         {/* ===== Nội dung chính ===== */}
@@ -143,7 +191,7 @@ export const BlogDetails = () => {
               {/* ===== Cột chính ===== */}
               <div className="col-lg-8 col-md-7">
                 <article className="blog-single">
-                  
+
                   {/*Yêu thích trên ảnh */}
                   <div className="ttr-post-media" style={{ position: "relative" }}>
                     <img
@@ -156,13 +204,10 @@ export const BlogDetails = () => {
 
                   <div className="ttr-post-info">
                     <ul className="media-post">
-                        <li>
-                            <i className="fa fa-calendar"></i>{" "}
-                            {new Date(blog.CreatedAt).toLocaleDateString("vi-VN")}
-                        </li>
-                        <li>
-                            <i className="fa fa-user"></i> {blog.Author || "Admin"}
-                        </li>
+                      <li>
+                        <i className="fa fa-calendar"></i>{" "}
+                        {new Date(blog.CreatedAt).toLocaleDateString("vi-VN")}
+                      </li>
                     </ul>
 
                     {/* nút Share ở đây */}
@@ -256,12 +301,12 @@ export const BlogDetails = () => {
                       )}
 
                       <form className="comment-form" onSubmit={handleSubmit}>
-                        
-                        <div 
-                          className="form-control" 
-                          style={{ 
-                            height: 'auto', 
-                            padding: '10px 15px', 
+
+                        <div
+                          className="form-control"
+                          style={{
+                            height: 'auto',
+                            padding: '10px 15px',
                             borderColor: 'rgba(86, 90, 207, 0.3)',
                             marginBottom: '20px' // Giữ khoảng cách
                           }}
@@ -272,7 +317,7 @@ export const BlogDetails = () => {
                             placeholder="Nội dung bình luận..."
                             value={newCommentContent}
                             onChange={(e) => setNewCommentContent(e.target.value)}
-                            style={{ 
+                            style={{
                               textTransform: "none",
                               border: 'none',
                               outline: 'none',
@@ -284,7 +329,7 @@ export const BlogDetails = () => {
                             }}
                             rows="4"
                           />
-                          
+
                           {/* Các nút Emoji và File (Bên trong wrapper) */}
                           <div className="d-flex justify-content-end gap-3" style={{ marginTop: '5px' }}>
                             <button
@@ -307,7 +352,7 @@ export const BlogDetails = () => {
                               title="Chọn Emoji"
                               className="btn btn-link p-0"
                               onClick={(e) => {
-                                e.stopPropagation(); 
+                                e.stopPropagation();
                                 setShowEmoji(!showEmoji);
                               }}
                             >
@@ -315,7 +360,7 @@ export const BlogDetails = () => {
                             </button>
                           </div>
                         </div>
-                        
+
                         {/* Nút gửi (Bên ngoài wrapper) */}
                         <p className="form-submit m-0">
                           <input
@@ -329,9 +374,9 @@ export const BlogDetails = () => {
 
                       {/* Khung EmojiPicker */}
                       {showEmoji && (
-                        <div 
+                        <div
                           style={{ position: 'absolute', bottom: '100px', right: '20px', zIndex: 10 }}
-                          onClick={(e) => e.stopPropagation()} 
+                          onClick={(e) => e.stopPropagation()}
                         >
                           <EmojiPicker
                             onEmojiClick={(emojiData) => setNewCommentContent((prev) => prev + emojiData.emoji)}
@@ -350,17 +395,33 @@ export const BlogDetails = () => {
               {/* ===== Sidebar ===== */}
               <div className="col-lg-4 col-md-5 sticky-top">
                 <aside className="side-bar">
-                    <div className="widget">
-                        <h5 className="widget-title">Bài viết mới</h5>
-                        <ul>
+                  <h5 className="">Bài viết liên quan</h5>
+                  {Object.values(dataRelatedBlog).map((blog) => (
+                    <div className="widget" key={blog.ContentID}>
+                      <h5 className="widget-title">{blog.Title}</h5>
+                      <ul>
                         <li>
-                            <Link to="/blog/1">Thực đơn cho mẹ bầu tháng thứ 3</Link>
+                          <Link
+                            to={`/blog/${blog.ContentID}`}
+                            style={{
+                              display: "-webkit-box",
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: "vertical",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            <p>
+                              {decodeHTML(
+                                blog?.Description?.replace(/<[^>]*>/g, "") || ""
+                              ).slice(0, 60)}
+                              ...
+                            </p>
+                          </Link>
                         </li>
-                        <li>
-                            <Link to="/blog/2">Các dấu hiệu cần đi khám ngay</Link>
-                        </li>
-                        </ul>
+                      </ul>
                     </div>
+                  ))}
                 </aside>
               </div>
             </div>

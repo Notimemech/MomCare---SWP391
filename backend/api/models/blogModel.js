@@ -77,16 +77,14 @@ module.exports.getBlogById = async (id) => {
   const result = await pool.request().input("ContentID", sql.Int, id).query(`
       SELECT 
         c.ContentID, 
+        c.CategoryID, 
         c.Title, 
         c.Description, 
         c.CreatedAt,
         c.Image,
-        cat.Title AS CategoryName,
-        u.Username AS Author, 
-        u.Avatar
+        cat.Title AS CategoryName
       FROM Content c
       INNER JOIN Category cat ON c.CategoryID = cat.CategoryID
-      LEFT JOIN [User] u ON u.UserID = 1 -- giả định admin viết bài
       WHERE c.ContentID = @ContentID AND c.IsDelete = 0 AND c.IsActive = 1
       
     `);
