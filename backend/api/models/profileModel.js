@@ -32,3 +32,16 @@ module.exports.getProfilesByUser = async (userId) => {
     `);
   return result.recordset;
 };
+
+//  Lấy progile mới nhất của 1 user
+module.exports.getLatestProfile = async (userId) => {
+  const pool = await database.connect();
+  const result = await pool.request()
+    .input("UserID", sql.Int, userId)
+    .query(`
+      SELECT TOP 1 * FROM Profile
+      WHERE UserID = @UserID
+      ORDER BY ProfileID DESC
+    `);
+  return result.recordset;
+};

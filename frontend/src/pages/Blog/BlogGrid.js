@@ -1,7 +1,7 @@
 // src/pages/Blog/BlogGrid.js
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FavoriteButton } from "../../components/Favorite/FavoriteButton"; 
+import { FavoriteButton } from "../../components/Favorite/FavoriteButton";
 
 export const BlogGrid = () => {
   const [blogs, setBlogs] = useState([]);
@@ -63,7 +63,7 @@ export const BlogGrid = () => {
 
   console.log(selectedCategory);
   console.log(sortOrder);
-  
+
 
   return (
     <div className="page-content bg-white">
@@ -137,7 +137,7 @@ export const BlogGrid = () => {
             {currentPosts.map((blog) => (
               <div key={blog.ContentID} className="col-lg-4 col-md-6 mb-4">
                 <div className="blog-card">
-                  
+
                   <div
                     className="post-media"
                     style={{ position: "relative" }}
@@ -150,22 +150,19 @@ export const BlogGrid = () => {
                         alt={blog.Title}
                       />
                     </Link>
-                    <FavoriteButton contentId={blog.ContentID} /> 
+                    <FavoriteButton contentId={blog.ContentID} />
                   </div>
 
                   <div className="post-info">
+                    <h5 className="post-title text-center" style={{ margin: "0" }}>
+                      <Link to={`/blog/${blog.ContentID}`}>{blog.Title}</Link>
+                    </h5>
                     <ul className="post-meta">
                       <li>
                         <i className="fa fa-calendar"></i>{" "}
                         {new Date(blog.CreatedAt).toLocaleDateString("vi-VN")}
                       </li>
-                      <li className="author">
-                        <i className="fa fa-user"></i> {blog.Author || "Admin"}
-                      </li>
                     </ul>
-                    <h5 className="post-title">
-                      <Link to={`/blog/${blog.ContentID}`}>{blog.Title}</Link>
-                    </h5>
                     <p>
                       {decodeHTML(
                         blog?.Description?.replace(/<[^>]*>/g, "") || ""
@@ -199,18 +196,16 @@ export const BlogGrid = () => {
                 {Array.from({ length: totalPages }, (_, index) => (
                   <li
                     key={index}
-                    className={`page-item ${
-                      currentPage === index + 1 ? "active" : ""
-                    }`}
+                    className={`page-item ${currentPage === index + 1 ? "active" : ""
+                      }`}
                     onClick={() => handlePageChange(index + 1)}
                   >
                     <span className="page-link">{index + 1}</span>
                   </li>
                 ))}
                 <li
-                  className={`page-item ${
-                    currentPage === totalPages ? "disabled" : ""
-                  }`}
+                  className={`page-item ${currentPage === totalPages ? "disabled" : ""
+                    }`}
                   onClick={() => handlePageChange(currentPage + 1)}
                 >
                   <span className="page-link">»</span>

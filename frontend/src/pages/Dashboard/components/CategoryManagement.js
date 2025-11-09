@@ -63,8 +63,6 @@ const CategoryManagement = () => {
       Description: newCat.Description.trim(),
       Image: imageUrl
     };
-
-    console.log(payload);
     
     try {
       if (editingCat) {
