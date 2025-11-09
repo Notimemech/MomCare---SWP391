@@ -20,7 +20,7 @@ export const ServicePage = () => {
       { 
     link: "growthlog", 
     image: "https://cdn.marrybaby.vn/wp-content/uploads/2023/01/Baby-Growth-Chart.png",
-    title: "Biểu đồ tăng trưởng của trẻ em: Chiều cao, cân nặng"
+    title: "Biểu đồ tăng trưởng chiều cao, cân nặng"
   },
     { 
       link: "schedule", 

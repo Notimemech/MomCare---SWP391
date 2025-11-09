@@ -337,11 +337,8 @@ export const PregnancySlider = ({ activeWeek: propWeek = currentWeekOfMom || 1 }
 
   useEffect(() => {
     setActiveWeek(propWeek);
-    const index = weeksData.findIndex((w) => w.week === propWeek);
-    if (index !== -1 && sliderRef.current) {
-      sliderRef.current.slickGoTo(index); // tự động trỏ tới tuần hiện tại
-    }
   }, [propWeek]);
+
   const currentWeekData = weeksData.find((w) => w.week === activeWeek);
 
   const settings = {
@@ -354,6 +351,7 @@ export const PregnancySlider = ({ activeWeek: propWeek = currentWeekOfMom || 1 }
     focusOnSelect: true,
     centerMode: true,
     arrows: true,
+    initialSlide: currentWeekOfMom - 1,
   };
 
   return (

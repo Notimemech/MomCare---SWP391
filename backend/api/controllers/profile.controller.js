@@ -4,9 +4,6 @@ const profileModel = require("../models/profileModel");
 exports.saveProfile = async (req, res) => {
   try {
     const { UserID, PregnancyStartDate, DueDate, CurrentStage } = req.body;
-    if (!UserID || !PregnancyStartDate || !DueDate) {
-      return res.status(400).json({ message: "Thiếu dữ liệu cần thiết" });
-    }
 
     const result = await profileModel.createProfile({
       UserID,
