@@ -9,6 +9,7 @@ const chatRoutes = require("./chat.route");
 const qaRoute = require("./qa.route");
 const profile = require("./profile.route");
 const vaccineRoute = require("./vaccine.route");
+const analyticsRoutes = require("./analytics.route");
 
 const favoriteRoutes = require("./favorite.route");
 const commentRoutes = require("./comment.route");
@@ -19,6 +20,8 @@ const babyRoutes = require("./baby.route");
 
 module.exports = (app) => {
   const version = "/api";
+
+  app.use(version + "/analytics", analyticsRoutes);
 
   app.use(version + "/qa", qaRoute);
 
