@@ -75,7 +75,7 @@ module.exports.createOrUpdateJournal = async (data) => {
     return { ...existing, KickCount: newCount, CreatedAt: existing.CreatedAt };
   }
 
-  // ✅ Tạo bản ghi mới khi quá 2 tiếng
+  //  Tạo bản ghi mới khi quá 2 tiếng
   const result = await pool
     .request()
     .input("UserID", sql.Int, UserID)
