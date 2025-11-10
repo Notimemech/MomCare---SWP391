@@ -25,7 +25,7 @@ const BlogManagement = () => {
   // Lấy danh sách blog
   const fetchBlogs = async () => {
     try {
-      const res = await api.get("/blog");
+      const res = await api.get(`/blog?deleted=${showDeleted}`);
       let list = res.data?.data || res.data || [];
       list = list.sort((a, b) => a.ContentID - b.ContentID);
       setBlogs(list);
@@ -49,7 +49,7 @@ const BlogManagement = () => {
   useEffect(() => {
     fetchBlogs();
     fetchCategories();
-  }, []);
+  }, [showDeleted]);
 
   // Xử lý upload ảnh
   const handleUploadImage = (e) => {
@@ -69,10 +69,13 @@ const BlogManagement = () => {
       if (file) {
         const uploadData = new FormData();
         uploadData.append("file", file);
-        const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
-          method: "POST",
-          body: uploadData,
-        });
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}/upload`,
+          {
+            method: "POST",
+            body: uploadData,
+          }
+        );
 
         const data = await response.json();
         imageUrl = data.location;
@@ -82,7 +85,7 @@ const BlogManagement = () => {
         Title: newBlog.Title.trim(),
         Description: newBlog.Description?.trim() || "",
         CategoryID: parseInt(newBlog.CategoryID, 10),
-        Image: imageUrl
+        Image: imageUrl,
       };
 
       if (editingBlog) {
