@@ -2,7 +2,6 @@ const express = require("express");
 const router = express.Router();
 const babyController = require("../controllers/baby.controller");
 const authMiddleware = require("../middleware/auth");
-const checkRole = require("../middleware/role");
 
 router.get(
   "/:userId",
