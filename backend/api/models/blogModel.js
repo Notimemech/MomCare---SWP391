@@ -21,7 +21,7 @@ module.exports.getBlogsFiltered = async (
     c.Image, 
     c.CreatedAt,
     c.Type,
-    c.IsDelete,     -- ✅ thêm dòng này
+    c.IsDelete,     --  thêm dòng này
     cat.CategoryID,
     cat.Title AS CategoryName
   FROM Content c
