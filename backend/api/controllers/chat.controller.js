@@ -104,7 +104,7 @@ module.exports.updateGroup = async (req, res) => {
   }
 };
 
-// Xóa chat
+// Xóa nhóm chat
 // [DELETE] /api/chat/group/:groupId
 module.exports.deleteGroup = async (req, res) => {
   try {
