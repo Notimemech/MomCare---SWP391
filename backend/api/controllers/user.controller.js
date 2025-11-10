@@ -1,7 +1,7 @@
 const UserModel = require("../models/userModel");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
-const { OAuth2Client } = require('google-auth-library');
+const { OAuth2Client } = require("google-auth-library");
 
 const generateHelper = require("../helpers/generate.helper");
 const sendMailHelper = require("../helpers/send-mail.helper");
@@ -49,14 +49,14 @@ module.exports.register = async (req, res) => {
     if (existEmail) {
       return res.json({
         code: "error",
-        message: "Email đã tồn tại trong hệ thống!"
+        message: "Email đã tồn tại trong hệ thống!",
       });
     }
 
     if (existUsername) {
       return res.json({
         code: "error",
-        message: "Username đã tồn tại trong hệ thống!"
+        message: "Username đã tồn tại trong hệ thống!",
       });
     }
 
@@ -66,19 +66,19 @@ module.exports.register = async (req, res) => {
 
     const dataFinal = {
       ...req.body,
-      Password: hashedPassword
+      Password: hashedPassword,
     };
 
     await UserModel.createUser(dataFinal);
 
     return res.json({
       code: "success",
-      message: "Đăng ký thành công!"
+      message: "Đăng ký thành công!",
     });
   } catch (error) {
     return res.json({
       code: "error",
-      message: "Có lỗi xảy ra khi đăng ký!"
+      message: "Có lỗi xảy ra khi đăng ký!",
     });
   }
 };
@@ -93,16 +93,36 @@ module.exports.login = async (req, res) => {
     if (!existAccount) {
       return res.json({
         code: "error",
-        message: "Email không tồn tại trong hệ thống!"
+        message: "Email không tồn tại trong hệ thống!",
       });
     }
 
+    // --- KIỂM TRA KHÓA TÀI KHOẢN (CẬP NHẬT) ---
+    if (existAccount.BannedUntil) {
+      const now = new Date();
+      const banExpires = new Date(existAccount.BannedUntil);
+
+      if (banExpires > now) {
+        const isPermanent = banExpires.getFullYear() > 9000;
+        const message = isPermanent
+          ? "Tài khoản của bạn đã bị khóa vĩnh viễn."
+          : `Tài khoản của bạn bị khóa tạm thời đến ${banExpires.toLocaleString(
+              "vi-VN"
+            )}.`;
+        return res.json({ code: "error", message: message });
+      }
+    }
+    // --- KẾT THÚC KIỂM TRA ---
+
     // Kiểm tra mật khẩu
-    const isPasswordValid = await bcrypt.compare(Password, `${existAccount.Password}`);
+    const isPasswordValid = await bcrypt.compare(
+      Password,
+      `${existAccount.Password}`
+    );
     if (!isPasswordValid) {
       res.json({
         code: "error",
-        message: "Mật khẩu không đúng!"
+        message: "Mật khẩu không đúng!",
       });
       return;
     }
@@ -114,7 +134,7 @@ module.exports.login = async (req, res) => {
         email: existAccount.Email,
       },
       `${process.env.JWT_SECRET}`,
-      { expiresIn: '1d' } // Token có thời hạn 1 ngày
+      { expiresIn: "1d" } // Token có thời hạn 1 ngày
     );
 
     // Lưu token vào cookie
@@ -122,23 +142,22 @@ module.exports.login = async (req, res) => {
       maxAge: 24 * 60 * 60 * 1000, // Token có hiệu lực trong 1 ngày
       httpOnly: true, // Chỉ cho phép cookie được truy cập bởi server, không thể bị truy cập hoặc thay đổi thông qua JavaScript phía client
       sameSite: "lax", // Cho phép gửi cookie giữa các tên miền
-      secure: process.env.NODE_ENV === "production" // true: web có https, false: web không có https -> true thì cookie sẽ chỉ được gửi qua HTTPS (bảo mật hơn)
+      secure: process.env.NODE_ENV === "production", // true: web có https, false: web không có https -> true thì cookie sẽ chỉ được gửi qua HTTPS (bảo mật hơn)
     });
 
     return res.json({
       code: "success",
-      message: "Đăng nhập thành công!"
+      message: "Đăng nhập thành công!",
     });
-
   } catch (error) {
     return res.json({
       code: "error",
-      message: "Có lỗi xảy ra khi đăng nhập!"
+      message: "Có lỗi xảy ra khi đăng nhập!",
     });
   }
 };
 
-// [POST] /api/users/google-login 
+// [POST] /api/users/google-login
 module.exports.googleLogin = async (req, res) => {
   try {
     const { token } = req.body;
@@ -146,7 +165,7 @@ module.exports.googleLogin = async (req, res) => {
     if (!token) {
       return res.json({
         code: "error",
-        message: "Thiếu token Google!"
+        message: "Thiếu token Google!",
       });
     }
 
@@ -158,17 +177,35 @@ module.exports.googleLogin = async (req, res) => {
     const payload = ticket.getPayload();
 
     const { email, name, picture } = payload;
-    const username = email.slice(0, email.indexOf("@")) + "_" + payload.sub.slice(-5);
+    const username =
+      email.slice(0, email.indexOf("@")) + "_" + payload.sub.slice(-5);
 
     const dataFinal = {
       Email: email,
       Username: username,
       Password: "",
       FullName: name,
-      Avatar: picture
-    }
+      Avatar: picture,
+    };
 
     const existAccount = await UserModel.getUserByEmail(email);
+
+    // --- KIỂM TRA KHÓA KHI LOGIN GG (CẬP NHẬT) ---
+    if (existAccount && existAccount.BannedUntil) {
+      const now = new Date();
+      const banExpires = new Date(existAccount.BannedUntil);
+
+      if (banExpires > now) {
+        const isPermanent = banExpires.getFullYear() > 9000;
+        const message = isPermanent
+          ? "Tài khoản của bạn đã bị khóa vĩnh viễn."
+          : `Tài khoản của bạn bị khóa tạm thời đến ${banExpires.toLocaleString(
+              "vi-VN"
+            )}.`;
+        return res.json({ code: "error", message: message });
+      }
+    }
+    // --- KẾT THÚC KIỂM TRA ---
 
     if (!existAccount) {
       await UserModel.createUser(dataFinal);
@@ -182,7 +219,7 @@ module.exports.googleLogin = async (req, res) => {
           email: newAccount.Email,
         },
         `${process.env.JWT_SECRET}`,
-        { expiresIn: '1d' } // Token có thời hạn 1 ngày
+        { expiresIn: "1d" } // Token có thời hạn 1 ngày
       );
 
       // Lưu token vào cookie
@@ -190,12 +227,12 @@ module.exports.googleLogin = async (req, res) => {
         maxAge: 24 * 60 * 60 * 1000, // Token có hiệu lực trong 1 ngày
         httpOnly: true, // Chỉ cho phép cookie được truy cập bởi server, không thể bị truy cập hoặc thay đổi thông qua JavaScript phía client
         sameSite: "lax", // Cho phép gửi cookie giữa các tên miền
-        secure: process.env.NODE_ENV === "production" // true: web có https, false: web không có https -> true thì cookie sẽ chỉ được gửi qua HTTPS (bảo mật hơn)
+        secure: process.env.NODE_ENV === "production", // true: web có https, false: web không có https -> true thì cookie sẽ chỉ được gửi qua HTTPS (bảo mật hơn)
       });
 
       return res.json({
         code: "success",
-        message: "Đăng ký thành công!"
+        message: "Đăng ký thành công!",
       });
     } else {
       // Tạo JWT
@@ -205,7 +242,7 @@ module.exports.googleLogin = async (req, res) => {
           email: existAccount.Email,
         },
         `${process.env.JWT_SECRET}`,
-        { expiresIn: '1d' } // Token có thời hạn 1 ngày
+        { expiresIn: "1d" } // Token có thời hạn 1 ngày
       );
 
       // Lưu token vào cookie
@@ -213,19 +250,18 @@ module.exports.googleLogin = async (req, res) => {
         maxAge: 24 * 60 * 60 * 1000, // Token có hiệu lực trong 1 ngày
         httpOnly: true, // Chỉ cho phép cookie được truy cập bởi server, không thể bị truy cập hoặc thay đổi thông qua JavaScript phía client
         sameSite: "lax", // Cho phép gửi cookie giữa các tên miền
-        secure: process.env.NODE_ENV === "production" // true: web có https, false: web không có https -> true thì cookie sẽ chỉ được gửi qua HTTPS (bảo mật hơn)
+        secure: process.env.NODE_ENV === "production", // true: web có https, false: web không có https -> true thì cookie sẽ chỉ được gửi qua HTTPS (bảo mật hơn)
       });
 
       return res.json({
         code: "success",
-        message: "Đăng nhập thành công!"
+        message: "Đăng nhập thành công!",
       });
     }
-
   } catch (error) {
     return res.json({
       code: "error",
-      message: "Có lỗi xảy ra với Google!"
+      message: "Có lỗi xảy ra với Google!",
     });
   }
 };
@@ -240,7 +276,7 @@ module.exports.forgotPassword = async (req, res) => {
     if (!existAccount) {
       return res.json({
         code: "error",
-        message: "Email không tồn tại trong hệ thống!"
+        message: "Email không tồn tại trong hệ thống!",
       });
     }
 
@@ -249,8 +285,8 @@ module.exports.forgotPassword = async (req, res) => {
     // Lưu thông tin vào database
     const dataFinal = {
       UserID: existAccount.UserID,
-      Code: otp
-    }
+      Code: otp,
+    };
     await UserModel.saveOTP(dataFinal);
 
     // Gửi mã OTP qua email
@@ -261,13 +297,12 @@ module.exports.forgotPassword = async (req, res) => {
 
     return res.json({
       code: "success",
-      message: "Gửi OTP thành công!"
+      message: "Gửi OTP thành công!",
     });
-
   } catch (error) {
     return res.json({
       code: "error",
-      message: "Có lỗi xảy ra khi gửi OTP!"
+      message: "Có lỗi xảy ra khi gửi OTP!",
     });
   }
 };
@@ -282,19 +317,18 @@ module.exports.otpPassword = async (req, res) => {
     if (!result) {
       return res.json({
         code: "error",
-        message: "OTP không hợp lệ!"
+        message: "OTP không hợp lệ!",
       });
     }
 
     return res.json({
       code: "success",
-      message: "Kiểm tra OTP thành công!"
+      message: "Kiểm tra OTP thành công!",
     });
-
   } catch (error) {
     return res.json({
       code: "error",
-      message: "Có lỗi xảy ra khi kiểm OTP!"
+      message: "Có lỗi xảy ra khi kiểm OTP!",
     });
   }
 };
@@ -308,13 +342,12 @@ module.exports.resetPassword = async (req, res) => {
 
     return res.json({
       code: "success",
-      message: "Thay đổi mật khẩu thành công!"
+      message: "Thay đổi mật khẩu thành công!",
     });
-
   } catch (error) {
     return res.json({
       code: "error",
-      message: "Có lỗi xảy ra khi Thay đổi mật khẩu!"
+      message: "Có lỗi xảy ra khi Thay đổi mật khẩu!",
     });
   }
 };
@@ -327,11 +360,14 @@ module.exports.changePassword = async (req, res) => {
     const existAccount = await UserModel.getUserByEmail(Email);
 
     // Kiểm tra mật khẩu
-    const isPasswordValid = await bcrypt.compare(OldPassword, `${existAccount.Password}`);
+    const isPasswordValid = await bcrypt.compare(
+      OldPassword,
+      `${existAccount.Password}`
+    );
     if (!isPasswordValid) {
       res.json({
         code: "error",
-        message: "Mật khẩu cũ không đúng!"
+        message: "Mật khẩu cũ không đúng!",
       });
       return;
     }
@@ -340,13 +376,12 @@ module.exports.changePassword = async (req, res) => {
 
     return res.json({
       code: "success",
-      message: "Thay đổi mật khẩu thành công!"
+      message: "Thay đổi mật khẩu thành công!",
     });
-
   } catch (error) {
     return res.json({
       code: "error",
-      message: "Có lỗi xảy ra khi Thay đổi mật khẩu!"
+      message: "Có lỗi xảy ra khi Thay đổi mật khẩu!",
     });
   }
 };
@@ -360,7 +395,6 @@ module.exports.updateinfor = async (req, res) => {
     if (!oldUser) {
       return res.json({ code: 404, message: "User không tồn tại!" });
     }
-    
 
     const newData = {
       Username: req.body.Username ?? oldUser.Username,
@@ -371,10 +405,9 @@ module.exports.updateinfor = async (req, res) => {
       DateOfBirth: req.body.DateOfBirth ?? oldUser.DateOfBirth,
       Address: req.body.Address ?? oldUser.Address,
       Avatar: req.body.Avatar ?? oldUser.Avatar,
-      IsActive: req.body.IsActive ?? oldUser.IsActive
+      IsActive: req.body.IsActive ?? oldUser.IsActive,
     };
 
-    
     await UserModel.updateUserInfor(req.params.UserID, newData);
     return res.json({ code: 200, message: "Cập nhật thành công!" });
   } catch (error) {
@@ -420,5 +453,50 @@ module.exports.delete = async (req, res) => {
   } catch (error) {
     console.error(error);
     return res.json({ code: 404, message: "Xóa thất bại!" });
+  }
+};
+
+// --- THÊM HÀM MỚI ---
+/**
+ * [PATCH] /api/users/ban/:UserID
+ * Chỉ Admin mới có quyền
+ */
+module.exports.banUser = async (req, res) => {
+  try {
+    const userIdToBan = parseInt(req.params.UserID, 10); // <-- Sửa :id thành :UserID
+    const { banUntil } = req.body; // Gửi 'YYYY-MM-DDTHH:mm:ss' hoặc null
+
+    // Admin không thể tự khóa chính mình
+    if (userIdToBan === req.user.UserID) { // <-- Sửa req.user.id thành req.user.UserID
+      return res.status(400).json({
+        code: 400,
+        message: "Bạn không thể tự khóa tài khoản của mình.",
+      });
+    }
+
+    // Kiểm tra xem banUntil có phải là ngày hợp lệ hoặc null không
+    let banUntilDate = null;
+    if (banUntil) {
+      banUntilDate = new Date(banUntil);
+      if (isNaN(banUntilDate.getTime())) {
+        return res
+          .status(400)
+          .json({ code: 400, message: "Ngày khóa không hợp lệ." });
+      }
+    }
+
+    await UserModel.updateBanStatus(userIdToBan, banUntilDate);
+
+    const message = banUntilDate
+      ? "Khóa tài khoản thành công!"
+      : "Mở khóa tài khoản thành công!";
+    return res.json({ code: 200, message: message });
+  } catch (error) {
+    console.error("Lỗi khi khóa tài khoản:", error);
+    return res.status(500).json({
+      code: 500,
+      message: "Lỗi máy chủ khi xử lý yêu cầu.",
+      error: error.message,
+    });
   }
 };
