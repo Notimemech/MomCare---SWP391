@@ -1,19 +1,28 @@
+// src/pages/Admin/components/CommentManagement.js
 import React, { useEffect, useState } from "react";
-import { LuCheck, LuX, LuSearch, LuRefreshCw } from "react-icons/lu";
+import {
+  LuCheck,
+  LuX,
+  LuSearch,
+  LuRefreshCw,
+  LuGavel, // <-- Vẫn giữ icon
+} from "react-icons/lu";
 import api from "../../../libs/api";
 import toast from "react-hot-toast";
+import { BanUserModal } from "./BanUserModal"; 
 
 const CommentManagement = () => {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("Đang xem xét");
 
-  // State cho tìm kiếm và phân trang
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 10;
 
-  // 🟢 1. Tải danh sách báo cáo
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null); 
+
   const fetchReports = async () => {
     setLoading(true);
     try {
@@ -28,12 +37,10 @@ const CommentManagement = () => {
     }
   };
 
-  // 🟢 2. Gọi API khi component mount
   useEffect(() => {
     fetchReports();
   }, []);
 
-  // 🟢 3. Duyệt & Xóa bình luận (Giữ nguyên)
   const handleApproveReport = async (report) => {
     if (
       !window.confirm(
@@ -57,7 +64,6 @@ const CommentManagement = () => {
     }
   };
 
-  // 🟢 4. Từ chối báo cáo (Giữ nguyên)
   const handleRejectReport = async (reportId) => {
     if (
       !window.confirm(
@@ -76,15 +82,14 @@ const CommentManagement = () => {
     }
   };
 
-  // 🟢 5. Lọc danh sách (thêm logic tìm kiếm)
   const filteredReports = reports.filter(
     (report) =>
       (filterStatus === "All" || report.Status === filterStatus) &&
       (report.Reporter?.toLowerCase().includes(search.toLowerCase()) ||
-        report.CommentContent?.toLowerCase().includes(search.toLowerCase()))
+        report.CommentContent?.toLowerCase().includes(search.toLowerCase()) ||
+        report.CommenterUsername?.toLowerCase().includes(search.toLowerCase())) 
   );
 
-  // 🟢 6. Logic phân trang
   const totalPages = Math.ceil(filteredReports.length / postsPerPage);
   const indexOfLastPost = currentPage * postsPerPage;
   const indexOfFirstPost = indexOfLastPost - postsPerPage;
@@ -92,15 +97,12 @@ const CommentManagement = () => {
 
   const handlePageChange = (page) => {
     if (page < 1) page = 1;
-
     if (page > totalPages && totalPages > 0) page = totalPages;
-
     if (page >= 1 && (page <= totalPages || totalPages === 0)) {
       setCurrentPage(page);
     }
   };
 
-  // 🟢 7. Hàm handler cho Filter và Search (để reset trang)
   const handleFilterChange = (status) => {
     setFilterStatus(status);
     setCurrentPage(1);
@@ -111,15 +113,24 @@ const CommentManagement = () => {
     setCurrentPage(1);
   };
 
-  console.log(currentPosts);
+  const handleOpenBanModal = (userId, username) => {
+    if (!userId || !username) {
+      toast.error("Không tìm thấy thông tin người dùng này.");
+      return;
+    }
+    setSelectedUser({ id: userId, username: username });
+    setIsModalOpen(true);
+  };
 
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setSelectedUser(null);
+  };
 
   return (
     <div className="table-responsive scrollbar mt-4">
-
       {/* Thanh tìm kiếm + Bộ lọc */}
       <div className="d-flex justify-content-between align-items-center mb-3 px-2 flex-wrap gap-2">
-        {/* Search Input */}
         <div
           className="position-relative search-wrapper"
           style={{ minWidth: 280, flex: 1 }}
@@ -128,45 +139,47 @@ const CommentManagement = () => {
           <input
             type="text"
             className="form-control ps-5 py-2 rounded-pill"
-            placeholder="Tìm theo người báo cáo, nội dung..."
+            placeholder="Tìm theo người báo cáo, người bình luận, nội dung..."
             value={search}
             onChange={handleSearchChange}
           />
         </div>
-
-        {/* Bộ lọc và Nút tải lại */}
         <div className="d-flex gap-2">
           <div className="btn-group">
             <button
-              className={`btn btn-sm ${filterStatus === "Đang xem xét"
+              className={`btn btn-sm ${
+                filterStatus === "Đang xem xét"
                   ? "btn-info"
                   : "btn-outline-secondary"
-                }`}
+              }`}
               onClick={() => handleFilterChange("Đang xem xét")}
             >
               Đang xem xét
             </button>
             <button
-              className={`btn btn-sm ${filterStatus === "Đã xử lý"
+              className={`btn btn-sm ${
+                filterStatus === "Đã xử lý"
                   ? "btn-success"
                   : "btn-outline-secondary"
-                }`}
+              }`}
               onClick={() => handleFilterChange("Đã xử lý")}
             >
               Đã xử lý
             </button>
             <button
-              className={`btn btn-sm ${filterStatus === "Đã từ chối"
+              className={`btn btn-sm ${
+                filterStatus === "Đã từ chối"
                   ? "btn-danger"
                   : "btn-outline-secondary"
-                }`}
+              }`}
               onClick={() => handleFilterChange("Đã từ chối")}
             >
               Đã từ chối
             </button>
             <button
-              className={`btn btn-sm ${filterStatus === "All" ? "btn-dark" : "btn-outline-secondary"
-                }`}
+              className={`btn btn-sm ${
+                filterStatus === "All" ? "btn-dark" : "btn-outline-secondary"
+              }`}
               onClick={() => handleFilterChange("All")}
             >
               Tất cả
@@ -220,26 +233,69 @@ const CommentManagement = () => {
                   <strong>{report.Reporter}</strong>
                   <br />
                   <small className="text-muted">ID: {report.ReporterID}</small>
+                  
+                  {/* --- SỬA LỖI: ĐÃ XÓA NÚT "XỬ LÝ" CỦA NGƯỜI BÁO CÁO --- */}
+                  
                 </td>
-                <td className="align-middle text-center" style={{ maxWidth: "300px" }}>
+                <td
+                  className="align-middle text-center"
+                  style={{ maxWidth: "300px" }}
+                >
                   {report.CommentImage && (
-                    <img src={report.CommentImage} style={{width: "100px", height: "100px", objectFit: "contain"}}/>
+                    <img
+                      src={report.CommentImage}
+                      alt="Ảnh bình luận bị báo cáo" // Thêm alt
+                      style={{
+                        width: "100px",
+                        height: "100px",
+                        objectFit: "contain",
+                      }}
+                    />
                   )}
 
                   {report.CommentContent && (
                     <em className="text-muted">"{report.CommentContent}"</em>
                   )}
 
+                  {/* --- GIỮ LẠI NÚT XỬ LÝ CHO NGƯỜD BÌNH LUẬN --- */}
+                  {report.CommenterID && (
+                    <div
+                      className="mt-2"
+                      style={{
+                        borderTop: "1px dashed #ccc",
+                        paddingTop: "8px",
+                      }}
+                    >
+                      <small className="text-muted">
+                        Bởi: <strong>{report.CommenterUsername}</strong> (ID:{" "}
+                        {report.CommenterID})
+                      </small>
+                      <br />
+                      <button
+                        className="btn btn-outline-danger btn-sm mt-1 d-flex align-items-center gap-1 mx-auto"
+                        title="Xử lý tài khoản người bình luận"
+                        onClick={() =>
+                          handleOpenBanModal(
+                            report.CommenterID,
+                            report.CommenterUsername
+                          )
+                        }
+                      >
+                        <LuGavel size={14} /> Xử lý
+                      </button>
+                    </div>
+                  )}
                 </td>
                 <td className="align-middle">{report.Reason || "N/A"}</td>
                 <td className="align-middle">
                   <span
-                    className={`badge ${report.Status === "Đang xem xét"
+                    className={`badge ${
+                      report.Status === "Đang xem xét"
                         ? "bg-warning text-dark"
                         : report.Status === "Đã xử lý"
-                          ? "bg-success"
-                          : "bg-danger"
-                      }`}
+                        ? "bg-success"
+                        : "bg-danger"
+                    }`}
                   >
                     {report.Status}
                   </span>
@@ -256,7 +312,7 @@ const CommentManagement = () => {
                           backgroundColor: "white",
                           color: "green",
                         }}
-                        title="Duyệt báo cáo"
+                        title="Duyệt báo cáo (Xóa bình luận)"
                         onClick={() => handleApproveReport(report)}
                       >
                         <LuCheck size={18} color="green" />
@@ -286,32 +342,34 @@ const CommentManagement = () => {
         </tbody>
       </table>
 
-      {/* Thanh phân trang (LUÔN HIỂN THỊ) */}
+      {/* Thanh phân trang */}
       {!loading && (
         <div className="pagination-bx text-center mt-4">
           <ul className="pagination justify-content-end">
             <li
-              className={`page-item ${currentPage === 1 ? "disabled" : ""
-                }`}
+              className={`page-item ${currentPage === 1 ? "disabled" : ""}`}
               onClick={() => handlePageChange(currentPage - 1)}
             >
               <span className="page-link">«</span>
             </li>
 
-            {totalPages > 0 && Array.from({ length: totalPages }, (_, index) => (
-              <li
-                key={index}
-                className={`page-item ${currentPage === index + 1 ? "active" : ""
+            {totalPages > 0 &&
+              Array.from({ length: totalPages }, (_, index) => (
+                <li
+                  key={index}
+                  className={`page-item ${
+                    currentPage === index + 1 ? "active" : ""
                   }`}
-                onClick={() => handlePageChange(index + 1)}
-              >
-                <span className="page-link">{index + 1}</span>
-              </li>
-            ))}
+                  onClick={() => handlePageChange(index + 1)}
+                >
+                  <span className="page-link">{index + 1}</span>
+                </li>
+              ))}
 
             <li
-              className={`page-item ${currentPage === totalPages || totalPages === 0 ? "disabled" : ""
-                }`}
+              className={`page-item ${
+                currentPage === totalPages || totalPages === 0 ? "disabled" : ""
+              }`}
               onClick={() => handlePageChange(currentPage + 1)}
             >
               <span className="page-link">»</span>
@@ -319,6 +377,14 @@ const CommentManagement = () => {
           </ul>
         </div>
       )}
+
+      {/* Render Modal */}
+      <BanUserModal
+        show={isModalOpen}
+        onClose={handleModalClose}
+        user={selectedUser}
+        onSuccess={handleModalClose} 
+      />
     </div>
   );
 };
