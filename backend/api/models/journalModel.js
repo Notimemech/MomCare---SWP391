@@ -1,16 +1,25 @@
 const sql = require("mssql");
 const database = require("../config/database");
 
+module.exports.getAllJournalsByUser = async (userId) => {
+  const pool = await database.connect();
+
+  const result = await pool.request().input("UserID", sql.Int, userId).query(`
+      SELECT *
+      FROM Journal
+      WHERE UserID = @UserID
+      ORDER BY CreatedAt DESC
+    `);
+
+  return result.recordset; // Trả thẳng toàn bộ dữ liệu cho frontend
+};
 // ===================================================
 //  Lấy bản ghi gần nhất (dùng cho frontend load)
 // ===================================================
 module.exports.getJournalByUser = async (userId) => {
   const pool = await database.connect();
 
-  const result = await pool
-    .request()
-    .input("UserID", sql.Int, userId)
-    .query(`
+  const result = await pool.request().input("UserID", sql.Int, userId).query(`
       SELECT TOP 1 *
       FROM Journal
       WHERE UserID = @UserID
@@ -42,10 +51,7 @@ module.exports.createOrUpdateJournal = async (data) => {
   const pool = await database.connect();
   const { UserID, KickCount } = data;
 
-  const check = await pool
-    .request()
-    .input("UserID", sql.Int, UserID)
-    .query(`
+  const check = await pool.request().input("UserID", sql.Int, UserID).query(`
       SELECT TOP 1 *
       FROM Journal
       WHERE UserID = @UserID
@@ -60,8 +66,7 @@ module.exports.createOrUpdateJournal = async (data) => {
     await pool
       .request()
       .input("JournalID", sql.Int, existing.JournalID)
-      .input("KickCount", sql.Int, newCount)
-      .query(`
+      .input("KickCount", sql.Int, newCount).query(`
         UPDATE Journal
         SET KickCount = @KickCount
         WHERE JournalID = @JournalID
@@ -74,11 +79,39 @@ module.exports.createOrUpdateJournal = async (data) => {
   const result = await pool
     .request()
     .input("UserID", sql.Int, UserID)
-    .input("KickCount", sql.Int, KickCount)
-    .query(`
+    .input("KickCount", sql.Int, KickCount).query(`
       INSERT INTO Journal (UserID, KickCount, CreatedAt)
       OUTPUT INSERTED.*
       VALUES (@UserID, @KickCount, GETDATE())
+    `);
+
+  return result.recordset[0];
+};
+
+module.exports.updateTodayJournal = async (data) => {
+  const pool = await database.connect();
+  const { UserID, Symptoms, Mood, Weight } = data;
+
+  // Lấy bản ghi mới nhất trong ngày
+  const result = await pool
+    .request()
+    .input("UserID", sql.Int, UserID)
+    .input("Symptoms", sql.NVarChar(255), Symptoms)
+    .input("Mood", sql.NVarChar(255), Mood)
+    .input("Weight", sql.Float, Weight).query(`
+      UPDATE Journal
+      SET 
+        Symptoms = @Symptoms,
+        Mood = @Mood,
+        Weight = @Weight
+      WHERE UserID = @UserID
+        AND CAST(CreatedAt AS DATE) = CAST(GETDATE() AS DATE)
+        AND JournalID = (
+          SELECT TOP 1 JournalID FROM Journal
+          WHERE UserID = @UserID
+          ORDER BY CreatedAt DESC
+        )
+      SELECT TOP 1 * FROM Journal WHERE UserID = @UserID ORDER BY CreatedAt DESC;
     `);
 
   return result.recordset[0];

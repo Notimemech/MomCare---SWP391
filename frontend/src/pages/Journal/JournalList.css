@@ -1,0 +1,52 @@
+.journal-list {
+  background-color: #fffdfd;
+}
+
+.journal-date-title {
+  font-weight: 600;
+  font-size: 1rem;
+  color: #ff7b89;
+  background: #fff0f3;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.journal-date-title:hover {
+  background: #ffe6eb;
+}
+
+.dropdown-icon {
+  font-size: 0.9rem;
+  color: #888;
+}
+
+.journal-entry {
+  border-left: 4px solid #ff6b81;
+  background-color: #fff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.journal-entry:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 107, 129, 0.15);
+}
+
+.journal-entry-group {
+  border-left: 2px dashed #ffd2d9;
+  margin-left: 10px;
+  padding-left: 15px;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -6,7 +6,7 @@ import { FavoriteButton } from "../../components/Favorite/FavoriteButton";
 import { ShareModal } from "../../components/Share/ShareModal";
 import { LuShare2 } from "react-icons/lu";
 
-import EmojiPicker from 'emoji-picker-react';
+import EmojiPicker from "emoji-picker-react";
 import { RiEmotionHappyLine, RiAttachmentLine } from "react-icons/ri";
 import toast from "react-hot-toast";
 
@@ -88,18 +88,15 @@ export const BlogDetails = () => {
     }
 
     try {
-      await fetch(
-        `${process.env.REACT_APP_API_URL}/comments/${id}/comments`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            content: newCommentContent.trim() || null,
-            image: imageUrl,
-          }),
-        }
-      );
+      await fetch(`${process.env.REACT_APP_API_URL}/comments/${id}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          content: newCommentContent.trim() || null,
+          image: imageUrl,
+        }),
+      });
 
       setNewCommentContent("");
       setFile(null);
@@ -117,9 +114,7 @@ export const BlogDetails = () => {
   useEffect(() => {
     const fetchRelatedBlogs = async () => {
       try {
-        const res = await fetch(
-          `http://localhost:5000/api/blog`
-        );
+        const res = await fetch(`http://localhost:5000/api/blog`);
         const data = await res.json();
         setRelatedBlogs(data.data || []);
       } catch (err) {
@@ -137,12 +132,24 @@ export const BlogDetails = () => {
       (b) => b.ContentID === blog.ContentID
     );
 
-    const next1 = indexCurrentBlog > 0 ? relatedBlogs[indexCurrentBlog - 1] : null;
-    const next2 = indexCurrentBlog > 1 ? relatedBlogs[indexCurrentBlog - 2] : null;
-    const next3 = indexCurrentBlog > 2 ? relatedBlogs[indexCurrentBlog - 3] : null;
-    const prev1 = indexCurrentBlog < relatedBlogs.length - 1 ? relatedBlogs[indexCurrentBlog + 1] : null;
-    const prev2 = indexCurrentBlog < relatedBlogs.length - 2 ? relatedBlogs[indexCurrentBlog + 2] : null;
-    const prev3 = indexCurrentBlog < relatedBlogs.length - 3 ? relatedBlogs[indexCurrentBlog + 3] : null;
+    const next1 =
+      indexCurrentBlog > 0 ? relatedBlogs[indexCurrentBlog - 1] : null;
+    const next2 =
+      indexCurrentBlog > 1 ? relatedBlogs[indexCurrentBlog - 2] : null;
+    const next3 =
+      indexCurrentBlog > 2 ? relatedBlogs[indexCurrentBlog - 3] : null;
+    const prev1 =
+      indexCurrentBlog < relatedBlogs.length - 1
+        ? relatedBlogs[indexCurrentBlog + 1]
+        : null;
+    const prev2 =
+      indexCurrentBlog < relatedBlogs.length - 2
+        ? relatedBlogs[indexCurrentBlog + 2]
+        : null;
+    const prev3 =
+      indexCurrentBlog < relatedBlogs.length - 3
+        ? relatedBlogs[indexCurrentBlog + 3]
+        : null;
 
     setDataRelatedBlog({
       ...(prev3 && { prev3 }),
@@ -191,9 +198,11 @@ export const BlogDetails = () => {
               {/* ===== Cột chính ===== */}
               <div className="col-lg-8 col-md-7">
                 <article className="blog-single">
-
                   {/*Yêu thích trên ảnh */}
-                  <div className="ttr-post-media" style={{ position: "relative" }}>
+                  <div
+                    className="ttr-post-media"
+                    style={{ position: "relative" }}
+                  >
                     <img
                       src={blog.Image || "/assets/images/blog/default/pic1.jpg"}
                       alt={blog.Title}
@@ -274,25 +283,49 @@ export const BlogDetails = () => {
 
                   {/* Form bình luận gốc */}
                   {infoUser ? (
-                    <div className="comment-respond mt-4" style={{ position: 'relative' }}>
+                    <div
+                      className="comment-respond mt-4"
+                      style={{ position: "relative" }}
+                    >
                       <h4 className="comment-reply-title">Để lại bình luận</h4>
 
                       {/* Hiển thị preview ảnh */}
                       {preview && (
-                        <div style={{ position: 'relative', marginBottom: '10px', width: '150px' }}>
+                        <div
+                          style={{
+                            position: "relative",
+                            marginBottom: "10px",
+                            width: "150px",
+                          }}
+                        >
                           <img
                             src={preview}
                             alt="preview"
-                            style={{ width: '100%', height: 'auto', borderRadius: '8px', border: '1px solid #ddd' }}
+                            style={{
+                              width: "100%",
+                              height: "auto",
+                              borderRadius: "8px",
+                              border: "1px solid #ddd",
+                            }}
                           />
                           <button
                             type="button"
-                            onClick={() => { setPreview(null); setFile(null); }}
+                            onClick={() => {
+                              setPreview(null);
+                              setFile(null);
+                            }}
                             style={{
-                              position: 'absolute', top: '-5px', right: '-5px',
-                              background: 'white', border: '1px solid #aaa',
-                              borderRadius: '50%', width: '24px', height: '24px',
-                              lineHeight: '20px', cursor: 'pointer', fontWeight: 'bold'
+                              position: "absolute",
+                              top: "-5px",
+                              right: "-5px",
+                              background: "white",
+                              border: "1px solid #aaa",
+                              borderRadius: "50%",
+                              width: "24px",
+                              height: "24px",
+                              lineHeight: "20px",
+                              cursor: "pointer",
+                              fontWeight: "bold",
                             }}
                           >
                             X
@@ -301,14 +334,13 @@ export const BlogDetails = () => {
                       )}
 
                       <form className="comment-form" onSubmit={handleSubmit}>
-
                         <div
                           className="form-control"
                           style={{
-                            height: 'auto',
-                            padding: '10px 15px',
-                            borderColor: 'rgba(86, 90, 207, 0.3)',
-                            marginBottom: '20px' // Giữ khoảng cách
+                            height: "auto",
+                            padding: "10px 15px",
+                            borderColor: "rgba(86, 90, 207, 0.3)",
+                            marginBottom: "20px", // Giữ khoảng cách
                           }}
                           onClick={() => showEmoji && setShowEmoji(false)} // Tắt emoji khi click vào
                         >
@@ -316,27 +348,36 @@ export const BlogDetails = () => {
                             name="content"
                             placeholder="Nội dung bình luận..."
                             value={newCommentContent}
-                            onChange={(e) => setNewCommentContent(e.target.value)}
+                            onChange={(e) =>
+                              setNewCommentContent(e.target.value)
+                            }
                             style={{
                               textTransform: "none",
-                              border: 'none',
-                              outline: 'none',
-                              boxShadow: 'none',
-                              width: '100%',
-                              resize: 'vertical',
-                              minHeight: '100px',
-                              padding: 0
+                              border: "none",
+                              outline: "none",
+                              boxShadow: "none",
+                              width: "100%",
+                              resize: "vertical",
+                              minHeight: "100px",
+                              padding: 0,
                             }}
                             rows="4"
                           />
 
                           {/* Các nút Emoji và File (Bên trong wrapper) */}
-                          <div className="d-flex justify-content-end gap-3" style={{ marginTop: '5px' }}>
+                          <div
+                            className="d-flex justify-content-end gap-3"
+                            style={{ marginTop: "5px" }}
+                          >
                             <button
                               type="button"
                               title="Đính kèm ảnh"
                               className="btn btn-link p-0"
-                              onClick={() => document.getElementById('comment-file-input').click()}
+                              onClick={() =>
+                                document
+                                  .getElementById("comment-file-input")
+                                  .click()
+                              }
                             >
                               <RiAttachmentLine size={22} color="#565acf" />
                             </button>
@@ -344,7 +385,7 @@ export const BlogDetails = () => {
                               type="file"
                               id="comment-file-input"
                               accept="image/*"
-                              style={{ display: 'none' }}
+                              style={{ display: "none" }}
                               onChange={handleUploadImage}
                             />
                             <button
@@ -366,7 +407,9 @@ export const BlogDetails = () => {
                           <input
                             type="submit"
                             className="submit"
-                            value={isUploading ? "Đang gửi..." : "Gửi bình luận"}
+                            value={
+                              isUploading ? "Đang gửi..." : "Gửi bình luận"
+                            }
                             disabled={isUploading}
                           />
                         </p>
@@ -375,11 +418,20 @@ export const BlogDetails = () => {
                       {/* Khung EmojiPicker */}
                       {showEmoji && (
                         <div
-                          style={{ position: 'absolute', bottom: '100px', right: '20px', zIndex: 10 }}
+                          style={{
+                            position: "absolute",
+                            bottom: "100px",
+                            right: "20px",
+                            zIndex: 10,
+                          }}
                           onClick={(e) => e.stopPropagation()}
                         >
                           <EmojiPicker
-                            onEmojiClick={(emojiData) => setNewCommentContent((prev) => prev + emojiData.emoji)}
+                            onEmojiClick={(emojiData) =>
+                              setNewCommentContent(
+                                (prev) => prev + emojiData.emoji
+                              )
+                            }
                           />
                         </div>
                       )}
@@ -392,7 +444,6 @@ export const BlogDetails = () => {
                 </div>
               </div>
 
-              {/* ===== Sidebar ===== */}
               <div className="col-lg-4 col-md-5 sticky-top">
                 <aside className="side-bar">
                   <h5 className="">Bài viết liên quan</h5>
