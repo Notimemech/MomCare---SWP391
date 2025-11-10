@@ -34,7 +34,7 @@ module.exports.getJournalByUser = async (userId) => {
   );
   const diffSeconds = (Date.now() - createdAtUTC.getTime()) / 1000;
 
-  latest.isExpired = diffSeconds > 7200; // ✅ thêm flag thay vì reset KickCount
+  latest.isExpired = diffSeconds > 7200; //  thêm flag thay vì reset KickCount
 
   console.log("🧾 [getJournalByUser]");
   console.log("⏰ CreatedAt:", latest.CreatedAt);
