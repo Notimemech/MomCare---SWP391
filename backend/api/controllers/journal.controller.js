@@ -1,5 +1,31 @@
 const JournalModel = require("../models/journalModel");
 
+module.exports.getAllJournalByUser = async (req, res) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+
+    if (isNaN(userId)) {
+      return res.status(400).json({
+        code: 400,
+        message: "Thiếu hoặc sai định dạng userId",
+      });
+    }
+
+    const journals = await JournalModel.getAllJournalsByUser(userId);
+
+    return res.json({
+      code: 200,
+      message: "Lấy lịch sử dữ liệu thành công ",
+      data: journals,
+    });
+  } catch (error) {
+    console.log("Lỗi khi kấy dữ liệu", error);
+    return res.status(400).json({
+      code: 400,
+      message: "Thiếu hoặc sai định dạng UserID!",
+    });
+  }
+};
 //  Lấy danh sách journal theo UserID
 module.exports.getJournalByUser = async (req, res) => {
   try {

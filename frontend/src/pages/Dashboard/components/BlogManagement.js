@@ -64,20 +64,25 @@ const BlogManagement = () => {
       if (!newBlog.Title.trim()) return toast.error("Vui lòng nhập tiêu đề!");
       if (!newBlog.CategoryID) return toast.error("Vui lòng chọn danh mục!");
 
-      const uploadData = new FormData();
-      uploadData.append("file", file);
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
-        method: "POST",
-        body: uploadData,
-      });
+      let imageUrl = newBlog.Image;
 
-      const data = await response.json();
+      if (file) {
+        const uploadData = new FormData();
+        uploadData.append("file", file);
+        const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
+          method: "POST",
+          body: uploadData,
+        });
+
+        const data = await response.json();
+        imageUrl = data.location;
+      }
 
       const payload = {
         Title: newBlog.Title.trim(),
         Description: newBlog.Description?.trim() || "",
         CategoryID: parseInt(newBlog.CategoryID, 10),
-        Image: `${data.location}`,
+        Image: imageUrl
       };
 
       if (editingBlog) {

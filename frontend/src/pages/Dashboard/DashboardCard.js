@@ -9,13 +9,16 @@ import CommentManagement from "./components/CommentManagement.js";
 import FavoriteManagement from "./components/FavoriteManagement.js";
 import { VaccineScheduleList } from "./components/VaccineScheduleList.js";
 import VaccineManagement from "./components/VaccineManagement.js";
+import AnalyticsHome from "./AnalyticsHome.js";
 
 const DashboardCard = ({ type }) => {
   const [userBuffer, setUserBuffer] = useState([]);
 
   useEffect(() => {
-    getUser();
-  }, []);
+    if (type === "User Management") {
+      getUser();
+    }
+  }, [type]);
 
   const getUser = async () => {
     try {
@@ -50,10 +53,8 @@ const DashboardCard = ({ type }) => {
 
   const renderCard = (type) => {
     switch (type) {
-      case "Dashboard":
-        return (
-          <UserManagement userList={userBuffer} handleUpdateList={getUser} />
-        );
+      case "Analytics":
+        return <AnalyticsHome />;
       case "Blog":
         return <BlogManagement />;
       case "Comment":
@@ -70,8 +71,6 @@ const DashboardCard = ({ type }) => {
         return (
           <UserManagement userList={userBuffer} handleUpdateList={getUser} />
         );
-      case "Setting":
-        return <h1>Waiting...</h1>;
       case "Log Out":
         return <h1>Waiting...</h1>;
       default:
@@ -86,14 +85,29 @@ const DashboardCard = ({ type }) => {
     }
   };
 
+  // Cập nhật tiêu đề hiển thị
+  const getTitle = (type) => {
+    if (type === "Analytics") return "Thống kê";
+    if (type === "User Management") return "Quản lý Người dùng";
+    if (type === "Blog") return "Quản lý Bài viết";
+    if (type === "Comment") return "Quản lý Bình luận";
+    if (type === "Category") return "Quản lý Danh mục";
+    if (type === "Vaccine") return "Quản lý Vaccine";
+    if (type === "VaccineSchedule") return "Quản lý Lịch tiêm";
+    if (type === "Favorite") return "Quản lý Yêu thích";
+    return type;
+  };
+
+  const title = getTitle(type);
+
   return (
     <div>
       <div className="mb-5">
-        <h3>{type}</h3>
+        <h3>{title}</h3>
         <p className="mouse-pointer">
           <a href="/">Home</a>
           <LuDot />
-          {type}
+          {title}
         </p>
       </div>
       <div className="card shadow-lg" style={{ height: "max-content" }}>

@@ -3,7 +3,7 @@ const API = "http://localhost:5000/api/journal";
 
 // Lấy danh sách journal theo user
 export const getJournals = async (userId) => {
-  const res = await fetch(`${API}/${userId}`);
+  const res = await fetch(`${API}/detail/${userId}`);
   return res.json();
 };
 

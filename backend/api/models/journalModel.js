@@ -1,6 +1,18 @@
 const sql = require("mssql");
 const database = require("../config/database");
 
+module.exports.getAllJournalsByUser = async (userId) => {
+  const pool = await database.connect();
+
+  const result = await pool.request().input("UserID", sql.Int, userId).query(`
+      SELECT *
+      FROM Journal
+      WHERE UserID = @UserID
+      ORDER BY CreatedAt DESC
+    `);
+
+  return result.recordset; // Trả thẳng toàn bộ dữ liệu cho frontend
+};
 // ===================================================
 //  Lấy bản ghi gần nhất (dùng cho frontend load)
 // ===================================================
@@ -8,7 +20,7 @@ module.exports.getJournalByUser = async (userId) => {
   const pool = await database.connect();
 
   const result = await pool.request().input("UserID", sql.Int, userId).query(`
-      SELECT *
+      SELECT TOP 1 *
       FROM Journal
       WHERE UserID = @UserID
       ORDER BY CreatedAt DESC
@@ -29,7 +41,7 @@ module.exports.getJournalByUser = async (userId) => {
   console.log("⚖️ Diff (seconds):", diffSeconds);
   console.log("📘 isExpired:", latest.isExpired);
 
-  return result.recordset;
+  return [latest];
 };
 
 // ===================================================

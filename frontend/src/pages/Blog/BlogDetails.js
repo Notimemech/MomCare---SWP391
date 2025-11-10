@@ -14,9 +14,10 @@ export const BlogDetails = () => {
   const { id } = useParams();
   const { infoUser } = useAuth();
   const [blog, setBlog] = useState(null);
+  const [relatedBlogs, setRelatedBlogs] = useState([]);
   const [comments, setComments] = useState([]);
   const [newCommentContent, setNewCommentContent] = useState("");
-  const [relatedBlogs, setRelatedBlogs] = useState([]);
+  const [dataRelatedBlog, setDataRelatedBlog] = useState([]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const currentUrl = window.location.href;
@@ -42,42 +43,17 @@ export const BlogDetails = () => {
 
     loadComments();
   }, [id, loadComments]);
-  // Lấy 5 bài viết mới cùng danh mục (trừ bài hiện tại)
-  useEffect(() => {
-    if (!blog?.CategoryID) return;
-
-    fetch("http://localhost:5000/api/blog")
-      .then((res) => res.json())
-      .then((result) => {
-        let list = [];
-
-        // Xử lý trường hợp API trả về { data: [...] } hoặc trả về trực tiếp mảng
-        if (Array.isArray(result)) list = result;
-        else if (Array.isArray(result.data)) list = result.data;
-        else if (Array.isArray(result.blogs)) list = result.blogs;
-        else {
-          console.error("Cấu trúc API không đúng định dạng:", result);
-          return;
-        }
-
-        const related = list
-          .filter(
-            (item) =>
-              Number(item.CategoryID) === Number(blog.CategoryID) &&
-              item.ContentID !== blog.ContentID
-          )
-          .sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt))
-          .slice(0, 5);
-
-        setRelatedBlogs(related);
-      })
-      .catch((err) => console.error("Lỗi tải bài viết liên quan:", err));
-  }, [blog]);
 
   const handleUploadImage = (e) => {
     const selectedFile = e.target.files[0];
     setFile(selectedFile);
     setPreview(URL.createObjectURL(selectedFile));
+  };
+
+  const decodeHTML = (html) => {
+    const txt = document.createElement("textarea");
+    txt.innerHTML = html;
+    return txt.value;
   };
 
   const handleSubmit = async (e) => {
@@ -135,7 +111,57 @@ export const BlogDetails = () => {
     }
   };
 
-  if (!blog) return <p className="text-center py-5"> Đang tải...</p>;
+  useEffect(() => {
+    const fetchRelatedBlogs = async () => {
+      try {
+        const res = await fetch(`http://localhost:5000/api/blog`);
+        const data = await res.json();
+        setRelatedBlogs(data.data || []);
+      } catch (err) {
+        console.error("Fetch blogs error:", err);
+      }
+    };
+
+    fetchRelatedBlogs();
+  }, [id]);
+
+  useEffect(() => {
+    if (!relatedBlogs.length || !blog) return;
+
+    const indexCurrentBlog = relatedBlogs.findIndex(
+      (b) => b.ContentID === blog.ContentID
+    );
+
+    const next1 =
+      indexCurrentBlog > 0 ? relatedBlogs[indexCurrentBlog - 1] : null;
+    const next2 =
+      indexCurrentBlog > 1 ? relatedBlogs[indexCurrentBlog - 2] : null;
+    const next3 =
+      indexCurrentBlog > 2 ? relatedBlogs[indexCurrentBlog - 3] : null;
+    const prev1 =
+      indexCurrentBlog < relatedBlogs.length - 1
+        ? relatedBlogs[indexCurrentBlog + 1]
+        : null;
+    const prev2 =
+      indexCurrentBlog < relatedBlogs.length - 2
+        ? relatedBlogs[indexCurrentBlog + 2]
+        : null;
+    const prev3 =
+      indexCurrentBlog < relatedBlogs.length - 3
+        ? relatedBlogs[indexCurrentBlog + 3]
+        : null;
+
+    setDataRelatedBlog({
+      ...(prev3 && { prev3 }),
+      ...(prev2 && { prev2 }),
+      ...(prev1 && { prev1 }),
+      ...(next1 && { next1 }),
+      ...(next2 && { next2 }),
+      ...(next3 && { next3 }),
+    });
+  }, [relatedBlogs, blog]);
+
+  if (!blog) return <p className="text-center py-5">⏳ Đang tải...</p>;
 
   return (
     <>
@@ -190,9 +216,6 @@ export const BlogDetails = () => {
                       <li>
                         <i className="fa fa-calendar"></i>{" "}
                         {new Date(blog.CreatedAt).toLocaleDateString("vi-VN")}
-                      </li>
-                      <li>
-                        <i className="fa fa-user"></i> {blog.Author || "Admin"}
                       </li>
                     </ul>
 
@@ -423,23 +446,33 @@ export const BlogDetails = () => {
 
               <div className="col-lg-4 col-md-5 sticky-top">
                 <aside className="side-bar">
-                  <div className="widget">
-                    <h5 className="widget-title">Bài viết mới</h5>
-
-                    {relatedBlogs.length === 0 ? (
-                      <p className="text-muted">Không có bài viết liên quan.</p>
-                    ) : (
+                  <h5 className="">Bài viết liên quan</h5>
+                  {Object.values(dataRelatedBlog).map((blog) => (
+                    <div className="widget" key={blog.ContentID}>
+                      <h5 className="widget-title">{blog.Title}</h5>
                       <ul>
-                        {relatedBlogs.map((item) => (
-                          <li key={item.ContentID}>
-                            <Link to={`/blog/${item.ContentID}`}>
-                              {item.Title}
-                            </Link>
-                          </li>
-                        ))}
+                        <li>
+                          <Link
+                            to={`/blog/${blog.ContentID}`}
+                            style={{
+                              display: "-webkit-box",
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: "vertical",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            <p>
+                              {decodeHTML(
+                                blog?.Description?.replace(/<[^>]*>/g, "") || ""
+                              ).slice(0, 60)}
+                              ...
+                            </p>
+                          </Link>
+                        </li>
                       </ul>
-                    )}
-                  </div>
+                    </div>
+                  ))}
                 </aside>
               </div>
             </div>
