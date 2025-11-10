@@ -6,6 +6,8 @@ const RoleModel = require("../models/roleModel"); // <-- Đảm bảo import Rol
 module.exports = async (req, res, next) => {
   // SỬA: Đọc token từ 'req.cookies.token' thay vì header
   const token = req.cookies.token;
+  console.log(token);
+  
 
   if (!token) {
     return res.status(401).json({ code: 401, message: "Chưa đăng nhập!" });
