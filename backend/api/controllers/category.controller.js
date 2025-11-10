@@ -1,6 +1,6 @@
 const CategoryModel = require("../models/categoryModel");
 
-// 🧩 [GET] /api/category/
+// [GET] /api/category/
 module.exports.index = async (req, res) => {
   try {
     const categories = await CategoryModel.getAllCategories();
@@ -18,7 +18,7 @@ module.exports.index = async (req, res) => {
   }
 };
 
-// 🧩 [GET] /api/category/detail/:CategoryID
+// [GET] /api/category/detail/:CategoryID
 module.exports.detail = async (req, res) => {
   try {
     const id = parseInt(req.params.CategoryID, 10);
@@ -36,7 +36,7 @@ module.exports.detail = async (req, res) => {
   }
 };
 
-// 🧩 [POST] /api/category/create
+// [POST] /api/category/create
 module.exports.create = async (req, res) => {
   try {
     const newCategory = await CategoryModel.createCategory(req.body);
@@ -53,7 +53,7 @@ module.exports.create = async (req, res) => {
   }
 };
 
-// 🧩 [PUT] /api/category/update/:CategoryID
+// [PUT] /api/category/update/:CategoryID
 module.exports.update = async (req, res) => {
   try {
     const id = parseInt(req.params.CategoryID, 10);
@@ -70,7 +70,7 @@ module.exports.update = async (req, res) => {
   }
 };
 
-// 🧩 [DELETE] /api/category/delete/:CategoryID
+// [DELETE] /api/category/delete/:CategoryID
 module.exports.delete = async (req, res) => {
   try {
     const id = parseInt(req.params.CategoryID || req.params.id, 10);
@@ -94,7 +94,7 @@ module.exports.delete = async (req, res) => {
   }
 };
 
-// 🧩 [PUT] /api/category/restore/:CategoryID
+// [PUT] /api/category/restore/:CategoryID
 module.exports.restore = async (req, res) => {
   try {
     const id = parseInt(req.params.CategoryID, 10);

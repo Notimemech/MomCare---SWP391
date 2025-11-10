@@ -75,10 +75,10 @@ export const BabySchedule = ({ vaccines, schedules, setSchedules, setFormData, s
                     <tr key={s.ScheduleID} className="text-center" style={{ verticalAlign: "middle" }}>
                       <td>{index + 1}</td>
                       <td className="text-start">{vaccine?.VaccineName}</td>
-                      <td className="text-center">{s.AgeInMonths || "-"}</td>
+                      <td className="text-center">{s.AgeInMonths}</td>
                       <td>{s.TotalDose}</td>
                       <td>{s.DoseNumber}</td>
-                      <td>{s.SuggestedDateDays || "-"}</td>
+                      <td>{s.SuggestedDateDays}</td>
                       <td style={{ display: "flex", justifyContent: "center" }}>
                         <button
                           className="btn btn-sm"

@@ -1,11 +1,24 @@
 const express = require("express");
 const router = express.Router();
 const babyController = require("../controllers/baby.controller");
+const authMiddleware = require("../middleware/auth");
 
-router.get("/:userId", babyController.getBabiesByUserID);
+router.get(
+  "/:userId",
+  authMiddleware,
+  babyController.getBabiesByUserID
+);
 
-router.post("/", babyController.createBaby);
+router.post(
+  "/",
+  authMiddleware,
+  babyController.createBaby
+);
 
-router.delete("/:id", babyController.deleteBaby);
+router.delete(
+  "/:id",
+  authMiddleware,
+  babyController.deleteBaby
+);
 
 module.exports = router;

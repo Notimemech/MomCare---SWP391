@@ -84,7 +84,7 @@ module.exports.updateUserInfor = async (UserID, data) => {
     .input("Email", sql.NVarChar(255), data.Email ??  null) 
     .input("FullName", sql.NVarChar(255), data.FullName ?? null)
     .input("Phone", sql.NVarChar(20), data.Phone ??  null)
-    .input("DateOfBirth", sql.Date, data.DateOfBirth ??  null)
+    .input("DateOfBirth", sql.Date, data.DateOfBirth && data.DateOfBirth.trim() !== "" ? new Date(data.DateOfBirth) : null)
     .input("Address", sql.NVarChar(500), data.Address ?? null)
     .input("Avatar", sql.NVarChar(500), data.Avatar ??  null)
     .input("IsActive", sql.Bit, data.IsActive ?? 1)

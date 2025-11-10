@@ -16,20 +16,6 @@ module.exports.addMember = async (conversationId, userId, role = 'member') => {
   return result.recordset[0];
 };
 
-// Lấy danh sách thành viên
-module.exports.getMembersByConversation = async (conversationId) => {
-  const pool = await database.connect();
-  const result = await pool.request()
-    .input("ConversationID", sql.Int, conversationId)
-    .query(`
-      SELECT cm.*, u.FullName
-      FROM ConversationMember cm
-      INNER JOIN [User] u ON cm.UserID = u.UserID
-      WHERE cm.ConversationID = @ConversationID
-    `);
-  return result.recordset;
-};
-
 // Lấy danh sách tất cả thành viên có role là Mom
 module.exports.getAllMom = async () => {
   const pool = await database.connect();

@@ -2,14 +2,41 @@
 const express = require("express");
 const router = express.Router();
 const blogCtrl = require("../controllers/blog.controller");
+const authMiddleware = require("../middleware/auth");
+const checkRole = require("../middleware/role");
 
 router.get("/categories", blogCtrl.getCategories);
-router.put("/restore/:id", blogCtrl.restore);
+
+router.put(
+  "/restore/:id",
+  authMiddleware,
+  checkRole("Admin"),
+  blogCtrl.restore
+);
 
 router.get("/", blogCtrl.index);
+
 router.get("/:id", blogCtrl.detail);
-router.post("/", blogCtrl.create);
-router.put("/:id", blogCtrl.update);
-router.delete("/:id", blogCtrl.remove);
+
+router.post(
+  "/",
+  authMiddleware,
+  checkRole("Admin"),
+  blogCtrl.create
+);
+
+router.put(
+  "/:id",
+  authMiddleware,
+  checkRole("Admin"),
+  blogCtrl.update
+);
+
+router.delete(
+  "/:id",
+  authMiddleware,
+  checkRole("Admin"),
+  blogCtrl.remove
+);
 
 module.exports = router;

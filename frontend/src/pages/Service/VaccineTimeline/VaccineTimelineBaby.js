@@ -48,7 +48,7 @@ export default function VaccineTimelineBaby({ schedules, babyInfo, vaccines }) {
   // Sắp xếp theo SuggestedDateDays (tăng dần)
   injectedList = injectedList.sort((a, b) => a.SuggestedDateDays - b.SuggestedDateDays);
 
-  // Nhóm các mũi tiêm cùng tuần thai vào 1 nơi
+  // Nhóm các mũi tiêm cùng tháng tuổi vào 1 nơi
   const groupedTimeline = useMemo(() => {
     const groups = {};
 
