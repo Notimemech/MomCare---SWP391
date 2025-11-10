@@ -5,11 +5,9 @@ const database = require("../config/database");
 // [GET] /api/vaccines
 module.exports.index = async (req, res) => {
   try {
-    console.log("📥 [API] GET /api/vaccines");
     const { type, sort } = req.query;
 
     const vaccines = await VaccineModel.getVaccinesFiltered(type, sort);
-    console.log("✅ Vaccine data fetched:", vaccines.length);
 
     return res.json({
       code: 200,
@@ -17,7 +15,7 @@ module.exports.index = async (req, res) => {
       data: vaccines,
     });
   } catch (error) {
-    console.error("❌ Lỗi khi lấy vaccine:", error);
+    console.error("Lỗi khi lấy vaccine:", error);
     return res.status(500).json({
       code: 500,
       message: "Lỗi khi lấy danh sách vaccine!",

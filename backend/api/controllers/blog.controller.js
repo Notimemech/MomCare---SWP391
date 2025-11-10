@@ -3,14 +3,22 @@ const BlogModel = require("../models/blogModel");
 // [GET] /api/blog/
 module.exports.index = async (req, res) => {
   try {
-    const { category, sort, q } = req.query;
-    
-    const blogs = await BlogModel.getBlogsFiltered(category, sort, q );
+    const { category, sort, q, deleted } = req.query;
+
+    // Chuyển deleted thành boolean
+    const includeDeleted = deleted === "true";
+
+    const blogs = await BlogModel.getBlogsFiltered(
+      category,
+      sort,
+      q,
+      includeDeleted
+    );
 
     return res.json({
       code: 200,
       message: "Thành công!",
-      data: blogs,
+      data: blogs || [],
     });
   } catch (error) {
     console.error("Error fetching blogs:", error);
@@ -21,6 +29,7 @@ module.exports.index = async (req, res) => {
     });
   }
 };
+
 // [GET] /api/blog/:id
 module.exports.detail = async (req, res) => {
   try {
@@ -58,7 +67,7 @@ module.exports.create = async (req, res) => {
       Title,
       Description,
       CategoryID,
-      Image
+      Image,
     });
 
     return res.json({

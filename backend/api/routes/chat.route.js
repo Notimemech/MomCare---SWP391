@@ -6,8 +6,6 @@ const controller = require("../controllers/chat.controller");
 router.get("/conversation/:userId", controller.getConversationByUserId);
 
 // Members
-router.get("/members/:conversationId", controller.getMembers);
-
 router.get("/mom", controller.getAllMomWithMessages);
 
 router.get("/group", controller.getAllGroup);

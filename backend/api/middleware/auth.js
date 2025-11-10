@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
 const UserModel = require("../models/userModel");
-const RoleModel = require("../models/roleModel"); // <-- THÊM IMPORT NÀY
+const RoleModel = require("../models/roleModel");
 
 const authMiddleware = async (req, res, next) => {
   try {

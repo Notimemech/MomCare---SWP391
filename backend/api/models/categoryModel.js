@@ -6,7 +6,7 @@ module.exports.getAllCategories = async () => {
   const pool = await database.connect();
   const result = await pool
     .request()
-    .query("SELECT * FROM Category ORDER BY CategoryID DESC");
+    .query("SELECT * FROM Category WHERE IsDelete = 0 ORDER BY CategoryID DESC");
   return result.recordset;
 };
 
@@ -16,7 +16,7 @@ module.exports.getCategoryById = async (id) => {
   const result = await pool
     .request()
     .input("CategoryID", sql.Int, id)
-    .query("SELECT * FROM Category WHERE CategoryID = @CategoryID");
+    .query("SELECT * FROM Category WHERE CategoryID = @CategoryID AND IsDelete = 0");
   return result.recordset[0];
 };
 

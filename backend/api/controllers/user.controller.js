@@ -389,7 +389,6 @@ module.exports.changePassword = async (req, res) => {
 // [PUT] /api/users/updateinfor/:UserID
 module.exports.updateinfor = async (req, res) => {
   try {
-    console.log(req.body);
 
     const oldUser = await UserModel.getUserById(req.params.UserID);
     if (!oldUser) {
