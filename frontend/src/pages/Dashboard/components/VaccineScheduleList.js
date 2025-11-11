@@ -21,9 +21,11 @@ export const VaccineScheduleList = () => {
   const fetchVaccines = async () => {
     try {
       const res = await api.get("/vaccines?sort=asc");
+      const dataFinal = res.data.filter(v => !v.IsDelete);
+      console.log(dataFinal);
 
       if (res?.code === 200) {
-        setVaccines(res.data || []);
+        setVaccines(dataFinal);
       }
     } catch (error) {
       toast.error("Không thể tải dữ liệu vaccine!");
