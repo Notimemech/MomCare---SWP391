@@ -1,22 +1,21 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { LuBot } from "react-icons/lu";
 import { ChatForm } from "./ChatForm";
 import { ChatMessage } from "./ChatMessage";
-import { useRef } from "react";
 import { useAuth } from "../../../hooks/useAuth";
-import { useEffect } from "react";
 import api from "../../../libs/api";
 
-export const ChatPage = () => {
+export const ChatPage = ({ currentConversation, onConversationCreated }) => {
   const [chatHistory, setChatHistory] = useState([]);
-  const [currentConversation, setCurrentConversation] = useState({
-    ConversationModelID: 1,
-  });
   const { infoUser } = useAuth();
   const chatContainerRef = useRef();
 
   useEffect(() => {
     const fetchMessages = async () => {
+      if (!currentConversation || !currentConversation.ConversationModelID) {
+        setChatHistory([]);
+        return;
+      }
       try {
         const res = await api.get(
           `/messageModel/conversation/${currentConversation.ConversationModelID}`
@@ -51,11 +50,9 @@ export const ChatPage = () => {
   const generateResponse = async (history) => {
     try {
       if (!history || history.length === 0) return;
-
       const userMsg = history[history.length - 1];
       if (!userMsg || !userMsg.text) return;
 
-      // Thêm loading state
       setChatHistory((prev) => [
         ...prev,
         {
@@ -66,25 +63,29 @@ export const ChatPage = () => {
         },
       ]);
 
-      // Lưu tin nhắn user
       await api.post("/messageModel/create", {
-        UserID: infoUser.UserID,
+        UserID: infoUser?.UserID || null,
         ModelID: null,
-        ConversationModelID: currentConversation.ConversationModelID,
+        ConversationModelID: currentConversation?.ConversationModelID || null,
         Content: userMsg.text,
         MessageType: userMsg.messageType || "text",
       });
 
-      // Gọi API để nhận phản hồi
       const res = await api.post("/messageModel/reply", {
-        ConversationModelID: currentConversation.ConversationModelID,
-        History: history.filter((msg) => msg.text !== "Hãy chờ chúng tôi 1 lát..."),
+        ConversationModelID: currentConversation?.ConversationModelID || null,
+        History: history,
       });
 
       if (res.code === 200) {
-        // Xóa message loading và thêm response
+        if (res.conversationId && onConversationCreated) {
+          onConversationCreated({
+            ConversationModelID: res.conversationId,
+            Name: currentConversation?.Name || null,
+          });
+        }
+
         setChatHistory((prev) => [
-          ...prev.filter((msg) => msg.text !== "Hãy chờ chúng tôi 1 lát..."),
+          ...prev.filter((m) => m.text !== "Hãy chờ chúng tôi 1 lát..."),
           {
             role: "model",
             text: res.reply,
@@ -96,7 +97,7 @@ export const ChatPage = () => {
     } catch (err) {
       console.error("Error:", err);
       setChatHistory((prev) => [
-        ...prev.filter((msg) => msg.text !== "Hãy chờ chúng tôi 1 lát..."),
+        ...prev.filter((m) => m.text !== "Hãy chờ chúng tôi 1 lát..."),
         {
           role: "model",
           text: "Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại!",
@@ -156,3 +157,5 @@ export const ChatPage = () => {
     </div>
   );
 };
+
+export default ChatPage;

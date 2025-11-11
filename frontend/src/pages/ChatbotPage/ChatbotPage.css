@@ -2,11 +2,11 @@
   display: flex;
   flex-direction: column;
   background-color: rgb(244, 244, 244, 0.5);
-  height: 100%;       /* ✅ thay vì 100vh */
+  height: 100%;
+  width: 100%;
   flex: 1;
   overflow-x: hidden;
 }
-
 
 .chatbot-main {
   flex: 1;
@@ -14,7 +14,7 @@
   overflow-x: hidden;
   padding: 30px 20px;
   margin: 0 auto;
-  max-width: 100%;
+  width: 100%;
   box-sizing: border-box;
 }
 
@@ -155,5 +155,18 @@
   color:white;
 }
 
+
+.list-group-item.active {
+  background-color: #ebe9ff !important;
+  color: #6e59c6 !important;            
+  font-weight: 600;
+  border: none !important;
+}
+
+/* Khi hover vào item (kể cả khi chưa chọn) */
+.list-group-item:hover {
+  background-color: #f5f4ff;
+  transition: background-color 0.2s ease;
+}
 
 
