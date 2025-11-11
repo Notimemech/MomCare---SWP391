@@ -27,8 +27,11 @@ module.exports.detail = async (req, res) => {
 module.exports.create = async (req, res) => {
   try {
     if (!req.body.Name) return res.json({ code: 400, message: "Thiếu Name!" });
-    await ConversationModel.createConversation(req.body);
-    return res.json({ code: 200, message: "Thêm thành công!" });
+    const newId = await ConversationModel.createConversation({
+      Name: req.body.Name,
+      CreateAt: new Date(),
+    });
+    return res.json({ code: 200, message: "Thêm thành công!", data: { ConversationModelID: newId, Name: req.body.Name } });
   } catch (err) {
     console.error(err);
     return res.json({ code: 400, message: "Thêm thất bại!" });
@@ -54,5 +57,107 @@ module.exports.delete = async (req, res) => {
   } catch (err) {
     console.error(err);
     return res.json({ code: 400, message: "Xóa thất bại!" });
+  }
+};
+
+// Tạo tiêu đề ngắn từ tin nhắn (dùng Gemini)
+async function generateTitleFromFirstMessage(firstUserMessage) {
+  try {
+    const prompt = [
+      {
+        role: "user",
+        parts: [
+          {
+            text: `Từ câu sau, hãy gợi ý một tiêu đề ngắn (3-6 từ) phù hợp cho cuộc trò chuyện: "${firstUserMessage}". Trả lại chỉ 1 dòng tiêu đề, bằng tiếng Việt.`
+          }
+        ]
+      }
+    ];
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      contents: prompt,
+    });
+    const raw = response?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    // Lấy một dòng đầu, trim
+    return raw.split("\n")[0].trim().slice(0, 200);
+  } catch (err) {
+    console.error("Title generation error:", err);
+    return null;
+  }
+}
+
+module.exports.reply = async (req, res) => {
+  try {
+    const { ConversationModelID, History } = req.body;
+
+    // đảm bảo History hợp lệ
+    const history = Array.isArray(History) ? History : [];
+
+    // Nếu client không gửi ConversationModelID hoặc conversation không tồn tại -> tạo mới
+    let conversationId = ConversationModelID;
+    if (!conversationId) {
+      // tạo conversation tạm thời với tên placeholder
+      const createdId = await ConversationModel.createConversation({
+        Name: "Cuộc trò chuyện mới",
+        CreateAt: new Date(),
+      });
+      conversationId = createdId;
+    } else {
+      const conversation = await ConversationModel.getConversationById(conversationId);
+      if (!conversation) {
+        const createdId = await ConversationModel.createConversation({
+          Name: "Cuộc trò chuyện mới",
+          CreateAt: new Date(),
+        });
+        conversationId = createdId;
+      }
+    }
+
+    // Context mặc định
+    const defaultContext = `
+    Bạn là MomCare 🤱 — một trợ lý chăm sóc sức khỏe mẹ và bé, lịch sự, ấm áp và khoa học.
+    Trả lời bằng tiếng Việt tự nhiên, ngắn gọn (dưới 5 câu).
+    Nếu người dùng hỏi ngoài chủ đề mẹ và bé, hãy lịch sự từ chối.
+    `;
+
+    // Gọi Gemini để tạo phản hồi
+    const aiResponse = await generateGeminiReply(history, defaultContext);
+
+    if (!aiResponse || aiResponse.trim() === "") {
+      return res.status(500).json({ code: 500, message: "Gemini không trả phản hồi hợp lệ!" });
+    }
+
+    // Lưu phản hồi AI vào DB
+    await MessageModel.createMessage({
+      UserID: null,
+      ModelID: 1,
+      ConversationModelID: conversationId,
+      Content: aiResponse,
+      MessageType: "text",
+      TimeStamp: new Date(),
+    });
+
+    // Nếu conversation vừa mới được tạo (hoặc tên là placeholder), sinh tiêu đề dựa trên tin nhắn đầu tiên (nếu có)
+    if (history.length > 0) {
+      const firstUser = history.find(h => h.role === "user") || history[0];
+      if (firstUser && firstUser.text) {
+        const title = await generateTitleFromFirstMessage(firstUser.text);
+        if (title) {
+          try {
+            await ConversationModel.updateConversation(conversationId, { Name: title });
+          } catch (e) {
+            console.error("Update conversation name failed:", e);
+          }
+        }
+      }
+    }
+
+    return res.json({ code: 200, reply: aiResponse, conversationId });
+  } catch (err) {
+    console.error("Error:", err);
+    return res.status(500).json({
+      code: 500,
+      message: "Lỗi khi xử lý tin nhắn!",
+    });
   }
 };

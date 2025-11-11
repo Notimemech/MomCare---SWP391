@@ -1,15 +1,46 @@
 import { NavLink } from "react-router-dom";
-import { LuPanelRight, LuPanelLeft, LuSquarePen } from "react-icons/lu";
+import { LuPanelRight, LuSquarePen, LuTrash2 } from "react-icons/lu";
+import api from "../../../libs/api"; // ✅ import API
 
-export const SideMenu = ({ isCollapsed, setIsCollapsed }) => {
+export const SideMenu = ({
+  isCollapsed,
+  setIsCollapsed,
+  conversations = [],
+  onNewChat,
+  onSelectConversation,
+  selectedConversation,
+  fetchConversations,
+}) => {
   const handleToggle = () => setIsCollapsed(!isCollapsed);
+
+  const handleDeleteConversation = async (id) => {
+    if (!window.confirm("Bạn có chắc muốn xóa cuộc trò chuyện này không?"))
+      return;
+
+    try {
+      const res = await api.delete(`/conversationModel/delete/${id}`);
+
+      if (res.code === 200 || res.status === 200) {
+        alert("Đã xóa cuộc trò chuyện!");
+
+        if (typeof fetchConversations === "function") {
+          await fetchConversations();
+        } else {
+          window.location.reload();
+        }
+      } else {
+        alert("Không thể xóa, vui lòng thử lại.");
+      }
+    } catch (err) {
+      console.error("Xóa thất bại:", err);
+      alert("Đã xảy ra lỗi khi xóa cuộc trò chuyện!");
+    }
+  };
 
   return (
     <div
       className="d-flex flex-column vh-100 p-2 text-light transition-all"
-      style={{
-        width: "100%", // ✅ để parent ChatbotPage điều khiển width
-      }}
+      style={{ width: "100%" }}
     >
       {/* Header */}
       <div className="d-flex align-items-center justify-content-between mb-3 px-2">
@@ -40,13 +71,13 @@ export const SideMenu = ({ isCollapsed, setIsCollapsed }) => {
         </div>
       </div>
 
-      {/* New chat */}
       <div className="px-2 mb-3">
         <button
           className={`newchat-btn w-100 h-auto text-start fw-semibold`}
           title="Tạo cuộc trò chuyện mới"
+          onClick={onNewChat}
         >
-          <LuSquarePen /> {!isCollapsed && "New Chat"}
+          <LuSquarePen /> {!isCollapsed && "Tạo cuộc trò chuyện mới"}
         </button>
       </div>
 
@@ -55,24 +86,37 @@ export const SideMenu = ({ isCollapsed, setIsCollapsed }) => {
       {/* Danh sách */}
       <div className="flex-grow-1 overflow-auto">
         <div className="list-group list-group-flush">
-          {[
-            "Tích hợp SQL MomCare",
-            "Tạo chức năng tìm kiếm",
-            "Kết nối laptop làm màn hình phụ",
-            "Vẽ ERD hệ thống",
-            "Bài thuyết trình JMeter",
-          ].map((item, idx) => (
-            <button
-              key={idx}
-              type="button"
-              className="list-group-item list-group-item-action bg-transparent border-0 rounded-2 mb-1"
+          {conversations.map((conv) => (
+            <div
+              key={conv.ConversationModelID}
+              className={`d-flex align-items-center justify-content-between list-group-item bg-transparent border-0 rounded-2 mb-1 ${
+                selectedConversation?.ConversationModelID ===
+                conv.ConversationModelID
+                  ? "active"
+                  : ""
+              }`}
+              style={{ cursor: "pointer" }}
             >
-              {isCollapsed ? (
-                <i className="bi bi-chat-dots"></i>
-              ) : (
-                item
+              <div
+                className="flex-grow-1 text-truncate"
+                onClick={() => onSelectConversation(conv)}
+              >
+                {!isCollapsed &&
+                  (conv.Name || `Conversation ${conv.ConversationModelID}`)}
+              </div>
+
+              {!isCollapsed && (
+                <button
+                  className="btn btn-sm text-danger border-0 p-0"
+                  title="Xóa cuộc trò chuyện"
+                  onClick={() =>
+                    handleDeleteConversation(conv.ConversationModelID)
+                  }
+                >
+                  <LuTrash2 />
+                </button>
               )}
-            </button>
+            </div>
           ))}
         </div>
       </div>

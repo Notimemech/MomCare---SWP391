@@ -24,10 +24,14 @@ module.exports.createConversation = async (data) => {
   const result = await pool
     .request()
     .input("Name", sql.NVarChar(sql.MAX), data.Name)
-    .input("CreateAt", sql.DateTime, new Date())
-    .query(`INSERT INTO [ConversationModel] (Name, CreateAt)
-            VALUES (@Name, @CreateAt)`);
-  return result.rowsAffected;
+    .input("CreateAt", sql.DateTime, data.CreateAt || new Date())
+    .query(`
+      INSERT INTO [ConversationModel] (Name, CreateAt)
+      VALUES (@Name, @CreateAt);
+      SELECT SCOPE_IDENTITY() AS id;
+    `);
+  // Trả về id mới tạo
+  return result.recordset && result.recordset[0] ? result.recordset[0].id : null;
 };
 
 // Cập nhật ConversationModel
