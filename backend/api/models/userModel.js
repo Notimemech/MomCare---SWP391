@@ -45,7 +45,9 @@ module.exports.getUserByRole = async (Role) => {
   const result = await pool
     .request()
     .input("Role", sql.NVarChar(255), Role)
-    .query("SELECT * FROM [User] WHERE RoleID = (SELECT TOP 1 RoleID FROM Role WHERE RoleName = @Role) AND IsDelete = 0");
+    .query(
+      "SELECT * FROM [User] WHERE RoleID = (SELECT TOP 1 RoleID FROM Role WHERE RoleName = @Role) AND IsDelete = 0"
+    );
   return result.recordset[0] || null;
 };
 
@@ -180,4 +182,22 @@ module.exports.resetPassword = async (Email, Password) => {
 
   // Nếu có ít nhất 1 bản ghi => OTP hợp lệ
   return result.recordset;
+};
+
+// --- THÊM HÀM MỚI ---
+/**
+ * 🧩 Cập nhật trạng thái khóa tài khoản của người dùng
+ */
+module.exports.updateBanStatus = async (userId, banUntilDate) => {
+  const pool = await database.connect();
+  await pool
+    .request()
+    .input("UserID", sql.Int, userId)
+    .input("BannedUntil", sql.DateTime, banUntilDate) // banUntilDate có thể là NULL để gỡ khóa
+    .query(`
+      UPDATE [User] 
+      SET BannedUntil = @BannedUntil 
+      WHERE UserID = @UserID
+    `);
+  return { success: true };
 };

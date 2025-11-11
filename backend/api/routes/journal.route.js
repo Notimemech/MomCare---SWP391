@@ -5,8 +5,10 @@ const journalController = require("../controllers/journal.controller");
 //  Lấy danh sách journal theo user
 router.get("/:id", journalController.getJournalByUser);
 
-//  Tăng KickCount
+router.get("/detail/:id", journalController.getAllJournalByUser);
+
 router.post("/kick/:userId", journalController.increaseKickCount);
 
+router.put("/update/:userId", journalController.updateTodayJournal);
 
 module.exports = router;

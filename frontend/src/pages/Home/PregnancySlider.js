@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Slider from "react-slick";
 import { Container, Row, Col } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
@@ -329,11 +329,8 @@ const weeksData = [
   },
 ];
 
-const currentWeekOfMom = 20;
-
-export const PregnancySlider = ({ activeWeek: propWeek = currentWeekOfMom || 1 }) => {
+export const PregnancySlider = ({ propWeek }) => {
   const [activeWeek, setActiveWeek] = useState(propWeek);
-  const sliderRef = useRef(null);
 
   useEffect(() => {
     setActiveWeek(propWeek);
@@ -351,7 +348,7 @@ export const PregnancySlider = ({ activeWeek: propWeek = currentWeekOfMom || 1 }
     focusOnSelect: true,
     centerMode: true,
     arrows: true,
-    initialSlide: currentWeekOfMom - 1,
+    initialSlide: propWeek - 1,
   };
 
   return (
@@ -359,7 +356,7 @@ export const PregnancySlider = ({ activeWeek: propWeek = currentWeekOfMom || 1 }
       <h2 className="mb-4 fw-bold">40 Tuần Thai</h2>
 
       {/* Slider tuần */}
-      <Slider ref={sliderRef} {...settings}>
+      <Slider key={propWeek} {...settings}>
         {weeksData.map((item) => (
           <div
             key={item.week}

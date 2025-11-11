@@ -25,8 +25,8 @@ import { LayoutDefaultChat } from "./layouts/LayoutDefaultChat";
 import { GroupPage } from "./pages/Chat/GroupPage";
 import { GroupChat } from "./pages/Chat/components/GroupChat";
 import { ServicePage } from "./pages/Service/Service";
+import { JournalPage } from "./pages/Journal/JournalPage";
 import { VaccineScheduleCal } from "./pages/Service/VaccineScheduleCal";
-
 
 import { SearchResultsPage } from "./pages/Blog/SearchResults";
 import { TermOfUse } from "./pages/Policy/TermOfUse";
@@ -39,6 +39,7 @@ import CommentManagement from "./pages/Dashboard/components/CommentManagement";
 import ChatbotPage from "./pages/ChatbotPage/ChatbotPage";
 
 import { FetalKick } from "./pages/Service/FetalKick";
+import { AboutPage } from "./pages/About/AboutPage";
 
 function App() {
   return (
@@ -64,6 +65,7 @@ function App() {
             <Route path="/forum" element={<ForumList />} />
             <Route path="/forum/:id" element={<ForumDetail />} />
             <Route path="services" element={<ServicePage />} />
+            <Route path="about" element={<AboutPage />} />
 
             {/* --- PHẦN ROUTE ĐÃ GỘP TỪ 2 NHÁNH --- */}
             {/* Route từ nhánh dev */}
@@ -79,19 +81,22 @@ function App() {
             {/* Các route CẦN ĐĂNG NHẬP và dùng LayoutDefault */}
             <Route element={<ProtectedRoute />}>
               <Route path="profile" element={<ProfilePage />} />
+              <Route path="my-favorites" element={<FavoritePage />} />
+              <Route path="/journal" element={<JournalPage />} />
               <Route path="my-favorites" element={<FavoritePage />} /> {/* */}
               {/* Route Dashboard (cho Admin, cũng dùng LayoutDefault) */}
               <Route element={<ProtectedAdminRoute />}>
                 <Route path="dashboard" element={<DashboardPage />} /> {/* */}
-
                 {/* Thêm route cho trang Comment Management */}
-                <Route path="dashboard/comment" element={<CommentManagement />} />
+                <Route
+                  path="dashboard/comment"
+                  element={<CommentManagement />}
+                />
               </Route>
-
               <Route path="ovulation" element={<OvulationCal />} />
               <Route path="caldob" element={<EstimateDoB />} />
               <Route path="calweight" element={<EstimatedWeight />} />
-              <Route path="schedule" element={<VaccineScheduleCal />} />
+              <Route path="schedule" element={<VaccineScheduleCal />} />z
             </Route>
           </Route>
 

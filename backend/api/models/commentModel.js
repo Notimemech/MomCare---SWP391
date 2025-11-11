@@ -1,10 +1,8 @@
-// models/commentModel.js
 const sql = require("mssql");
 const database = require("../config/database");
 
 /**
  * 🧩 Lấy danh sách comment (bao gồm cả reply)
- * SỬA ĐỔI: Thêm cột Image
  */
 module.exports.getCommentsByContentId = async (contentId) => {
   const pool = await database.connect();
@@ -18,7 +16,7 @@ module.exports.getCommentsByContentId = async (contentId) => {
         cm.ParentCommentID,
         cm.Content, 
         cm.CreatedAt,
-        cm.Image, -- <-- THÊM CỘT NÀY
+        cm.Image,
         u.Username, 
         u.Avatar
       FROM Comment cm
@@ -67,14 +65,13 @@ module.exports.getCommentById = async (commentId) => {
 
 /**
  * 🧩 Thêm comment mới (bao gồm cả reply)
- * SỬA ĐỔI: Thêm imageUrl
  */
 module.exports.addComment = async (
   contentId,
   userId,
   content,
   parentId = null,
-  imageUrl = null // <-- THÊM THAM SỐ MỚI
+  imageUrl = null
 ) => {
   const pool = await database.connect();
 
@@ -84,11 +81,11 @@ module.exports.addComment = async (
     .input("UserID", sql.Int, userId)
     .input("Content", sql.NVarChar(sql.MAX), content)
     .input("ParentCommentID", sql.Int, parentId)
-    .input("Image", sql.NVarChar(sql.MAX), imageUrl) // <-- THÊM INPUT
+    .input("Image", sql.NVarChar(sql.MAX), imageUrl)
     .query(`
       INSERT INTO Comment (ContentID, UserID, Content, ParentCommentID, Image)
       VALUES (@ContentID, @UserID, @Content, @ParentCommentID, @Image)
-    `); // <-- THÊM CỘT IMAGE
+    `);
 
   return { success: true };
 };
@@ -113,6 +110,7 @@ module.exports.reportComment = async (commentId, userId, reason = null) => {
 
 /**
  * 🧩 Lấy danh sách report (dành cho admin)
+ * (*** PHẦN QUAN TRỌNG CẦN CẬP NHẬT LÀ Ở ĐÂY ***)
  */
 module.exports.getCommentReports = async () => {
   const pool = await database.connect();
@@ -129,13 +127,18 @@ module.exports.getCommentReports = async () => {
     c.Content AS CommentContent,
     c.Image AS CommentImage,
     c.ContentID,
-    c.IsDelete
+    c.IsDelete,
+    
+    -- --- ĐẢM BẢO BẠN CÓ 2 DÒNG NÀY ---
+    c.UserID AS CommenterID,
+    (SELECT Username FROM [User] WHERE UserID = c.UserID) AS CommenterUsername
+    -- --- KẾT THÚC ---
+
   FROM CommentReport r
   INNER JOIN [User] u ON r.UserID = u.UserID
   LEFT JOIN Comment c ON r.CommentID = c.CommentID
   ORDER BY r.ReportDate DESC
 `);
-
 
   return result.recordset;
 };
@@ -169,6 +172,29 @@ module.exports.softDeleteComment = async (commentId) => {
     .input("CommentID", sql.Int, commentId).query(`
       UPDATE Comment 
       SET IsDelete = 1 
+      WHERE CommentID = @CommentID
+    `);
+
+  return { success: true };
+};
+
+/**
+ * 🧩 Cập nhật nội dung/ảnh của bình luận
+ */
+module.exports.updateComment = async (commentId, content, imageUrl = null) => {
+  const pool = await database.connect();
+
+  await pool
+    .request()
+    .input("CommentID", sql.Int, commentId)
+    .input("Content", sql.NVarChar(sql.MAX), content)
+    .input("Image", sql.NVarChar(sql.MAX), imageUrl)
+    .query(`
+      UPDATE Comment 
+      SET 
+        Content = @Content, 
+        Image = @Image,
+        UpdatedAt = GETDATE() -- Bạn có thể bỏ qua dòng này nếu không có cột UpdatedAt
       WHERE CommentID = @CommentID
     `);
 

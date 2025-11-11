@@ -24,6 +24,14 @@ router.delete(
   commentController.deleteComment
 );
 
+// --- THÊM MỚI: Cập nhật bình luận ---
+// (Yêu cầu đăng nhập - logic quyền đã ở trong controller)
+router.patch(
+  "/:contentId/comments/:commentId",
+  authMiddleware,
+  commentController.update
+);
+
 // --- CÁC ROUTE DÀNH CHO ADMIN ---
 
 // Lấy danh sách báo cáo (Yêu cầu Admin)
@@ -43,4 +51,3 @@ router.patch(
 );
 
 module.exports = router;
-

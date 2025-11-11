@@ -21,9 +21,11 @@ export const VaccineScheduleList = () => {
   const fetchVaccines = async () => {
     try {
       const res = await api.get("/vaccines?sort=asc");
+      const dataFinal = res.data.filter(v => !v.IsDelete);
+      console.log(dataFinal);
 
       if (res?.code === 200) {
-        setVaccines(res.data || []);
+        setVaccines(dataFinal);
       }
     } catch (error) {
       toast.error("Không thể tải dữ liệu vaccine!");
@@ -96,22 +98,22 @@ export const VaccineScheduleList = () => {
       return;
     }
 
-    if (isMom && (formData.AgeInWeeks < 1 || formData.AgeInWeeks > 42)) {
+    if (isMom && (formData.AgeInWeeks < 0 || formData.AgeInWeeks > 42)) {
       toast.error("Tuần thai không hợp lệ");
       return;
     }
 
-    if (!isMom && (formData.AgeInMonths < 1 || formData.AgeInMonths > 60)) {
+    if (!isMom && (formData.AgeInMonths < 0 || formData.AgeInMonths > 60)) {
       toast.error("Tháng tuổi không hợp lệ");
       return;
     }
 
-    if (isMom && (formData.SuggestedDateDays < 1 || formData.SuggestedDateDays > 294)) {
+    if (isMom && (formData.SuggestedDateDays < 0 || formData.SuggestedDateDays > 294)) {
       toast.error("Ngày tiêm đề xuất cho mẹ không hợp lệ");
       return;
     }
 
-    if (!isMom && (formData.SuggestedDateDays < 1 || formData.SuggestedDateDays > 1826)) {
+    if (!isMom && (formData.SuggestedDateDays < 0 || formData.SuggestedDateDays > 1826)) {
       toast.error("Ngày tiêm đề xuất cho bé không hợp lệ");
       return;
     }

@@ -3,13 +3,18 @@ const router = express.Router();
 
 const controller = require("../controllers/user.controller");
 
+// --- THÊM IMPORT MIDDLEWARE ---
+const authMiddleware = require("../middleware/auth");
+const checkRole = require("../middleware/role");
+// -----------------------------
+
 router.get("/", controller.index);
 
 router.get("/detail/:UserID", controller.detail);
 
 router.post("/login", controller.login);
 
-router.post("/google-login", controller.googleLogin );
+router.post("/google-login", controller.googleLogin);
 
 router.post("/register", controller.register);
 
@@ -26,5 +31,16 @@ router.put("/updateinfor/:UserID", controller.updateinfor);
 router.put("/updaterole/:UserID", controller.updaterole);
 
 router.delete("/delete/:UserID", controller.delete);
+
+// --- THÊM ROUTE MỚI ĐỂ KHÓA USER ---
+// [PATCH] /api/users/ban/:UserID
+// Yêu cầu đăng nhập VÀ phải là Admin
+router.patch(
+  "/ban/:UserID",
+  authMiddleware,
+  checkRole("Admin"), // Đảm bảo bạn có middleware checkRole
+  controller.banUser
+);
+// --- KẾT THÚC THÊM ROUTE MỚI ---
 
 module.exports = router;

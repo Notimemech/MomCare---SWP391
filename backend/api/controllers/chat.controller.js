@@ -24,19 +24,6 @@ module.exports.getConversationByUserId = async (req, res) => {
   }
 };
 
-// Lấy danh sách thành viên trong đoạn chat
-// [GET] /api/chat/members/:conversationId
-module.exports.getMembers = async (req, res) => {
-  try {
-    const { conversationId } = req.params;
-    const members = await memberModel.getMembersByConversation(conversationId);
-    res.json({ code: "success", data: members });
-  } catch (error) {
-    console.error("getMembers:", error);
-    res.status(500).json({ code: "error", message: "Lỗi lấy danh sách thành viên!" });
-  }
-};
-
 // Lấy danh sách tất cả Mom trong hệ thống
 // [GET] /api/chat/mom
 module.exports.getAllMomWithMessages = async (req, res) => {
@@ -117,7 +104,7 @@ module.exports.updateGroup = async (req, res) => {
   }
 };
 
-// Xóa chat
+// Xóa nhóm chat
 // [DELETE] /api/chat/group/:groupId
 module.exports.deleteGroup = async (req, res) => {
   try {

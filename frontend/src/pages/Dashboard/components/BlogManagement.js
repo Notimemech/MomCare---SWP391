@@ -17,6 +17,7 @@ const BlogManagement = () => {
   const [showDeleted, setShowDeleted] = useState(false);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState("all");
 
   // thêm state điều khiển form
   const [showForm, setShowForm] = useState(false);
@@ -24,7 +25,7 @@ const BlogManagement = () => {
   // Lấy danh sách blog
   const fetchBlogs = async () => {
     try {
-      const res = await api.get("/blog");
+      const res = await api.get(`/blog?deleted=${showDeleted}`);
       let list = res.data?.data || res.data || [];
       list = list.sort((a, b) => a.ContentID - b.ContentID);
       setBlogs(list);
@@ -48,7 +49,7 @@ const BlogManagement = () => {
   useEffect(() => {
     fetchBlogs();
     fetchCategories();
-  }, []);
+  }, [showDeleted]);
 
   // Xử lý upload ảnh
   const handleUploadImage = (e) => {
@@ -63,20 +64,28 @@ const BlogManagement = () => {
       if (!newBlog.Title.trim()) return toast.error("Vui lòng nhập tiêu đề!");
       if (!newBlog.CategoryID) return toast.error("Vui lòng chọn danh mục!");
 
-      const uploadData = new FormData();
-      uploadData.append("file", file);
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
-        method: "POST",
-        body: uploadData,
-      });
+      let imageUrl = newBlog.Image;
 
-      const data = await response.json();
+      if (file) {
+        const uploadData = new FormData();
+        uploadData.append("file", file);
+        const response = await fetch(
+          `${process.env.REACT_APP_API_URL}/upload`,
+          {
+            method: "POST",
+            body: uploadData,
+          }
+        );
+
+        const data = await response.json();
+        imageUrl = data.location;
+      }
 
       const payload = {
         Title: newBlog.Title.trim(),
         Description: newBlog.Description?.trim() || "",
         CategoryID: parseInt(newBlog.CategoryID, 10),
-        Image: `${data.location}`,
+        Image: imageUrl,
       };
 
       if (editingBlog) {
@@ -123,11 +132,13 @@ const BlogManagement = () => {
   };
 
   // Lọc bài viết
-  const filteredBlogs = blogs.filter(
-    (b) =>
-      b.Title?.toLowerCase().includes(search.toLowerCase()) &&
-      (showDeleted ? b.IsDelete : !b.IsDelete)
-  );
+  const filteredBlogs = blogs.filter((b) => {
+    const matchesSearch = b.Title?.toLowerCase().includes(search.toLowerCase());
+    const matchesDeleted = showDeleted ? b.IsDelete : !b.IsDelete;
+    const matchesCategory =
+      selectedCategory === "all" || b.CategoryID === parseInt(selectedCategory);
+    return matchesSearch && matchesDeleted && matchesCategory;
+  });
 
   const getCategoryName = (id) => {
     const cat = categories.find((c) => c.CategoryID === id);
@@ -138,18 +149,31 @@ const BlogManagement = () => {
     <div className="table-responsive scrollbar mt-4">
       {/* Thanh tìm kiếm + nút thêm */}
       <div className="d-flex justify-content-between align-items-center mb-3 px-2">
-        <div
-          className="position-relative search-wrapper"
-          style={{ width: 280 }}
-        >
-          <LuSearch className="position-absolute top-50 translate-middle-y ms-3 text-gray-400" />
-          <input
-            type="text"
-            className="form-control ps-5 py-2 rounded-pill"
-            placeholder="Tìm bài viết..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        <div className="d-flex align-items-center gap-2">
+          <div className="position-relative" style={{ width: 280 }}>
+            <LuSearch className="position-absolute top-50 translate-middle-y ms-3 text-gray-400" />
+            <input
+              type="text"
+              className="form-control ps-5 py-2 rounded-pill"
+              placeholder="Tìm bài viết..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <select
+            className="form-select rounded-pill"
+            style={{ width: 200 }}
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+          >
+            <option value="all">Tất cả</option>
+            {categories.map((cat) => (
+              <option key={cat.CategoryID} value={cat.CategoryID}>
+                {cat.Title}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="d-flex gap-2">

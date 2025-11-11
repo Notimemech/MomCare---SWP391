@@ -33,3 +33,15 @@ exports.getProfilesByUser = async (req, res) => {
     res.status(500).json({ message: "Lỗi khi truy vấn dữ liệu", error: err.message });
   }
 };
+
+//  Lấy danh sách tất cả các lần nhập (các hồ sơ)
+exports.getLatestProfile = async (req, res) => {
+  try {
+    const userId = req.params.userId;
+    const latestProfile = await profileModel.getLatestProfile(userId);
+    res.status(200).json(latestProfile);
+  } catch (err) {
+    console.error(" Lỗi khi lấy profile", err);
+    res.status(500).json({ message: "Lỗi khi truy vấn dữ liệu", error: err.message });
+  }
+};

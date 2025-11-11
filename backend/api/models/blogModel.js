@@ -7,39 +7,46 @@ const database = require("../config/database");
 module.exports.getBlogsFiltered = async (
   category = "all",
   sort = "desc",
-  keyword = ""
+  keyword = "",
+  includeDeleted = false // thêm tham số này
 ) => {
   const pool = await database.connect();
   const request = pool.request();
 
   let query = `
-    SELECT 
-      c.ContentID, 
-      c.Title, 
-      c.Description, 
-      c.Image, 
-      c.CreatedAt,
-      c.Type,
-      cat.CategoryID,
-      cat.Title AS CategoryName
-    FROM Content c
-    INNER JOIN Category cat ON c.CategoryID = cat.CategoryID
-    WHERE c.IsDelete = 0 AND c.IsActive = 1
-  `;
+  SELECT 
+    c.ContentID, 
+    c.Title, 
+    c.Description, 
+    c.Image, 
+    c.CreatedAt,
+    c.Type,
+    c.IsDelete,     --  thêm dòng này
+    cat.CategoryID,
+    cat.Title AS CategoryName
+  FROM Content c
+  INNER JOIN Category cat ON c.CategoryID = cat.CategoryID
+  WHERE c.IsActive = 1
+`;
 
-  // Nếu có category cụ thể
+  // Kiểm tra xem có lấy cả bài đã xóa không
+  if (!includeDeleted) {
+    query += " AND c.IsDelete = 0 ";
+  }
+
+  // Lọc theo category nếu có
   if (category && category !== "all") {
     query += ` AND c.CategoryID = @category `;
     request.input("category", sql.Int, parseInt(category, 10));
   }
 
-  // Thêm logic tìm kiếm
+  // Tìm kiếm theo keyword
   if (keyword && keyword.trim() !== "") {
-    query += ` AND c.Title LIKE @keyword `; // Tìm kiếm theo Tiêu đề
-    request.input("keyword", sql.NVarChar, `%${keyword}%`); // %keyword%
+    query += ` AND c.Title LIKE @keyword `;
+    request.input("keyword", sql.NVarChar, `%${keyword}%`);
   }
 
-  // Sắp xếp theo tham số sort
+  // Sắp xếp
   const order = sort === "asc" ? "ASC" : "DESC";
   query += ` ORDER BY c.ContentID ${order}`;
 
@@ -77,16 +84,14 @@ module.exports.getBlogById = async (id) => {
   const result = await pool.request().input("ContentID", sql.Int, id).query(`
       SELECT 
         c.ContentID, 
+        c.CategoryID, 
         c.Title, 
         c.Description, 
         c.CreatedAt,
         c.Image,
-        cat.Title AS CategoryName,
-        u.Username AS Author, 
-        u.Avatar
+        cat.Title AS CategoryName
       FROM Content c
       INNER JOIN Category cat ON c.CategoryID = cat.CategoryID
-      LEFT JOIN [User] u ON u.UserID = 1 -- giả định admin viết bài
       WHERE c.ContentID = @ContentID AND c.IsDelete = 0 AND c.IsActive = 1
       
     `);
