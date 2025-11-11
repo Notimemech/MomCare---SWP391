@@ -337,7 +337,7 @@ sup {
 
 a {
   color: #565acf;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 a:hover {
@@ -23184,7 +23184,7 @@ button.button-logingg {
 .side-wrapper {
   position: relative;
   top: 150px;
-  flex: 0 0 15%;
+  flex: 0 0 18%;
   transition: all 0.3s ease-in-out;
   width: 300px;
 }
@@ -23517,6 +23517,9 @@ button.button-logingg {
   height: auto;
 }
 
+.page-link {
+  cursor: pointer;
+}
 .page-item.disabled .page-link {
   cursor: default;
   opacity: 0.5;
@@ -24067,6 +24070,10 @@ button.button-logingg {
   font-size: 14.5px;
   color: #555;
   line-height: 1.6;
+}
+
+.chatbot{
+  z-index: 1000;
 }
 
 /* Căn trái tiêu đề và danh mục */

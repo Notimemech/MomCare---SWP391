@@ -11,6 +11,14 @@ module.exports.getAllUsers = async () => {
   return result.recordset;
 };
 
+module.exports.getAllActiveUsers = async () => {
+  const pool = await database.connect();
+  const result = await pool
+    .request()
+    .query("SELECT * FROM [User] WHERE IsActive = 1 AND  IsDelete = 0");
+  return result.recordset;
+};
+
 // Lấy chi tiết User theo ID
 module.exports.getUserById = async (UserID) => {
   const pool = await database.connect();
@@ -136,8 +144,7 @@ module.exports.saveOTP = async (data) => {
   const result = await pool
     .request()
     .input("UserID", sql.Int, data.UserID)
-    .input("Code", sql.NVarChar(10), data.Code)
-    .query(`
+    .input("Code", sql.NVarChar(10), data.Code).query(`
       INSERT INTO OTP (UserID, Code) VALUES (@UserID, @Code)
     `);
   return result.rowsAffected;
@@ -150,8 +157,7 @@ module.exports.checkOTP = async (email, otpCode) => {
   const result = await pool
     .request()
     .input("Email", sql.NVarChar(255), email)
-    .input("OTPCode", sql.NVarChar(10), otpCode)
-    .query(`
+    .input("OTPCode", sql.NVarChar(10), otpCode).query(`
       SELECT * FROM OTP WHERE UserID = (SELECT UserID FROM [User] WHERE Email = @Email) AND Code = @OTPCode AND IsUsed = 0 AND ExpiredAt > GETDATE()
     `);
 
@@ -169,8 +175,7 @@ module.exports.resetPassword = async (Email, Password) => {
   const result = await pool
     .request()
     .input("Email", sql.NVarChar(255), Email)
-    .input("Password", sql.NVarChar(255), hashedPassword)
-    .query(`
+    .input("Password", sql.NVarChar(255), hashedPassword).query(`
         UPDATE [User]
         SET Password = @Password
         WHERE Email = @Email
