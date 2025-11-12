@@ -6,16 +6,44 @@ import ChatMessage from "./components/ChatMessage";
 import { LuBot, LuX } from "react-icons/lu";
 import { GoogleGenAI } from "@google/genai";
 import { useAuth } from "../../hooks/useAuth";
-import { marked } from "marked"; // ✅ Import marked
 
 const apiKey = process.env.REACT_APP_GEMINI_API_KEY;
 const ai = new GoogleGenAI({ apiKey: apiKey });
 
-// ✅ Configure marked
-marked.setOptions({
-  breaks: true, // Convert \n to <br>
-  gfm: true, // GitHub Flavored Markdown
-});
+// ✅ System Instruction cho Chatbot Popup
+const SYSTEM_INSTRUCTION = `
+Bạn là MomCare Assistant - trợ lý tư vấn chung về sức khỏe mẹ và bé.
+
+**GIỚI HẠN:**
+- Bạn KHÔNG có quyền truy cập thông tin cá nhân của người dùng
+- Bạn KHÔNG có quyền truy cập dữ liệu trong database (nhật ký thai kỳ, thông tin con, lịch tiêm chủng cá nhân)
+- Bạn chỉ trả lời các câu hỏi chung về y tế, sức khỏe
+
+**KHI GẶP CÂU HỎI CÁ NHÂN:**
+Nếu người dùng hỏi về:
+- Thông tin thai kỳ của họ (tuần thai, ngày dự sinh, cân nặng...)
+- Nhật ký sức khỏe cá nhân
+- Thông tin con của họ
+- Lịch tiêm chủng cá nhân
+- Bất kỳ dữ liệu cá nhân nào
+
+Hãy trả lời theo format:
+"💡 Để được tư vấn cá nhân hóa dựa trên thông tin thai kỳ và nhật ký sức khỏe của bạn, vui lòng:
+
+1. Đăng nhập vào hệ thống
+2. Truy cập **Trang Chat Đầy Đủ** (nút ở dưới)
+3. Tôi sẽ phân tích dữ liệu của bạn và tư vấn chính xác hơn!
+
+Tại đây, tôi chỉ có thể trả lời các câu hỏi chung về sức khỏe mẹ và bé."
+
+**CÁCH TRẢ LỜI:**
+- Ngắn gọn (2-4 câu)
+- Thân thiện, ấm áp
+- Dùng emoji phù hợp
+- Luôn khuyến khích đăng nhập nếu cần tư vấn sâu
+
+Trả lời bằng tiếng Việt.
+`;
 
 export const Chatbot = () => {
   const [chatHistory, setChatHistory] = useState([]);
@@ -29,36 +57,25 @@ export const Chatbot = () => {
 
   function formatAIResponse(text) {
     if (!text) return "";
-    
-    // ✅ Cải thiện format với nhiều quy tắc hơn
+
     return text
-      // Xử lý bold text: **text** -> <strong>text</strong>
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      
-      // Xử lý italic: *text* -> <em>text</em>
       .replace(/\*(.+?)\*/g, "<em>$1</em>")
-      
-      // Xử lý heading: ### Heading -> <h3>Heading</h3>
       .replace(/^### (.+)$/gm, "<h3>$1</h3>")
       .replace(/^## (.+)$/gm, "<h2>$1</h2>")
       .replace(/^# (.+)$/gm, "<h1>$1</h1>")
-      
-      // Xử lý bullet points: - item -> • item
       .replace(/^- (.+)$/gm, "• $1")
-      
-      // Xử lý numbered list: 1. item -> 1. item (giữ nguyên)
       .replace(/^(\d+)\. /gm, "$1. ")
-      
-      // Xử lý code inline: `code` -> <code>code</code>
       .replace(/`(.+?)`/g, "<code>$1</code>")
-      
-      // Xử lý line breaks: nhiều \n -> <br/>
       .replace(/\n\n+/g, "<br/><br/>")
       .replace(/\n/g, "<br/>")
-      
       .trim();
   }
 
+  // ✅ Utility: Sleep function cho retry
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // ✅ Generate response với RETRY + FALLBACK
   const generateBotResponse = async (history) => {
     const updateHistory = (text) => {
       setChatHistory((prev) => [
@@ -67,24 +84,74 @@ export const Chatbot = () => {
       ]);
     };
 
-    history = history.map(({ role, text }) => ({ role, parts: [{ text }] }));
+    // ✅ Danh sách models fallback
+    const models = [
+      "gemini-2.5-flash",     // Nhanh nhất
+      "gemini-2.5-pro",    // Fallback 1      // Fallback 2
+    ];
 
-    try {
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: history,
-      });
+    const retries = 3;
+    let lastError = null;
 
-      const rawText =
-        response?.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "Không có phản hồi từ AI!";
+    // ✅ Thêm system instruction vào đầu
+    const fullHistory = [
+      {
+        role: "user",
+        parts: [{ text: SYSTEM_INSTRUCTION }],
+      },
+      ...history.map(({ role, text }) => ({ role, parts: [{ text }] })),
+    ];
 
-      const apiResponseText = formatAIResponse(rawText);
-      updateHistory(apiResponseText);
-    } catch (error) {
-      console.error("Something wrong happened", error);
-      updateHistory("Hiện tại hệ thống đang có vấn đề, xin hãy quay lại sau!");
+    // ✅ Thử từng model
+    for (let modelIndex = 0; modelIndex < models.length; modelIndex++) {
+      const modelName = models[modelIndex];
+
+      // ✅ Retry cho mỗi model
+      for (let attempt = 0; attempt < retries; attempt++) {
+        try {
+          console.log(
+            `🔄 Thử model: ${modelName} (lần ${attempt + 1}/${retries})`
+          );
+
+          const response = await ai.models.generateContent({
+            model: modelName,
+            contents: fullHistory,
+          });
+
+          const rawText =
+            response?.candidates?.[0]?.content?.parts?.[0]?.text ||
+            "Không có phản hồi từ AI!";
+
+          const apiResponseText = formatAIResponse(rawText);
+          console.log(`✅ Thành công với model: ${modelName}`);
+          updateHistory(apiResponseText);
+          return; // ✅ Thành công, thoát hàm
+        } catch (error) {
+          lastError = error;
+          console.error(
+            `❌ Lỗi với ${modelName} (lần ${attempt + 1}):`,
+            error.message
+          );
+
+          // ✅ Nếu lỗi 503 hoặc 429, retry
+          if (error.status === 503 || error.status === 429) {
+            const waitTime = Math.min(1000 * Math.pow(2, attempt), 8000);
+            console.log(`⏳ Đợi ${waitTime}ms trước khi thử lại...`);
+            await sleep(waitTime);
+            continue; // Retry với model hiện tại
+          }
+
+          // ✅ Lỗi khác, chuyển sang model tiếp theo
+          break;
+        }
+      }
     }
+
+    // ✅ Nếu tất cả models đều fail
+    console.error("❌ Tất cả models đều thất bại:", lastError);
+    updateHistory(
+      "Xin lỗi, hệ thống AI đang quá tải. Vui lòng thử lại sau ít phút! 🙏"
+    );
   };
 
   useEffect(() => {
@@ -133,23 +200,20 @@ export const Chatbot = () => {
     <div
       className={`container ${showChat ? "show-chatbot" : ""} chatbot-windows`}
     >
-      {/* ✅ Toggle Button - Icon LuBot */}
       <button
         onClick={() => setShowChat((prev) => !prev)}
         id="chatbot-toggler"
         className="chatbot-toggler-btn"
       >
         <span className={showChat ? "hide-icon" : ""}>
-          <LuBot /> {/* ✅ Đổi thành LuBot */}
+          <LuBot />
         </span>
         <span className={showChat ? "" : "hide-icon"}>
           <LuX />
         </span>
       </button>
 
-      {/* Chat Popup */}
       <div className="chat-popup">
-        {/* Chat Header */}
         <div className="chat-header">
           <div className="header-info">
             <ChatbotIcon />
@@ -164,7 +228,6 @@ export const Chatbot = () => {
           </div>
         </div>
 
-        {/* Chat Body */}
         <div ref={chatBodyRef} className="chat-body">
           <div className="message bot-message">
             <ChatbotIcon />
@@ -179,6 +242,22 @@ export const Chatbot = () => {
                   phí. Đăng nhập để trải nghiệm đầy đủ!
                 </p>
               )}
+              <p
+                className="info-text"
+                style={{
+                  fontSize: "0.85em",
+                  color: "#666",
+                  marginTop: "8px",
+                  padding: "8px",
+                  backgroundColor: "#f0f7ff",
+                  borderLeft: "3px solid #565acf",
+                  borderRadius: "4px",
+                }}
+              >
+                💡 <strong>Lưu ý:</strong> Để được tư vấn cá nhân hóa dựa trên
+                thông tin thai kỳ và nhật ký của bạn, vui lòng sử dụng{" "}
+                <strong>Trang Chat Đầy Đủ</strong> ở dưới.
+              </p>
             </div>
           </div>
 
@@ -187,15 +266,14 @@ export const Chatbot = () => {
           ))}
         </div>
 
-        {/* Chat Footer */}
         <div className="chat-footer">
           <button
             className="goto-chatbot-btn"
             onClick={() => navigate("/chatbot")}
-            title="Mở trang chat đầy đủ"
+            title="Mở trang chat đầy đủ với tư vấn cá nhân hóa"
           >
-            <LuBot /> {/* ✅ Đổi thành LuBot */}
-            <span>Mở trang chat đầy đủ</span>
+            <LuBot />
+            <span>Trang Chat Đầy Đủ</span>
           </button>
 
           <ChatForm

@@ -19,6 +19,10 @@ export const ChatMessage = ({ chat, timeString }) => {
         );
       case 'text':
       default:
+        // ✅ Nếu là AI response, render HTML; nếu là user, giữ nguyên text
+        if (chat.role === "model") {
+          return <span dangerouslySetInnerHTML={{ __html: chat.text }} />;
+        }
         return chat.text;
     }
   };

@@ -117,7 +117,7 @@ export const Header = () => {
                     <NavLink to="/chat">Tư vấn</NavLink>
                   </li>
                   <li>
-                    <NavLink to="/chatbot">AI Assitant</NavLink>
+                    <NavLink to="/chatbot">Trợ Lý AI</NavLink>
                   </li>
                   {isAdmin ? (
                     <>

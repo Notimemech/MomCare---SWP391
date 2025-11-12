@@ -10,6 +10,32 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
   const { infoUser } = useAuth();
   const chatContainerRef = useRef();
 
+  // ✅ Function format AI response với Markdown
+  const formatAIResponse = (text) => {
+    if (!text) return "";
+
+    return text
+      // Bold: **text** → <strong>text</strong>
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      // Italic: *text* → <em>text</em>
+      .replace(/\*(.+?)\*/g, "<em>$1</em>")
+      // Headers
+      .replace(/^### (.+)$/gm, "<h3>$1</h3>")
+      .replace(/^## (.+)$/gm, "<h2>$1</h2>")
+      .replace(/^# (.+)$/gm, "<h1>$1</h1>")
+      // Bullet points: - item → • item
+      .replace(/^- (.+)$/gm, "• $1")
+      // Numbered lists: giữ nguyên
+      .replace(/^(\d+)\. /gm, "$1. ")
+      // Inline code: `code` → <code>code</code>
+      .replace(/`(.+?)`/g, "<code>$1</code>")
+      // Line breaks: \n\n → <br/><br/>
+      .replace(/\n\n+/g, "<br/><br/>")
+      // Single line break
+      .replace(/\n/g, "<br/>")
+      .trim();
+  };
+
   useEffect(() => {
     const fetchMessages = async () => {
       if (!currentConversation || !currentConversation.ConversationModelID) {
@@ -27,7 +53,7 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
           setChatHistory(
             sorted.map((m) => ({
               role: m.UserID ? "user" : "model",
-              text: m.Content,
+              text: m.UserID ? m.Content : formatAIResponse(m.Content), // ✅ Format AI response
               messageType: m.MessageType,
               timestamp: m.TimeStamp,
             }))
@@ -74,6 +100,7 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
       const res = await api.post("/messageModel/reply", {
         ConversationModelID: currentConversation?.ConversationModelID || null,
         History: history,
+        UserID: infoUser?.UserID || null,
       });
 
       if (res.code === 200) {
@@ -88,7 +115,7 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
           ...prev.filter((m) => m.text !== "Hãy chờ chúng tôi 1 lát..."),
           {
             role: "model",
-            text: res.reply,
+            text: formatAIResponse(res.reply), // ✅ Format AI response
             messageType: "text",
             timestamp: new Date(),
           },
@@ -129,7 +156,7 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
             }}
           />
           <h2 className="mb-3" style={{ color: "#565acf" }}>
-            Chào mừng đến với MediTro Chat 🤱
+            Chào mừng đến với MomCare Chat 🤱
           </h2>
           <p className="text-muted">
             Hãy chọn một cuộc trò chuyện từ menu bên trái
