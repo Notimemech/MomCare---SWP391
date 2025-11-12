@@ -81,8 +81,6 @@ export const ProfilePage = () => {
       Avatar: imageUrl
     }
 
-    console.log(dataFinal);
-
     axios
       .put(`${process.env.REACT_APP_API_URL}/users/updateinfor/${userID}`, dataFinal)
       .then((res) => {
@@ -154,6 +152,7 @@ export const ProfilePage = () => {
 
           fetch(`${process.env.REACT_APP_API_URL}/users/password/change`, {
             method: "POST",
+            credentials: "include",
             headers: {
               "Content-Type": "application/json"
             },

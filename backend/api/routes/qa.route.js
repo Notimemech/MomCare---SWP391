@@ -2,6 +2,7 @@
 const express = require("express");
 const router = express.Router();
 const qaController = require("../controllers/qa.controller");
+const authMiddleware = require("../middleware/auth");
 
 // Tìm kiếm câu hỏi theo tiêu đề (phải đặt trước route :id)
 router.get("/questions/search", qaController.searchQuestions);
@@ -13,9 +14,17 @@ router.get("/questions", qaController.getAllQuestions);
 router.get("/questions/:id", qaController.getQuestionById);
 
 // Tạo câu hỏi
-router.post("/questions", qaController.createQuestion);
+router.post(
+  "/questions",
+  authMiddleware,
+  qaController.createQuestion
+);
 
 // Tạo câu trả lời
-router.post("/answers", qaController.createAnswer);
+router.post(
+  "/answers",
+  authMiddleware,
+  qaController.createAnswer
+);
 
 module.exports = router;

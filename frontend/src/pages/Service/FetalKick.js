@@ -70,6 +70,7 @@ export const FetalKick = () => {
         const res = await fetch(`${API_URL}/kick/${infoUser.UserID}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
         });
         const data = await res.json();
 
@@ -94,6 +95,7 @@ export const FetalKick = () => {
       await fetch(`${API_URL}/kick/${infoUser.UserID}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
       });
     } catch (err) {
       console.error("Lỗi khi cập nhật số lần đạp:", err);

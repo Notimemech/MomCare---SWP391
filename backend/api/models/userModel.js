@@ -94,10 +94,11 @@ module.exports.updateUserInfor = async (UserID, data) => {
     .input("Email", sql.NVarChar(255), data.Email ?? null)
     .input("FullName", sql.NVarChar(255), data.FullName ?? null)
     .input("Phone", sql.NVarChar(20), data.Phone ?? null)
-    .input("DateOfBirth", sql.Date, data.DateOfBirth ?? null)
+    .input("DateOfBirth", sql.Date, data.DateOfBirth && data.DateOfBirth.trim() !== "" ? new Date(data.DateOfBirth) : null) // Đây là phiên bản đã hợp nhất
     .input("Address", sql.NVarChar(500), data.Address ?? null)
     .input("Avatar", sql.NVarChar(500), data.Avatar ?? null)
-    .input("IsActive", sql.Bit, data.IsActive ?? 1).query(`UPDATE [User] 
+    .input("IsActive", sql.Bit, data.IsActive ?? 1)
+    .query(`UPDATE [User] 
       SET Username=@Username, Password=@Password, Email=@Email, FullName=@FullName, Phone=@Phone, 
           DateOfBirth=@DateOfBirth, Address=@Address, Avatar=@Avatar, IsActive=@IsActive
       WHERE UserID=@UserID AND IsDelete=0`);

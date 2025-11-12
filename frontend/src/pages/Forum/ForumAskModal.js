@@ -28,6 +28,7 @@ export default function ForumAskModal({ onClose, onSuccess }) {
       const res = await fetch("http://localhost:5000/api/qa/questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           userId: infoUser.UserID,
           title: form.title,

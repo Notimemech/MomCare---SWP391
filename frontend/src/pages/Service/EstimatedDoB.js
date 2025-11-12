@@ -96,6 +96,7 @@ export const EstimateDoB = () => {
       const response = await fetch("http://localhost:5000/api/profile/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           UserID: infoUser?.UserID,
           ...calculatedData,
