@@ -1,9 +1,24 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { LuArrowUp } from "react-icons/lu";
 
-export const ChatForm = ({ chatHistory, setChatHistory, generateResponse }) => {
+export const ChatForm = ({ 
+  chatHistory, 
+  setChatHistory, 
+  generateResponse,
+  editingMessage, // ✅ Message đang edit
+  setEditingMessage // ✅ Setter để clear editing state
+}) => {
   const inputRef = useRef();
   const [isValid, setIsValid] = useState(false);
+
+  // ✅ Auto-fill khi có message edit
+  useEffect(() => {
+    if (editingMessage && inputRef.current) {
+      inputRef.current.value = editingMessage.text;
+      inputRef.current.focus();
+      handleChange(); // Trigger validation
+    }
+  }, [editingMessage]);
 
   const handleChange = () => {
     const textarea = inputRef.current;
@@ -18,6 +33,7 @@ export const ChatForm = ({ chatHistory, setChatHistory, generateResponse }) => {
     e.preventDefault();
     const userMessage = inputRef.current.value.trim();
     if (!userMessage) return;
+
     inputRef.current.value = "";
     inputRef.current.style.height = "auto";
     setIsValid(false);
@@ -28,11 +44,26 @@ export const ChatForm = ({ chatHistory, setChatHistory, generateResponse }) => {
       timestamp: new Date(),
     };
 
-    // ✅ chỉ thêm tin nhắn người dùng
-    setChatHistory((history) => [...history, userMessageObj]);
-
-    // ✅ gọi hàm sinh phản hồi (ChatPage sẽ thêm “Đang xử lý...”)
-    generateResponse([...chatHistory, userMessageObj]);
+    // ✅ Nếu đang edit, chỉ cập nhật message cuối
+    if (editingMessage) {
+      setChatHistory((history) => {
+        const newHistory = [...history];
+        const lastUserIndex = newHistory.map((m, i) => m.role === "user" ? i : -1)
+          .filter(i => i !== -1)
+          .pop();
+        
+        if (lastUserIndex !== undefined) {
+          newHistory[lastUserIndex] = userMessageObj;
+        }
+        return newHistory;
+      });
+      setEditingMessage(null); // ✅ Clear editing state
+      generateResponse([...chatHistory.slice(0, -1), userMessageObj]);
+    } else {
+      // ✅ Thêm tin nhắn mới
+      setChatHistory((history) => [...history, userMessageObj]);
+      generateResponse([...chatHistory, userMessageObj]);
+    }
   };
 
   const handleKeyDown = (e) => {
@@ -49,7 +80,7 @@ export const ChatForm = ({ chatHistory, setChatHistory, generateResponse }) => {
           ref={inputRef}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          placeholder="Message..."
+          placeholder={editingMessage ? "Chỉnh sửa tin nhắn..." : "Message..."}
           rows="1"
           required
         />

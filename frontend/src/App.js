@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Toaster } from "react-hot-toast"; // <-- 1. ĐÃ THÊM IMPORT
+import { Toaster } from "react-hot-toast"; 
 import { LayoutDefault } from "./layouts/LayoutDefault";
 import { HomePage } from "./pages/Home/Home";
 import { LoginPage } from "./pages/Auth/Login";
@@ -44,7 +44,6 @@ import { AboutPage } from "./pages/About/AboutPage";
 function App() {
   return (
     <>
-      {/* 2. ĐÃ THÊM TOASTER VÀO ĐÂY */}
       <Toaster position="bottom-right" reverseOrder={false} />
 
       <BrowserRouter>

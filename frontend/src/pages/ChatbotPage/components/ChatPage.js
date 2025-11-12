@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { LuBot } from "react-icons/lu";
+import toast from "react-hot-toast";
 import { ChatForm } from "./ChatForm";
 import { ChatMessage } from "./ChatMessage";
 import { useAuth } from "../../../hooks/useAuth";
@@ -7,31 +8,23 @@ import api from "../../../libs/api";
 
 const ChatPage = ({ currentConversation, onConversationCreated }) => {
   const [chatHistory, setChatHistory] = useState([]);
+  const [isAIThinking, setIsAIThinking] = useState(false);
+  const [editingMessage, setEditingMessage] = useState(null);
   const { infoUser } = useAuth();
   const chatContainerRef = useRef();
 
-  // ✅ Function format AI response với Markdown
   const formatAIResponse = (text) => {
     if (!text) return "";
-
     return text
-      // Bold: **text** → <strong>text</strong>
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      // Italic: *text* → <em>text</em>
       .replace(/\*(.+?)\*/g, "<em>$1</em>")
-      // Headers
       .replace(/^### (.+)$/gm, "<h3>$1</h3>")
       .replace(/^## (.+)$/gm, "<h2>$1</h2>")
       .replace(/^# (.+)$/gm, "<h1>$1</h1>")
-      // Bullet points: - item → • item
       .replace(/^- (.+)$/gm, "• $1")
-      // Numbered lists: giữ nguyên
       .replace(/^(\d+)\. /gm, "$1. ")
-      // Inline code: `code` → <code>code</code>
       .replace(/`(.+?)`/g, "<code>$1</code>")
-      // Line breaks: \n\n → <br/><br/>
       .replace(/\n\n+/g, "<br/><br/>")
-      // Single line break
       .replace(/\n/g, "<br/>")
       .trim();
   };
@@ -53,7 +46,7 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
           setChatHistory(
             sorted.map((m) => ({
               role: m.UserID ? "user" : "model",
-              text: m.UserID ? m.Content : formatAIResponse(m.Content), // ✅ Format AI response
+              text: m.UserID ? m.Content : formatAIResponse(m.Content),
               messageType: m.MessageType,
               timestamp: m.TimeStamp,
             }))
@@ -78,6 +71,8 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
       if (!history || history.length === 0) return;
       const userMsg = history[history.length - 1];
       if (!userMsg || !userMsg.text) return;
+
+      setIsAIThinking(true);
 
       setChatHistory((prev) => [
         ...prev,
@@ -115,7 +110,7 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
           ...prev.filter((m) => m.text !== "Hãy chờ chúng tôi 1 lát..."),
           {
             role: "model",
-            text: formatAIResponse(res.reply), // ✅ Format AI response
+            text: formatAIResponse(res.reply),
             messageType: "text",
             timestamp: new Date(),
           },
@@ -132,7 +127,46 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
           timestamp: new Date(),
         },
       ]);
+    } finally {
+      setIsAIThinking(false);
     }
+  };
+
+  const handleCopyMessage = (text) => {
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        toast.success("Đã sao chép tin nhắn!", {
+          duration: 2000,
+        });
+      })
+      .catch((err) => {
+        console.error("Copy failed:", err);
+        toast.error("Không thể sao chép!", {
+          duration: 2000,
+        });
+      });
+  };
+
+  const handleEditMessage = (message) => {
+    if (isAIThinking) return;
+
+    const lastUserIndex = chatHistory
+      .map((m, i) => (m.role === "user" ? i : -1))
+      .filter((i) => i !== -1)
+      .pop();
+
+    if (lastUserIndex === undefined) return;
+
+    const newHistory = chatHistory.slice(0, lastUserIndex + 1);
+
+    setChatHistory(newHistory);
+    setEditingMessage(message);
+
+    toast("Chỉnh sửa tin nhắn...", {
+      icon: "✏️",
+      duration: 2000,
+    });
   };
 
   const formatTime = (timestamp) => {
@@ -143,19 +177,12 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
     });
   };
 
-  // ✅ Hiển thị giao diện chào mừng khi chưa chọn conversation
   if (!currentConversation) {
     return (
       <div className="chatpage d-flex flex-column justify-content-center align-items-center h-100">
         <div className="text-center">
-          <LuBot
-            className="mb-3"
-            style={{
-              fontSize: "4rem",
-              color: "#565acf",
-            }}
-          />
-          <h2 className="mb-3" style={{ color: "#565acf" }}>
+          <LuBot className="mb-3 chat-welcome-icon text-primary" />
+          <h2 className="mb-3 text-primary">
             Chào mừng đến với MomCare Chat 🤱
           </h2>
           <p className="text-muted">
@@ -168,22 +195,19 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
     );
   }
 
-  // ✅ Hiển thị chat khi đã chọn conversation
+  const lastUserMessageIndex = chatHistory
+    .map((m, i) => (m.role === "user" ? i : -1))
+    .filter((i) => i !== -1)
+    .pop();
+
   return (
-    <div className="chatpage flex flex-col h-full">
+    <div className="chatpage d-flex flex-column h-100">
       <div
         ref={chatContainerRef}
-        className="chatbot-main flex-1 overflow-y-auto overflow-x-hidden p-3 break-words"
+        className="chatbot-main flex-fill overflow-auto p-3"
       >
         <div className="message model-message">
-          <LuBot
-            className="p-1 rounded-circle text-black"
-            style={{
-              width: "30px",
-              height: "30px",
-              backgroundColor: "#565acf",
-            }}
-          />
+          <LuBot className="bot-icon p-1 rounded-circle text-white bg-primary" />
           <p>
             Chào mừng bạn đến với MomCare 🤱
             <br />
@@ -196,15 +220,21 @@ const ChatPage = ({ currentConversation, onConversationCreated }) => {
             key={idx}
             chat={chat}
             timeString={formatTime(chat.timestamp)}
+            onCopy={handleCopyMessage}
+            onEdit={handleEditMessage}
+            isLastUserMessage={idx === lastUserMessageIndex}
+            isAIThinking={isAIThinking}
           />
         ))}
       </div>
 
-      <div className="chatbot-form border-t border-gray-300 p-2">
+      <div className="chatbot-form border-top p-2">
         <ChatForm
           chatHistory={chatHistory}
           setChatHistory={setChatHistory}
           generateResponse={generateResponse}
+          editingMessage={editingMessage}
+          setEditingMessage={setEditingMessage}
         />
       </div>
     </div>

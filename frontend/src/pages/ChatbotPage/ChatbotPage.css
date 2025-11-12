@@ -1,13 +1,19 @@
+/* ========================================
+   CHATPAGE LAYOUT
+   ======================================== */
 .chatpage {
   display: flex;
   flex-direction: column;
-  background-color: rgb(244, 244, 244, 0.5);
+  background-color: rgba(244, 244, 244, 0.5);
   height: 100%;
   width: 100%;
   flex: 1;
   overflow-x: hidden;
 }
 
+/* ========================================
+   CHATBOT MAIN AREA
+   ======================================== */
 .chatbot-main {
   flex: 1;
   overflow-y: auto;       /* ✅ vùng chat cuộn */
@@ -19,12 +25,30 @@
   box-sizing: border-box;
 }
 
+/* ========================================
+   WELCOME SCREEN
+   ======================================== */
+.chat-welcome-icon {
+  font-size: 4rem;
+}
 
+/* ========================================
+   BOT ICON
+   ======================================== */
+.bot-icon {
+  width: 30px;
+  height: 30px;
+  background-color: #565acf !important;
+}
+
+/* ========================================
+   MESSAGE STYLING
+   ======================================== */
 .message {
   display: flex;
   align-items: end;
   gap: 10px;
-  margin: 20px 0px;
+  margin: 20px 0px 0px; 
   max-width: 75vw;
   word-wrap: break-word;
   overflow-wrap: break-word;
@@ -36,16 +60,18 @@
   word-break: break-word;
   white-space: normal;
   max-width: 75%;
-  border: 1px solid rgb(0, 0, 0, 0.5);
+  border: 1px solid rgba(0, 0, 0, 0.5);
   margin: 0px;
   padding: 5px 10px;
   border-radius: 13px 13px 13px 3px;
   background-color: white;
-  box-shadow: 1px 7px 20px 5px rgb(0, 0, 0, 0.13);
-  line-height: 1.6; /* ✅ Tăng khoảng cách dòng */
+  box-shadow: 1px 7px 20px 5px rgba(0, 0, 0, 0.13);
+  line-height: 1.6;
 }
 
-/* ✅ Format cho headings trong AI response */
+/* ========================================
+   AI RESPONSE FORMATTING
+   ======================================== */
 .model-message h1,
 .model-message h2,
 .model-message h3 {
@@ -53,32 +79,40 @@
   font-weight: 600;
 }
 
-.model-message h1 { font-size: 1.5rem; }
-.model-message h2 { font-size: 1.3rem; }
-.model-message h3 { font-size: 1.1rem; }
+.model-message h1 {
+  font-size: 1.5rem;
+}
 
-/* ✅ Format cho code blocks */
+.model-message h2 {
+  font-size: 1.3rem;
+}
+
+.model-message h3 {
+  font-size: 1.1rem;
+}
+
 .model-message code {
   background-color: #f4f4f4;
   padding: 2px 6px;
   border-radius: 3px;
-  font-family: 'Courier New', monospace;
+  font-family: "Courier New", monospace;
   font-size: 0.9em;
   color: #c7254e;
 }
 
-/* ✅ Format cho strong/bold */
 .model-message strong {
   font-weight: 600;
   color: #565acf;
 }
 
-/* ✅ Format cho italic */
 .model-message em {
   font-style: italic;
   color: #666;
 }
 
+/* ========================================
+   USER MESSAGE
+   ======================================== */
 .user-message {
   display: flex;
   justify-content: end;
@@ -92,13 +126,53 @@
   background-color: #6e59c6;
   color: white;
   max-width: 75vw;
-  border: 1px solid rgb(0, 0, 0, 0.5);
+  border: 1px solid rgba(0, 0, 0, 0.5);
   margin: 10px 0px;
   padding: 5px 10px;
   border-radius: 13px 13px 3px 13px;
-  box-shadow: 1px 7px 20px 5px rgb(0, 0, 0, 0.13);
+  box-shadow: 1px 7px 20px 5px rgba(0, 0, 0, 0.13);
 }
 
+/* ========================================
+   MESSAGE ACTIONS (Copy/Edit buttons)
+   ======================================== */
+.message-actions .btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  color: #666;
+  font-size: 0.9rem;
+  transition: color 0.2s ease;
+}
+
+.message-actions .btn-icon:hover:not(:disabled) {
+  color: #565acf;
+  background-color: transparent;
+}
+
+.message-actions .btn-icon:disabled {
+  color: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ========================================
+   TIMESTAMP
+   ======================================== */
+.timestamp {
+  font-size: 0.75rem;
+  margin-top: 4px;
+  color: #999;
+}
+
+.user-message .timestamp {
+  align-self: flex-end;
+}
+
+/* ========================================
+   CHAT FORM
+   ======================================== */
 .chatbot-form {
   margin: 40px 60px;
 }
@@ -110,7 +184,7 @@
   border-radius: 32px;
   outline: 1px solid #cccce5;
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.06);
-  transition: 0.2 ease-in-out;
+  transition: 0.2s ease-in-out;
 }
 
 .chatbot-form:focus-within {
@@ -141,24 +215,18 @@
   border-radius: 50%;
   cursor: default;
   margin-right: 6px;
-  transition: 0.2 ease;
+  transition: 0.2s ease;
 }
 
-.chat-form button:disabled{
+.chat-form button:disabled {
   opacity: 0.5;
   cursor: default;
   background-color: #9a81ff;
 }
 
-.timestamp {
-  font-size: 0.75rem; 
-  margin-top: 4px;
-}
-
-.user-message .timestamp {
-  align-self: flex-end;
-}
-
+/* ========================================
+   SIDEBAR BUTTONS
+   ======================================== */
 .collapsed-btn {
   line-height: 1;
   height: 26px;
@@ -167,7 +235,7 @@
   border: none;
   cursor: pointer;
   color: #6e59c6;
-  padding: 0; /* xoá mọi padding mặc định */
+  padding: 0;
   margin-left: 2px;
   border-radius: 4px;
 }
@@ -177,7 +245,7 @@
   color: white;
 }
 
-.newchat-btn{
+.newchat-btn {
   background-color: white;
   border: none;
   border-radius: 7px;
@@ -186,23 +254,23 @@
   padding: 0px 7px;
   min-width: 30px;
   min-height: 30px;
-
 }
 
-.newchat-btn:hover{
+.newchat-btn:hover {
   background-color: #6e59c6;
-  color:white;
+  color: white;
 }
 
-
+/* ========================================
+   CONVERSATION LIST
+   ======================================== */
 .list-group-item.active {
   background-color: #ebe9ff !important;
-  color: #6e59c6 !important;            
+  color: #6e59c6 !important;
   font-weight: 600;
   border: none !important;
 }
 
-/* Khi hover vào item (kể cả khi chưa chọn) */
 .list-group-item:hover {
   background-color: #f5f4ff;
   transition: background-color 0.2s ease;
