@@ -5,7 +5,7 @@ import { ChatMessage } from "./ChatMessage";
 import { useAuth } from "../../../hooks/useAuth";
 import api from "../../../libs/api";
 
-export const ChatPage = ({ currentConversation, onConversationCreated }) => {
+const ChatPage = ({ currentConversation, onConversationCreated }) => {
   const [chatHistory, setChatHistory] = useState([]);
   const { infoUser } = useAuth();
   const chatContainerRef = useRef();
@@ -116,6 +116,32 @@ export const ChatPage = ({ currentConversation, onConversationCreated }) => {
     });
   };
 
+  // ✅ Hiển thị giao diện chào mừng khi chưa chọn conversation
+  if (!currentConversation) {
+    return (
+      <div className="chatpage d-flex flex-column justify-content-center align-items-center h-100">
+        <div className="text-center">
+          <LuBot
+            className="mb-3"
+            style={{
+              fontSize: "4rem",
+              color: "#565acf",
+            }}
+          />
+          <h2 className="mb-3" style={{ color: "#565acf" }}>
+            Chào mừng đến với MediTro Chat 🤱
+          </h2>
+          <p className="text-muted">
+            Hãy chọn một cuộc trò chuyện từ menu bên trái
+            <br />
+            hoặc tạo cuộc trò chuyện mới để bắt đầu!
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ✅ Hiển thị chat khi đã chọn conversation
   return (
     <div className="chatpage flex flex-col h-full">
       <div

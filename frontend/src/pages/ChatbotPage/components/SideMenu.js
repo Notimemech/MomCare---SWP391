@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { LuPanelRight, LuSquarePen, LuTrash2 } from "react-icons/lu";
-import api from "../../../libs/api"; // ✅ import API
+import api from "../../../libs/api";
 
 export const SideMenu = ({
   isCollapsed,
@@ -10,6 +10,7 @@ export const SideMenu = ({
   onSelectConversation,
   selectedConversation,
   fetchConversations,
+  onDeleteConversation, // ✅ Nhận callback từ parent
 }) => {
   const handleToggle = () => setIsCollapsed(!isCollapsed);
 
@@ -23,10 +24,9 @@ export const SideMenu = ({
       if (res.code === 200 || res.status === 200) {
         alert("Đã xóa cuộc trò chuyện!");
 
-        if (typeof fetchConversations === "function") {
-          await fetchConversations();
-        } else {
-          window.location.reload();
+        // ✅ Gọi callback để xử lý logic ở parent
+        if (typeof onDeleteConversation === "function") {
+          await onDeleteConversation(id);
         }
       } else {
         alert("Không thể xóa, vui lòng thử lại.");
@@ -101,17 +101,20 @@ export const SideMenu = ({
                 className="flex-grow-1 text-truncate"
                 onClick={() => onSelectConversation(conv)}
               >
-                {!isCollapsed &&
-                  (conv.Name || `Conversation ${conv.ConversationModelID}`)}
+                {!isCollapsed && (
+                  // ✅ Hiển thị tên với format mới
+                  conv.Name || `Cuộc trò chuyện số ${conv.ConversationModelID}`
+                )}
               </div>
 
               {!isCollapsed && (
                 <button
                   className="btn btn-sm text-danger border-0 p-0"
                   title="Xóa cuộc trò chuyện"
-                  onClick={() =>
-                    handleDeleteConversation(conv.ConversationModelID)
-                  }
+                  onClick={(e) => {
+                    e.stopPropagation(); // ✅ Ngăn trigger onClick của parent
+                    handleDeleteConversation(conv.ConversationModelID);
+                  }}
                 >
                   <LuTrash2 />
                 </button>
@@ -124,7 +127,7 @@ export const SideMenu = ({
       {/* Footer */}
       {!isCollapsed && (
         <div className="mt-auto border-top border-primary pt-3 px-2">
-          <h5 className="text-black">MomCare</h5>
+          <h5 className="text-black">MediTro</h5>
         </div>
       )}
     </div>

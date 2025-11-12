@@ -26,12 +26,24 @@ module.exports.detail = async (req, res) => {
 // [POST] /api/conversation/create
 module.exports.create = async (req, res) => {
   try {
-    if (!req.body.Name) return res.json({ code: 400, message: "Thiếu Name!" });
+    // ✅ Tạo conversation trước
     const newId = await ConversationModel.createConversation({
-      Name: req.body.Name,
+      Name: "Tạo mới...", // tên tạm
       CreateAt: new Date(),
     });
-    return res.json({ code: 200, message: "Thêm thành công!", data: { ConversationModelID: newId, Name: req.body.Name } });
+    
+    // ✅ Cập nhật tên với format đúng
+    const finalName = `Cuộc trò chuyện số ${newId}`;
+    await ConversationModel.updateConversation(newId, { Name: finalName });
+    
+    return res.json({ 
+      code: 200, 
+      message: "Thêm thành công!", 
+      data: { 
+        ConversationModelID: newId, 
+        Name: finalName // ✅ Trả về tên đã format
+      } 
+    });
   } catch (err) {
     console.error(err);
     return res.json({ code: 400, message: "Thêm thất bại!" });

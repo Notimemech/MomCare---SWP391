@@ -1,32 +1,18 @@
 import React, { useRef } from "react";
 import { LuArrowUp } from "react-icons/lu";
 
-const ChatForm = ({ chatHistory, setChatHistory, generateBotResponse }) => {
+const ChatForm = ({ onSendMessage, disabled }) => {
   const inputRef = useRef();
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
     const userMessage = inputRef.current.value.trim();
     if (!userMessage) return;
+
     inputRef.current.value = "";
-
-    //Update chat history
-    setChatHistory((history) => [
-      ...history,
-      { role: "user", text: userMessage },
-    ]);
-
-    setTimeout(() => {
-      setChatHistory((history) => [
-        ...history,
-        { role: "model", text: "Thinking..." },
-      ]);
-      generateBotResponse([
-        ...chatHistory,
-        { role: "user", text: userMessage },
-      ]);
-    }, 600);
+    onSendMessage(userMessage); // ✅ Gọi callback từ parent
   };
+
   return (
     <div>
       <form action="#" className="chat-form" onSubmit={handleFormSubmit}>
@@ -34,10 +20,13 @@ const ChatForm = ({ chatHistory, setChatHistory, generateBotResponse }) => {
           type="text"
           ref={inputRef}
           className="message-input"
-          placeholder="Message..."
+          placeholder={disabled ? "Hết lượt hỏi miễn phí..." : "Nhập tin nhắn..."}
           required
+          disabled={disabled}
         />
-        <button><LuArrowUp/></button>
+        <button type="submit" disabled={disabled}>
+          <LuArrowUp />
+        </button>
       </form>
     </div>
   );

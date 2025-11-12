@@ -11,9 +11,14 @@ const ChatbotPage = () => {
   const fetchConversations = async () => {
     try {
       const res = await api.get("/conversationModel/");
-      if (res.code === 200) setConversations(res.data);
+      if (res.code === 200) {
+        setConversations(res.data);
+        return res.data; // ✅ Trả về danh sách để dùng ngay
+      }
+      return [];
     } catch (err) {
       console.error("Failed to load conversations", err);
+      return [];
     }
   };
 
@@ -23,24 +28,29 @@ const ChatbotPage = () => {
 
   const handleNewChat = async () => {
     try {
-      const namePlaceholder = "Cuộc trò chuyện mới";
       const res = await api.post("/conversationModel/create", {
-        Name: namePlaceholder,
+        Name: "Tạo mới...",
       });
+
       if (res.code === 200 && res.data && res.data.ConversationModelID) {
-        // set as current
-        const conv = {
-          ConversationModelID: res.data.ConversationModelID,
-          Name: namePlaceholder,
-        };
-        setSelectedConversation(conv);
-        // refresh list
-        await fetchConversations();
-      } else {
-        // fallback: refetch list and select last
-        await fetchConversations();
-        const last = conversations[conversations.length - 1];
-        if (last) setSelectedConversation(last);
+        // ✅ Bước 1: Fetch lại danh sách conversations
+        const updatedConversations = await fetchConversations();
+
+        // ✅ Bước 2: Tìm conversation vừa tạo trong danh sách mới
+        const newConv = updatedConversations.find(
+          (conv) => conv.ConversationModelID === res.data.ConversationModelID
+        );
+
+        // ✅ Bước 3: Set conversation từ danh sách (đảm bảo reference khớp)
+        if (newConv) {
+          setSelectedConversation(newConv);
+        } else {
+          // Fallback nếu không tìm thấy
+          setSelectedConversation({
+            ConversationModelID: res.data.ConversationModelID,
+            Name: res.data.Name,
+          });
+        }
       }
     } catch (err) {
       console.error("Create conversation failed", err);
@@ -51,11 +61,19 @@ const ChatbotPage = () => {
     setSelectedConversation(conv);
   };
 
+  const handleDeleteConversation = async (conversationId) => {
+    if (selectedConversation?.ConversationModelID === conversationId) {
+      setSelectedConversation(null);
+    }
+    await fetchConversations();
+  };
+
   return (
     <div
       className="d-flex bg-gray-5"
       style={{ height: "100vh", overflow: "hidden" }}
     >
+      {/* Side Menu */}
       <div
         className="bg-white transition-all"
         style={{ width: isCollapsed ? "60px" : "260px", overflowY: "auto" }}
@@ -68,16 +86,17 @@ const ChatbotPage = () => {
           onSelectConversation={handleSelectConversation}
           selectedConversation={selectedConversation}
           fetchConversations={fetchConversations}
+          onDeleteConversation={handleDeleteConversation}
         />
       </div>
 
+      {/* Chat Area */}
       <div
         style={{
           flex: 1,
           height: "100%",
           overflow: "hidden",
           transition: "all 0.3s ease",
-          width: "75%",
         }}
       >
         <ChatPage
