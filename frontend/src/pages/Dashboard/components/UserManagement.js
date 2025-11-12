@@ -91,6 +91,7 @@ const UserManagement = ({ userList, handleUpdateList }) => {
           UserName: user.Username,
           Password: user.Password,
           Email: user.Email,
+          DateOfBirth: user.DateOfBirth,
           IsActive: false,
         });
       } else if (user.IsActive === false) {
@@ -98,6 +99,7 @@ const UserManagement = ({ userList, handleUpdateList }) => {
           UserName: user.Username,
           Password: user.Password,
           Email: user.Email,
+          DateOfBirth: user.DateOfBirth,
           IsActive: true,
         });
       }

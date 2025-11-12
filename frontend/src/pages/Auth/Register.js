@@ -181,6 +181,7 @@ export const RegisterPage = () => {
         await fetch(`${process.env.REACT_APP_API_URL}/profile/save`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify(dataDate),
         });
 
