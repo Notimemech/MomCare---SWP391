@@ -97,6 +97,7 @@ const ChatbotPage = () => {
           height: "100%",
           overflow: "hidden",
           transition: "all 0.3s ease",
+          width: "75%",
         }}
       >
         <ChatPage
