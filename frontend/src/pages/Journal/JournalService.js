@@ -13,6 +13,7 @@ export const updateTodayJournal = async (userId, data) => {
     {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       body: JSON.stringify(data),
     }
   );

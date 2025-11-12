@@ -65,7 +65,6 @@ export const VaccineScheduleCal = () => {
     try {
       if (infoUser?.UserID) {
         const res = await api.get(`/baby/${infoUser?.UserID}`);
-        console.log(res);
 
         if (res.length !== 0) {
           setListBaby(res);

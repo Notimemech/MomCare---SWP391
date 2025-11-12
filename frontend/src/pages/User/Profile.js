@@ -152,6 +152,7 @@ export const ProfilePage = () => {
 
           fetch(`${process.env.REACT_APP_API_URL}/users/password/change`, {
             method: "POST",
+            credentials: "include",
             headers: {
               "Content-Type": "application/json"
             },

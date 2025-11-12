@@ -362,9 +362,6 @@ export const RegisterPage = () => {
 
               {/* --- Nút hành động --- */}
               <div className="d-flex justify-content-between mt-3">
-                <button type="button" className="btn btn-outline-secondary px-4" onClick={() => navigate("/")}>
-                  Bỏ qua
-                </button>
                 <button type="submit" className="btn btn-primary px-4">
                   Tiếp tục
                 </button>

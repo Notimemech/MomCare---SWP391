@@ -10,7 +10,11 @@ const checkRole = require("../middleware/role");
 
 router.get("/", controller.index);
 
-router.get("/detail/:UserID", controller.detail);
+router.get(
+  "/detail/:UserID",
+  authMiddleware,
+  controller.detail
+);
 
 router.post("/login", controller.login);
 
@@ -24,13 +28,31 @@ router.post("/password/otp", controller.otpPassword);
 
 router.post("/password/reset", controller.resetPassword);
 
-router.post("/password/change", controller.changePassword);
+router.post(
+  "/password/change",
+  authMiddleware,
+  controller.changePassword
+);
 
-router.put("/updateinfor/:UserID", controller.updateinfor);
+router.put(
+  "/updateinfor/:UserID",
+  authMiddleware,
+  controller.updateinfor
+);
 
-router.put("/updaterole/:UserID", controller.updaterole);
+router.put(
+  "/updaterole/:UserID",
+  authMiddleware,
+  checkRole("Admin"),
+  controller.updaterole
+);
 
-router.delete("/delete/:UserID", controller.delete);
+router.delete(
+  "/delete/:UserID",
+  authMiddleware,
+  checkRole("Admin"),
+  controller.delete
+);
 
 // --- THÊM ROUTE MỚI ĐỂ KHÓA USER ---
 // [PATCH] /api/users/ban/:UserID
