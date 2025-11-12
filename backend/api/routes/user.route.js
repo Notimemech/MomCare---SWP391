@@ -10,11 +10,7 @@ const checkRole = require("../middleware/role");
 
 router.get("/", controller.index);
 
-router.get(
-  "/detail/:UserID",
-  authMiddleware,
-  controller.detail
-);
+router.get("/detail/:UserID", controller.detail);
 
 router.post("/login", controller.login);
 
@@ -34,11 +30,7 @@ router.post(
   controller.changePassword
 );
 
-router.put(
-  "/updateinfor/:UserID",
-  authMiddleware,
-  controller.updateinfor
-);
+router.put("/updateinfor/:UserID", controller.updateinfor);
 
 router.put(
   "/updaterole/:UserID",
