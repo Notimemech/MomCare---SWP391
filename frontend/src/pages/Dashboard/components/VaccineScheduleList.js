@@ -22,7 +22,6 @@ export const VaccineScheduleList = () => {
     try {
       const res = await api.get("/vaccines?sort=asc");
       const dataFinal = res.data.filter(v => !v.IsDelete);
-      console.log(dataFinal);
 
       if (res?.code === 200) {
         setVaccines(dataFinal);
@@ -144,6 +143,7 @@ export const VaccineScheduleList = () => {
         const res = await fetch(`${process.env.REACT_APP_API_URL}/schedule/${scheduleID}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify(schedulePayload),
         });
 
@@ -161,6 +161,7 @@ export const VaccineScheduleList = () => {
         const res = await fetch(`${process.env.REACT_APP_API_URL}/schedule`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify(schedulePayload),
         });
 

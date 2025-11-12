@@ -81,8 +81,6 @@ export const ProfilePage = () => {
       Avatar: imageUrl
     }
 
-    console.log(dataFinal);
-
     axios
       .put(`${process.env.REACT_APP_API_URL}/users/updateinfor/${userID}`, dataFinal)
       .then((res) => {

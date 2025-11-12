@@ -211,7 +211,7 @@ export const EstimatedWeight = () => {
             </div>
 
             {/* Biểu đồ 40 tuần */}
-            <PregnancySlider activeWeek={result.week} />
+            <PregnancySlider propWeek={result.week} />
           </>
         )}
         {/*  Miễn trừ trách nhiệm */}
