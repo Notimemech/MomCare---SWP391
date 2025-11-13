@@ -48,13 +48,12 @@ router.delete(
 
 // --- THÊM ROUTE MỚI ĐỂ KHÓA USER ---
 // [PATCH] /api/users/ban/:UserID
-// Yêu cầu đăng nhập VÀ phải là Admin
+// Yêu cầu đăng nhập VÀ phải là Admin || Expert
 router.patch(
   "/ban/:UserID",
   authMiddleware,
-  checkRole("Admin"), // Đảm bảo bạn có middleware checkRole
+  checkRole("Expert"),
   controller.banUser
 );
-// --- KẾT THÚC THÊM ROUTE MỚI ---
 
 module.exports = router;

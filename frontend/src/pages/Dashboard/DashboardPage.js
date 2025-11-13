@@ -1,11 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DashboardCard from "./DashboardCard";
 
 import SideBar from "./SideBar";
-
+import { useAuth } from "../../hooks/useAuth";
+import CategoryManagement from "./components/CategoryManagement";
 
 export const DashboardPage = () => {
-  const [selectedType, setSelectedType] = useState("Analytics");
+  const { infoUser } = useAuth();
+  const [selectedType, setSelectedType] = useState("");
+  const isAdmin = infoUser?.RoleName === "Admin";
+
+  useEffect(() => {
+    // Chỉ chạy khi infoUser thay đổi
+    if (isAdmin) {
+      setSelectedType("Analytics");
+    } else {
+      setSelectedType("Category");
+    }
+  }, []);
 
   const handleTypeSelect = (type) => {
     setSelectedType(type);

@@ -10,7 +10,7 @@ router.get("/categories", blogCtrl.getCategories);
 router.put(
   "/restore/:id",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   blogCtrl.restore
 );
 
@@ -21,21 +21,21 @@ router.get("/:id", blogCtrl.detail);
 router.post(
   "/",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   blogCtrl.create
 );
 
 router.put(
   "/:id",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   blogCtrl.update
 );
 
 router.delete(
   "/:id",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   blogCtrl.remove
 );
 

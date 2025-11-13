@@ -5,7 +5,7 @@ import { useState } from "react";
 
 export const Header = () => {
   const { infoUser } = useAuth();
-  const isAdmin = "Admin" === infoUser?.RoleName;
+  const isExpertOrAdmin = infoUser?.RoleName === "Expert" || infoUser?.RoleName === "Admin";
 
   // Thêm state cho search
   const [searchQuery, setSearchQuery] = useState("");
@@ -50,7 +50,7 @@ export const Header = () => {
                 <ul>
                   <li className="num-bx">
                     <a href="tel:(+01)999888777">
-                      <i className="fas fa-phone-alt"></i> (+01) 999 888 777
+                      <i className="fas fa-phone-alt"></i> (024) 7300 5588
                     </a>
                   </li>
                   <li className="search-btn">
@@ -119,7 +119,7 @@ export const Header = () => {
                   <li>
                     <NavLink to="/chatbot">Trợ Lý AI</NavLink>
                   </li>
-                  {isAdmin ? (
+                  {isExpertOrAdmin ? (
                     <>
                       <li>
                         <NavLink to="/dashboard">Quản lý</NavLink>

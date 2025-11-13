@@ -12,28 +12,28 @@ router.get("/:CategoryID", controller.detail);
 router.post(
   "/",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   controller.create
 );
 
 router.put(
   "/:CategoryID",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   controller.update
 );
 
 router.delete(
   "/:CategoryID",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   controller.delete
 );
 
 router.put(
   "/restore/:CategoryID",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   controller.restore
 );
 

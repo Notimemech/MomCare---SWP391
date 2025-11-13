@@ -27,14 +27,14 @@ router.get("/check/:userId/:contentId", controller.checkStatus);
 router.get(
   "/analytics/top-articles",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   controller.getTopArticlesAnalytics
 );
 
 router.get(
   "/all",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   controller.getAllFavorites
 );
 

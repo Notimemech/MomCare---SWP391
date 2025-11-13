@@ -32,21 +32,21 @@ router.patch(
   commentController.update
 );
 
-// --- CÁC ROUTE DÀNH CHO ADMIN ---
+// --- CÁC ROUTE DÀNH CHO ADMIN || EXPERT ---
 
-// Lấy danh sách báo cáo (Yêu cầu Admin)
+// Lấy danh sách báo cáo (Yêu cầu Admin || Expert)
 router.get(
   "/reports",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   commentController.getReports
 );
 
-// Cập nhật trạng thái báo cáo (Yêu cầu Admin)
+// Cập nhật trạng thái báo cáo (Yêu cầu Expert)
 router.patch(
   "/reports/:reportId",
   authMiddleware,
-  checkRole("Admin"),
+  checkRole("Expert"),
   commentController.updateReportStatus
 );
 

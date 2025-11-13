@@ -27,7 +27,7 @@ export const Footer = () => {
                       </div>
                       <div className="contact-number">
                         <span>Thông tin liên lạc</span>
-                        <h4 className="number">+01 123 456 7890</h4>
+                        <h4 className="number">(024) 7300 5588</h4>
                       </div>
                     </div>
                   </div>
@@ -77,29 +77,24 @@ export const Footer = () => {
                       </Link>
                     </li>
                     <li>
-                      <a href="service-detail.html">
-                        <span>Cardiac Clinic</span>
-                      </a>
+                      <Link to="/blog">
+                        <span>Bài viết</span>
+                      </Link>
                     </li>
                     <li>
-                      <a href="service-detail.html">
-                        <span>Massege Therapy</span>
-                      </a>
+                      <Link to="/forum">
+                        <span>Diễn đàn</span>
+                      </Link>
                     </li>
                     <li>
-                      <a href="service-detail.html">
-                        <span>Cardiology</span>
-                      </a>
+                      <Link to="/chat">
+                        <span>Tư vấn</span>
+                      </Link>
                     </li>
                     <li>
-                      <a href="service-detail.html">
-                        <span>Precise Diagnosis</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a href="service-detail.html">
-                        <span>Abmbulance Services</span>
-                      </a>
+                      <Link to="/chatbot">
+                        <span>Trợ lý AI</span>
+                      </Link>
                     </li>
                   </ul>
                 </div>
@@ -109,8 +104,11 @@ export const Footer = () => {
                   <h3 className="footer-title">Đăng kí</h3>
                   <form
                     className="subscribe-form subscription-form mb-30"
-                    action="https://meditro.themetrades.com/html/demo/script/mailchamp.php"
-                    method="post"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      alert("Chúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất");
+                      window.location.href = "/";
+                    }}
                   >
                     <div className="ajax-message"></div>
                     <div className="input-group">
