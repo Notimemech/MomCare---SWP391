@@ -11,14 +11,12 @@ export const EstimatedWeight = () => {
   const [result, setResult] = useState(null);
   const [openInfo, setOpenInfo] = useState([]);
   const [bmiValue, setBmiValue] = useState(null);
-  const [error, setError] = useState(""); 
+  const [error, setError] = useState("");
 
   // Toggle accordion sections
   const toggleInfo = (key) => {
     setOpenInfo((prev) =>
-      prev.includes(key)
-        ? prev.filter((item) => item !== key)
-        : [...prev, key]
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
     );
   };
 
@@ -106,7 +104,7 @@ export const EstimatedWeight = () => {
           <p>
             Chỉ số{" "}
             <a
-              href="https://vi.wikipedia.org/wiki/Ch%E1%BB%89_s%E1%BB%91_kh%E1%BB%91i_c%C6%A1_th%E1%BB%83"
+              href="https://www.vinmec.com/vie/bai-viet/cach-do-va-tinh-chi-so-bmi-theo-huong-dan-cua-vien-dinh-duong-quoc-gia-vi?utm_source=chatgpt.com"
               target="_blank"
             >
               BMI
@@ -145,7 +143,10 @@ export const EstimatedWeight = () => {
             type="number"
             min="0"
             value={preWeight}
-            onChange={handleInputChange(setPreWeight, "Cân nặng trước khi mang thai")}
+            onChange={handleInputChange(
+              setPreWeight,
+              "Cân nặng trước khi mang thai"
+            )}
           />
 
           <label>Chiều cao của bạn (cm)</label>
@@ -158,7 +159,9 @@ export const EstimatedWeight = () => {
 
           {/*  Hiển thị BMI động */}
           {bmiValue && (
-            <p style={{ marginTop: "5px", fontWeight: "bold", color: "#2b6cb0" }}>
+            <p
+              style={{ marginTop: "5px", fontWeight: "bold", color: "#2b6cb0" }}
+            >
               Chỉ số BMI : <b>{bmiValue}</b>
             </p>
           )}
@@ -286,10 +289,18 @@ export const EstimatedWeight = () => {
                 bạn.
               </p>
               <ul>
-                <li>Béo phì: 6–10kg</li>
-                <li>Thừa cân: 7–12kg</li>
-                <li>Bình thường: 11–12kg</li>
-                <li>Thiếu cân:12–18kg</li>
+                <li>
+                  <b>BMI ≥ 30</b>: Béo phì —nên tăng <b>5–9kg</b>
+                </li>
+                <li>
+                  <b>BMI 25–29.9</b>: Thừa cân —nên tăng <b>7–11.5kg</b>
+                </li>
+                <li>
+                  <b>BMI 18.5–24.9</b>: Bình thường —nên tăng <b>11.5–16kg</b>
+                </li>
+                <li>
+                  <b>BMI &lt; 18.5</b>: Thiếu cân — nên tăng <b>12.5–18kg</b>
+                </li>
               </ul>
             </div>
           </div>
@@ -351,14 +362,11 @@ export const EstimatedWeight = () => {
                 <br />
                 https://pmc.ncbi.nlm.nih.gov/articles/PMC2847829/
                 <br />
-                
-                
               </p>
             </div>
           </div>
         </div>
       </div>
-      <Footer />
     </>
   );
 };

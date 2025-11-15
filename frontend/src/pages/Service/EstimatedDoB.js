@@ -339,7 +339,7 @@ export const EstimateDoB = () => {
         </div>
       </div>   
     </div>
-    <Footer />
+    
     </>
   );
 };

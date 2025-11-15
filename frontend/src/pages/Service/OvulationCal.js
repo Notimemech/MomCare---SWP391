@@ -232,7 +232,7 @@ export const OvulationCal = () => {
                 <div className="result-section">
                   <h4>Kết quả dự kiến</h4>
                   <p>🌸 Ngày rụng trứng: <b>{result.ovulation}</b></p>
-                  <p>🌿 Cửa sổ thụ thai: <b>{result.fertileStart}</b> – <b>{result.fertileEnd}</b></p>
+                  <p>🌿 Ngày thụ thai: <b>{result.fertileStart}</b> – <b>{result.fertileEnd}</b></p>
                   <p>📅 Kỳ kinh tiếp theo: <b>{result.nextPeriod}</b></p>
                 </div>
               )}
@@ -413,7 +413,7 @@ export const OvulationCal = () => {
         </div>
       </div>
     </div>
-    <Footer />
+    
     </>
   );
 };
