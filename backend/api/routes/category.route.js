@@ -1,16 +1,40 @@
 const express = require("express");
 const router = express.Router();
-
 const controller = require("../controllers/category.controller");
+const authMiddleware = require("../middleware/auth");
+const checkRole = require("../middleware/role");
 
+// RESTful routes
 router.get("/", controller.index);
 
-router.get("/detail/:CategoryID", controller.detail);
+router.get("/:CategoryID", controller.detail);
 
-router.post("/create", controller.create);
+router.post(
+  "/",
+  authMiddleware,
+  checkRole("Expert"),
+  controller.create
+);
 
-router.put("/update/:CategoryID", controller.update);
+router.put(
+  "/:CategoryID",
+  authMiddleware,
+  checkRole("Expert"),
+  controller.update
+);
 
-router.get("/delete/:CategoryID", controller.delete);
+router.delete(
+  "/:CategoryID",
+  authMiddleware,
+  checkRole("Expert"),
+  controller.delete
+);
+
+router.put(
+  "/restore/:CategoryID",
+  authMiddleware,
+  checkRole("Expert"),
+  controller.restore
+);
 
 module.exports = router;

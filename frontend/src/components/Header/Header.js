@@ -1,10 +1,26 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { HeaderAccount } from "./HeaderAccount";
 import { useAuth } from "../../hooks/useAuth";
+import { useState } from "react";
 
 export const Header = () => {
   const { infoUser } = useAuth();
-  const isAdmin = "Admin" === infoUser?.RoleName;
+  const isExpertOrAdmin = infoUser?.RoleName === "Expert" || infoUser?.RoleName === "Admin";
+
+  // Thêm state cho search
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
+
+  // Thêm hàm xử lý submit search
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) {
+      return;
+    }
+    // Điều hướng đến trang kết quả tìm kiếm
+    navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+    setSearchQuery(""); // (Tùy chọn) Xóa ô input sau khi tìm
+  };
 
   return (
     <>
@@ -14,7 +30,7 @@ export const Header = () => {
             <div className="container-fluid clearfix bg-white">
               <div className="menu-logo logo-dark">
                 <a href="/">
-                  <img src="images/logo.png" alt="" />
+                  <img src="/images/logo.png" alt="" />
                 </a>
               </div>
               <button
@@ -34,12 +50,12 @@ export const Header = () => {
                 <ul>
                   <li className="num-bx">
                     <a href="tel:(+01)999888777">
-                      <i className="fas fa-phone-alt"></i> (+01) 999 888 777
+                      <i className="fas fa-phone-alt"></i> (024) 7300 5588
                     </a>
                   </li>
                   <li className="search-btn">
                     <form
-                      action="#"
+                      onSubmit={handleSearchSubmit}
                       style={{
                         display: "flex",
                         gap: "10px",
@@ -49,11 +65,12 @@ export const Header = () => {
                     >
                       <input
                         name="search"
-                        defaultValue=""
                         type="text"
                         className="form-control"
-                        placeholder="Type to search"
+                        placeholder="Tìm kiếm"
                         style={{ paddingLeft: "40px" }}
+                        value={searchQuery} // SỬA
+                        onChange={(e) => setSearchQuery(e.target.value)}
                       />
                       <i
                         className="ti-search"
@@ -63,6 +80,8 @@ export const Header = () => {
                           left: "15px",
                         }}
                       ></i>
+                      {/* (Tùy chọn) Thêm nút submit ẩn hoặc dùng icon làm nút */}
+                      <button type="submit" style={{ display: "none" }}>Search</button>
                     </form>
                   </li>
                   <HeaderAccount />
@@ -79,28 +98,31 @@ export const Header = () => {
                 </div>
                 <ul className="nav navbar-nav">
                   <li>
-                    <NavLink to="/services">Services</NavLink>
+                    <NavLink to="/services">Dịch vụ</NavLink>
                   </li>
 
                   <li>
-                    <NavLink to="/blog">Blogs</NavLink>
+                    <NavLink to="/blog">Bài viết</NavLink>
                   </li>
 
                   <li>
-                    <NavLink to="/faq">FAQs</NavLink>
+                    <NavLink to="/forum">Diễn đàn</NavLink>
                   </li>
 
                   <li>
-                    <NavLink to="/about">About Us</NavLink>
+                    <NavLink to="/about">Giới thiệu</NavLink>
                   </li>
 
                   <li>
-                    <NavLink to="/chat">Contact</NavLink>
+                    <NavLink to="/chat">Tư vấn</NavLink>
                   </li>
-                  {isAdmin ? (
+                  <li>
+                    <NavLink to="/chatbot">Trợ Lý AI</NavLink>
+                  </li>
+                  {isExpertOrAdmin ? (
                     <>
                       <li>
-                        <NavLink to="/dashboard">Dashboard</NavLink>
+                        <NavLink to="/dashboard">Quản lý</NavLink>
                       </li>
                     </>
                   ) : (

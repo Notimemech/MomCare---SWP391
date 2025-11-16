@@ -1,10 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DashboardCard from "./DashboardCard";
+
 import SideBar from "./SideBar";
-import { Toaster } from "react-hot-toast";
+import { useAuth } from "../../hooks/useAuth";
+import CategoryManagement from "./components/CategoryManagement";
 
 export const DashboardPage = () => {
-  const [selectedType, setSelectedType] = useState("Dashboard");
+  const { infoUser } = useAuth();
+  const [selectedType, setSelectedType] = useState("");
+  const isAdmin = infoUser?.RoleName === "Admin";
+
+  useEffect(() => {
+    // Chỉ chạy khi infoUser thay đổi
+    if (isAdmin) {
+      setSelectedType("Analytics");
+    } else {
+      setSelectedType("Category");
+    }
+  }, []);
 
   const handleTypeSelect = (type) => {
     setSelectedType(type);
@@ -12,7 +25,6 @@ export const DashboardPage = () => {
 
   return (
     <div>
-      <Toaster position="bottom-right" reverseOrder={false} />
       <div className="dashboard-container d-flex">
         <div className="side-wrapper">
           <SideBar

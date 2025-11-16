@@ -1,4 +1,6 @@
-import { useNavigate } from "react-router-dom";
+// HeaderAccount.js
+
+import { useNavigate, Link } from "react-router-dom"; // <-- SỬA: Thêm 'Link'
 import { useAuth } from "../../hooks/useAuth";
 
 export const HeaderAccount = () => {
@@ -31,18 +33,34 @@ export const HeaderAccount = () => {
                     style={{
                       position: "absolute",
                       top: "35px",
-                      left: "-88px",
-                      width: "auto",
+                      left: "-180px",
+                      width: "200px",
                     }}
                   >
                     <li>
-                      <a href="/profile">
-                        <span>Profile</span>
-                      </a>
+                      {/* SỬA: Dùng <Link> thay vì <a> để điều hướng SPA */}
+                      <Link to="/profile">
+                        <span>Hồ sơ</span>
+                      </Link>
                     </li>
+
+                    {/* THÊM MỚI: Liên kết đến trang yêu thích */}
+                    <li>
+                      <Link to="/my-favorites">
+                        <span>Bài viết ưa thích</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/journal">
+                        <span>Nhật ký</span>
+                      </Link>
+                    </li>
+                    {/* KẾT THÚC THÊM MỚI */}
+
                     <li onClick={handleLogout}>
+                      {/* Giữ nguyên thẻ <a> vì nó kích hoạt hàm, không điều hướng */}
                       <a href="#">
-                        <span>Logout</span>
+                        <span>Đăng xuất</span>
                       </a>
                     </li>
                   </ul>
@@ -54,19 +72,21 @@ export const HeaderAccount = () => {
                     style={{
                       position: "absolute",
                       top: "35px",
-                      left: "-88px",
-                      width: "auto",
+                      left: "-180px",
+                      width: "200px",
                     }}
                   >
                     <li>
-                      <a href="/login">
-                        <span>Login</span>
-                      </a>
+                      {/* SỬA: Dùng <Link> thay vì <a> */}
+                      <Link to="/login">
+                        <span>Đăng nhập</span>
+                      </Link>
                     </li>
                     <li>
-                      <a href="/register">
-                        <span>Register</span>
-                      </a>
+                      {/* SỬA: Dùng <Link> thay vì <a> */}
+                      <Link to="/register">
+                        <span>Đăng ký</span>
+                      </Link>
                     </li>
                   </ul>
                 </>

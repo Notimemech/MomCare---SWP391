@@ -230,7 +230,7 @@ export const ForgotPasswordPage = () => {
                           <input type="password" className="form-control" placeholder="Confirm New Password" name="Confirm-password" id="confirm-password" />
                         </div>
                         <div className="form-group">
-                          <button type="submit" className="btn btn-lg btn-primary w-100 radius-xl">Submit</button>
+                          <button type="submit" className="btn btn-lg btn-secondary w-100 radius-xl">Xác nhận</button>
                         </div>
                       </form>
                     )}

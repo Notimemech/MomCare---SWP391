@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Slider from "react-slick";
-import { Container, Row, Col, Button } from "react-bootstrap";
+import { Container, Row, Col } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
 // import "bootstrap/dist/css/bootstrap.min.css";
 import "slick-carousel/slick/slick.css";
@@ -329,8 +329,13 @@ const weeksData = [
   },
 ];
 
-export default function PregnancySlider() {
-  const [activeWeek, setActiveWeek] = useState(1);
+export const PregnancySlider = ({ propWeek }) => {
+  const [activeWeek, setActiveWeek] = useState(propWeek);
+
+  useEffect(() => {
+    setActiveWeek(propWeek);
+  }, [propWeek]);
+
   const currentWeekData = weeksData.find((w) => w.week === activeWeek);
 
   const settings = {
@@ -343,6 +348,7 @@ export default function PregnancySlider() {
     focusOnSelect: true,
     centerMode: true,
     arrows: true,
+    initialSlide: propWeek - 1,
   };
 
   return (
@@ -350,36 +356,83 @@ export default function PregnancySlider() {
       <h2 className="mb-4 fw-bold">40 Tuần Thai</h2>
 
       {/* Slider tuần */}
-      <Slider {...settings}>
+      <Slider key={propWeek} {...settings}>
         {weeksData.map((item) => (
           <div
             key={item.week}
             className={`week-item ${activeWeek === item.week ? "active" : ""}`}
             onClick={() => setActiveWeek(item.week)}
+            style={{
+              cursor: "pointer",
+              border: activeWeek === item.week ? "2px solid #565acf" : "1px solid #ccc",
+              borderRadius: "10px",
+              padding: "10px",
+              margin: "5px",
+            }}
           >
-            <div className="icon" style={{ display: "flex", justifyContent: "center" }}><img src={item.icon} alt="" style={{ width: "50px", height: "auto" }} /></div>
-            <div className="label">{item.name}</div>
+            <div style={{ display: "flex", justifyContent: "center" }}>
+              <img src={item.icon} alt={item.name} style={{ width: "50px", height: "auto" }} />
+            </div>
+            <div className="label" style={{ fontWeight: activeWeek === item.week ? "bold" : "normal" }}>
+              {item.name}
+            </div>
           </div>
         ))}
       </Slider>
 
-      {/* Thông tin thai nhi */}
+      {/* Thông tin tuần thai */}
       <Row className="mt-3 justify-content-center">
         <Col md={12}>
           <div className="baby-section p-4 rounded" style={{ paddingLeft: "50px" }}>
-            <h4 className="mb-3" style={{ color: "black" }}>{currentWeekData.name}</h4>
-            <p style={{ height: "50px", color: "black" }}>{currentWeekData.note}</p>
+            <h4 className="mb-3" style={{ color: "black" }}>
+              {currentWeekData.name}
+            </h4>
+            <p style={{ minHeight: "50px", color: "black" }}>{currentWeekData.note}</p>
 
-            <div className="mb-5" style={{ display: "flex", flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: "20px" }}>
+            <div
+              className="mb-5"
+              style={{
+                display: "flex",
+                flexDirection: "row-reverse",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "20px",
+              }}
+            >
               <div className="info-box p-3 rounded mt-3">
-                <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-                  <p><img src="https://www.marrybaby.vn/icons/scale_line.svg" alt="" style={{ width: "20px", height: "auto", marginRight: "10px" }} />Cân nặng</p>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
+                  <p>
+                    <img
+                      src="https://www.marrybaby.vn/icons/scale_line.svg"
+                      alt=""
+                      style={{ width: "20px", height: "auto", marginRight: "10px" }}
+                    />
+                    Cân nặng
+                  </p>
                   <p className="fw-bold">{currentWeekData.weight}</p>
-                  <NavLink to={`/blog/${currentWeekData.week}`} style={{ padding: "20px", border: "1px solid #565acf", borderRadius: "20px", marginTop: "10px"}}>Đọc toàn bộ bài viết</NavLink>
+                  <NavLink
+                    to={`/blog/${currentWeekData.week}`}
+                    style={{
+                      padding: "10px 20px",
+                      border: "1px solid #565acf",
+                      borderRadius: "20px",
+                      marginTop: "10px",
+                      textDecoration: "none",
+                      color: "#565acf",
+                    }}
+                  >
+                    Đọc toàn bộ bài viết
+                  </NavLink>
                 </div>
-
               </div>
-              <img src={currentWeekData.image} alt="" />
+              <img src={currentWeekData.image} alt={currentWeekData.name} />
             </div>
           </div>
         </Col>

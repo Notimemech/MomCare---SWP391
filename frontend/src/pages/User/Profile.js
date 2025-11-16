@@ -61,19 +61,24 @@ export const ProfilePage = () => {
   };
 
   const handleSave = async () => {
-    const uploadData = new FormData();
-    uploadData.append("file", file);
-    const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
-      method: "POST",
-      body: uploadData,
-    });
+    let imageUrl = formData.Avatar;
 
-    const data = await response.json();
+    if (file) {
+      const uploadData = new FormData();
+      uploadData.append("file", file);
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/upload`, {
+        method: "POST",
+        body: uploadData,
+      });
+
+      const data = await response.json();
+      imageUrl = data.location; // dùng ảnh mới
+    }
 
     const dataFinal = {
       ...user,
       ...formData,
-      Avatar: `${data.location}`
+      Avatar: imageUrl
     }
 
     axios
@@ -147,6 +152,7 @@ export const ProfilePage = () => {
 
           fetch(`${process.env.REACT_APP_API_URL}/users/password/change`, {
             method: "POST",
+            credentials: "include",
             headers: {
               "Content-Type": "application/json"
             },
@@ -200,7 +206,7 @@ export const ProfilePage = () => {
                           style={{ width: "120px", height: "120px", borderRadius: "50%", objectFit: "cover" }}
                         />
                       ) : (
-                        <p>Chưa có ảnh đại diện</p>
+                        <p>Chưa có ảnh bìa bài viết</p>
                       )}
                     </div>
                   )}
@@ -314,7 +320,7 @@ export const ProfilePage = () => {
                   className="profile-input"
                 />
               ) : (
-                <p>{user.Phone}</p>
+                <p>{user.Phone || "Chưa cập nhật"}</p>
               )}
             </div>
 
